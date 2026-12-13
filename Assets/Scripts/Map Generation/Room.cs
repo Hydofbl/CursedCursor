@@ -5,15 +5,6 @@ using System.Linq;
 using UnityEngine;
 
 [Serializable]
-public class SpawningEnemyData
-{
-    public GameObject EnemyPref;
-    public int EnemyAmount;
-
-    public int SpawnAmount => QuickTest.Enabled ? Mathf.Min(EnemyAmount, QuickTest.MaxEnemiesPerType) : EnemyAmount;
-}
-
-[Serializable]
 public class SpawnPoint
 {
     public Transform SpawnPointTransform;
@@ -43,7 +34,6 @@ public class Room : MonoBehaviour
 
     [Header("Enemy Spawning")]
     [SerializeField] private List<SpawnPoint> spawnPoints;
-    [SerializeField] private List<SpawningEnemyData> spawningEnemyDatas;
 
     private int _spawnedEnemyCount;
 
@@ -158,17 +148,11 @@ public class Room : MonoBehaviour
             .ForEach(door => door.SetDoorStatus(false));
     }
 
-    public void SpawnEnemies()
+    public void SpawnEnemies(DungeonGenerationData dungeonData, Encounter encounter)
     {
-        _spawnedEnemyCount = EnemySpawner.Instance.SpawnEnemies(spawningEnemyDatas, spawnPoints, this);
-    }
+        EnemySpawner.Instance.SpawnEnemies(dungeonData.MeleePref, encounter.MeleeCount, spawnPoints, this, encounter.IsPassive);
+        EnemySpawner.Instance.SpawnEnemies(dungeonData.RangedPref, encounter.RangedCount, spawnPoints, this, encounter.IsPassive);
 
-    public int GetTotalEnemyOnRoom()
-    {
-        int count = 0;
-
-        spawningEnemyDatas.ForEach(data => count += data.SpawnAmount);
-
-        return count;
+        _spawnedEnemyCount = encounter.EnemyCount;
     }
 }

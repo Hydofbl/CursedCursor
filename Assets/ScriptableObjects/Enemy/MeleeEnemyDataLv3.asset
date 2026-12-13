@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0de6859bf7911ab419808cba8ff2ab75, type: 3}
   m_Name: MeleeEnemyDataLv3
   m_EditorClassIdentifier: 
-  Health: 30
+  Health: 50
   Damage: 15
   CoinAward: 50
   ProjectileSpeed: 0

@@ -227,6 +227,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   cursorData: {fileID: 11400000, guid: a6157f62c20ba8440b6885c7084199d9, type: 2}
+  upgradeData: {fileID: 11400000, guid: b555879f2e8d9fa43aab7a3c1f430106, type: 2}
   invulnerableTime: 1
   blinkInterval: 0.1
   CursorHealth: 0
@@ -432,16 +433,24 @@ PrefabInstance:
       value: LoadMainMenu
       objectReference: {fileID: 0}
     - target: {fileID: 7741156931898363457, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7741156931898363457, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 8150706226361448235, guid: 13ec8ac652eee3143a8c3f8a4f7b3b0b, type: 3}
+      objectReference: {fileID: 4704498883105045770}
     - target: {fileID: 7741156931898363457, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: LoadNextScene
+      value: LoadMainMenu
       objectReference: {fileID: 0}
     - target: {fileID: 7741156931898363457, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: ScenesManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 7741156931898363457, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 9219839355511069827, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -886,7 +895,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b28749c4620c8bc4b9b86c1f44f273c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DungeonGenerationData: {fileID: 11400000, guid: 75073e09800a6f3478703715072c2de7, type: 2}
+  DungeonGenerationData: {fileID: 11400000, guid: 668ae1a8f61dfc248acc16b9edca82d1, type: 2}
 --- !u!1 &586181802
 GameObject:
   m_ObjectHideFlags: 0

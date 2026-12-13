@@ -11,8 +11,8 @@ using System;
 /// </summary>
 public static class QuickTest
 {
-    public const int RoomCount = 2;
-    public const int MaxEnemiesPerType = 1;
+    // Fewer enemies still earn enough to try the shop
+    public const int CoinMultiplier = 6;
 
 #if UNITY_EDITOR
     private const string MenuPath = "Cursed Cursor/Quick Test";

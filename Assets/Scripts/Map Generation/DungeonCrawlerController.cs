@@ -20,31 +20,18 @@ public class DungeonCrawlerController : MonoBehaviour
         {Direction.right, Vector2Int.right }
     };
 
-    public static List<Vector2Int> GenerateDungeon(DungeonGenerationData dungeonData)
+    // Starting room and one connected room for each encounter
+    public static List<Vector2Int> GenerateDungeon(int roomCount)
     {
-        List<DungeonCrawler> dungeonCrawlers = new List<DungeonCrawler>();
-    
-        for(int i = 0; i < dungeonData.NumberOfCrawlers; i++)
-        {
-            dungeonCrawlers.Add(new DungeonCrawler(Vector2Int.zero));
-        }
-
-        int iterations = QuickTest.Enabled ? QuickTest.RoomCount : Random.Range(dungeonData.IterationMin, dungeonData.IterationMax);
-
-        // StartPos
+        DungeonCrawler crawler = new DungeonCrawler(Vector2Int.zero);
         List<Vector2Int> positionsVisited = new List<Vector2Int> { Vector2Int.zero };
 
-        for(int i = 0; i < iterations; i++)
+        while (positionsVisited.Count <= roomCount)
         {
-            foreach(DungeonCrawler crawler in dungeonCrawlers) 
+            Vector2Int newPos = crawler.Move(_directionMovementMap);
+
+            if (!positionsVisited.Contains(newPos))
             {
-                Vector2Int newPos = crawler.Move(_directionMovementMap);
-
-                while (positionsVisited.Contains(newPos))
-                {
-                    newPos = crawler.Move(_directionMovementMap);
-                }
-
                 positionsVisited.Add(newPos);
             }
         }

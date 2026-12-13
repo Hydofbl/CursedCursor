@@ -5,6 +5,7 @@ using UnityEngine;
 public class CursorManager : MonoBehaviour
 {
     [SerializeField] private CursorData cursorData;
+    [SerializeField] private UpgradeData upgradeData;
 
     [Tooltip("Seconds without damage after getting hit")]
     [SerializeField] private float invulnerableTime = 1f;
@@ -29,13 +30,14 @@ public class CursorManager : MonoBehaviour
         Instance = this;
         _spriteRenderer = GetComponent<SpriteRenderer>();
 
-        CursorDamage = cursorData.Damage;
-        CursorHealth = cursorData.Health;
     }
 
     private void Start()
     {
         Cursor.visible = false;
+
+        CursorDamage = cursorData.Damage + upgradeData.GetBonus(UpgradeType.Damage);
+        CursorHealth = cursorData.Health + upgradeData.GetBonus(UpgradeType.Health);
         IngameUIManager.Instance.SetHealth(CursorHealth);
     }
 
@@ -49,6 +51,12 @@ public class CursorManager : MonoBehaviour
             _invulnerableTimer -= Time.deltaTime;
             _spriteRenderer.enabled = _invulnerableTimer <= 0f || Mathf.Repeat(_invulnerableTimer, blinkInterval * 2f) < blinkInterval;
         }
+    }
+
+    public int ApplyCoinGain(int coin)
+    {
+        coin = coin * (100 + upgradeData.GetBonus(UpgradeType.CoinGain)) / 100;
+        return QuickTest.Enabled ? coin * QuickTest.CoinMultiplier : coin;
     }
 
     public void TakeDamage(int damage)

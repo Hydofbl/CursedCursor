@@ -43,9 +43,4 @@ public class IngameUIManager : MonoBehaviour
     {
         healthText.text = health.ToString();
     }
-
-    public void GoToNextScene()
-    {
-        ScenesManager.Instance.LoadScene("Level" + GameDataManager.Instance.GetLevel());
-    }
 }

@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,12 +5,12 @@ public class DungeonGenerator : MonoBehaviour
 {
     public DungeonGenerationData DungeonGenerationData;
 
-    private List<Vector2Int> _dungeonRooms;
-
     private void Start()
     {
-        _dungeonRooms = DungeonCrawlerController.GenerateDungeon(DungeonGenerationData);
-        SpawnRooms(_dungeonRooms);
+        Encounter[] encounters = DungeonGenerationData.GetEncounters();
+
+        DungeonController.Instance.SetEncounters(DungeonGenerationData, encounters);
+        SpawnRooms(DungeonCrawlerController.GenerateDungeon(encounters.Length));
     }
 
     private void SpawnRooms(IEnumerable<Vector2Int> rooms)

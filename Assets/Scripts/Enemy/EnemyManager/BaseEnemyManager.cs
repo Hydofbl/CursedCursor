@@ -11,6 +11,7 @@ public enum EnemyState
 public abstract class BaseEnemyManager : MonoBehaviour
 {
     public Room Room;
+    public bool IsPassive;
 
     [Header("Enemy State")]
     public EnemyState CurrentState;
@@ -42,6 +43,11 @@ public abstract class BaseEnemyManager : MonoBehaviour
         if (CurrentState == EnemyState.Die)
         {
             Die();
+            return;
+        }
+
+        if (IsPassive)
+        {
             return;
         }
 
@@ -98,7 +104,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
         Room.SpawnedEnemyCount--;
 
         DungeonController.Instance.CurrentEnemyCount--;
-        GameDataManager.Instance.AddCoin(Stats.CurrentCoinAward);
+        GameDataManager.Instance.AddCoin(CursorManager.Instance.ApplyCoinGain(Stats.CurrentCoinAward));
         IngameUIManager.Instance.SetCoinAmount(GameDataManager.Instance.GetCoin());
         IngameUIManager.Instance.SetCurrentEnemy(DungeonController.Instance.CurrentEnemyCount);
 

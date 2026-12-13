@@ -188,8 +188,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Room: {fileID: 0}
+  IsPassive: 0
   CurrentState: 0
-  attackTime: 3
-  preAttackTime: 1.5
+  attackTime: 2.4
+  preAttackTime: 1.2
   projectilePrefab: {fileID: 702994145545737508, guid: 6f74930dd1d6ca5449bfe922ae91ce8d, type: 3}
   chargeOffset: {x: 0, y: 0.9}

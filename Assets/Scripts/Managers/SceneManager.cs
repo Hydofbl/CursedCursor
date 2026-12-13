@@ -7,7 +7,7 @@ public class ScenesManager : MonoBehaviour
 {
     public static ScenesManager Instance;
 
-    private const int LevelCount = 4;
+    public const int LevelCount = 4;
 
     void Awake()
     {
@@ -42,21 +42,6 @@ public class ScenesManager : MonoBehaviour
     public void ReloadScene()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    public void LoadNextScene()
-    {
-        int nextScene = SceneManager.GetActiveScene().buildIndex + 1;
-
-        // The last level ends on the final desktop in the main menu
-        if (nextScene < SceneManager.sceneCountInBuildSettings)
-        {
-            SceneManager.LoadScene(nextScene);
-        }
-        else
-        {
-            LoadMainMenu();
-        }
     }
 
     public void LoadMainMenu()

@@ -58,6 +58,9 @@ public class DungeonController : MonoBehaviour
     private bool _isLoadingRoom = false;
     private bool _isUnconnectedDoorsRemoved = false;
 
+    private DungeonGenerationData _dungeonData;
+    private Queue<Encounter> _encounters;
+
     private int _currentEnemyCount;
 
     public int TotalEnemyCount = 0;
@@ -95,6 +98,12 @@ public class DungeonController : MonoBehaviour
     private void Update()
     {
         UpdateRoomQueue();
+    }
+
+    public void SetEncounters(DungeonGenerationData dungeonData, Encounter[] encounters)
+    {
+        _dungeonData = dungeonData;
+        _encounters = new Queue<Encounter>(encounters);
     }
 
     #region Map Generation
@@ -212,7 +221,8 @@ public class DungeonController : MonoBehaviour
 
         if (room.Status.Equals(RoomStatus.undiscovered))
         {
-            room.SpawnEnemies();
+            // Encounters follow the order of entering, so difficulty does not depend on the chosen path
+            room.SpawnEnemies(_dungeonData, _encounters.Dequeue());
         }
         else if (room.Status.Equals(RoomStatus.cleared))
         {
@@ -222,16 +232,10 @@ public class DungeonController : MonoBehaviour
 
     private void CalculateEnemyCount()
     {
-        foreach(Room room in LoadedRooms)
-        {
-            if (room.IsStartingRoom)
-                continue;
+        TotalEnemyCount = _encounters.Sum(encounter => encounter.EnemyCount);
+        CurrentEnemyCount = TotalEnemyCount;
 
-            TotalEnemyCount += room.GetTotalEnemyOnRoom();
-            CurrentEnemyCount = TotalEnemyCount;
-
-            IngameUIManager.Instance.SetTotalEnemy(TotalEnemyCount);
-            IngameUIManager.Instance.SetCurrentEnemy(CurrentEnemyCount);
-        }
+        IngameUIManager.Instance.SetTotalEnemy(TotalEnemyCount);
+        IngameUIManager.Instance.SetCurrentEnemy(CurrentEnemyCount);
     }
 }

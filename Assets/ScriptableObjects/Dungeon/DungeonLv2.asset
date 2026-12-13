@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e69bf4b07849b44abb5d6716b808d1f, type: 3}
+  m_Name: DungeonLv2
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonGenerationData
+  MeleePref: {fileID: 412658454866422035, guid: 1ce84c83e611d434aae1f4f48d8f3c0a, type: 3}
+  RangedPref: {fileID: 412658454866422035, guid: b162eee971a46194da029548f615ae42, type: 3}
+  encounters:
+  - MeleeCount: 2
+    RangedCount: 0
+    IsPassive: 0
+  - MeleeCount: 3
+    RangedCount: 0
+    IsPassive: 0
+  - MeleeCount: 1
+    RangedCount: 2
+    IsPassive: 0
+  - MeleeCount: 4
+    RangedCount: 0
+    IsPassive: 0
+  - MeleeCount: 0
+    RangedCount: 1
+    IsPassive: 0
+  - MeleeCount: 3
+    RangedCount: 2
+    IsPassive: 0
+  - MeleeCount: 5
+    RangedCount: 0
+    IsPassive: 0

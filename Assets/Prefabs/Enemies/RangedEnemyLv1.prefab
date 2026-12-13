@@ -188,6 +188,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Room: {fileID: 0}
+  IsPassive: 0
   CurrentState: 0
   attackTime: 3
   preAttackTime: 1.5

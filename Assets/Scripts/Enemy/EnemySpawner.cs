@@ -20,31 +20,24 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    public int SpawnEnemies(List<SpawningEnemyData> spawningEnemyDatas, List<SpawnPoint> spawnPoints, Room room)
+    public void SpawnEnemies(GameObject enemyPref, int amount, List<SpawnPoint> spawnPoints, Room room, bool isPassive)
     {
-        int count = 0;
-
-        foreach (var data in spawningEnemyDatas)
+        for (int i = 0; i < amount; i++)
         {
-            for (int i = 0; i < data.SpawnAmount; i++)
+            SpawnPoint spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Count)];
+
+            if(spawnPoint.IsUsed)
             {
-                SpawnPoint spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Count)];
-
-                if(spawnPoint.IsUsed)
-                {
-                    i--;
-                    continue;
-                }
-
-                // instantiate enemy and set it's room
-                Instantiate(data.EnemyPref, spawnPoint.SpawnPointTransform.position, Quaternion.identity, parentTransform).GetComponent<BaseEnemyManager>().Room = room;
-
-                spawnPoint.IsUsed = true;
+                i--;
+                continue;
             }
 
-            count += data.SpawnAmount;
-        }
+            // instantiate enemy and set it's room
+            BaseEnemyManager enemy = Instantiate(enemyPref, spawnPoint.SpawnPointTransform.position, Quaternion.identity, parentTransform).GetComponent<BaseEnemyManager>();
+            enemy.Room = room;
+            enemy.IsPassive = isPassive;
 
-        return count;
+            spawnPoint.IsUsed = true;
+        }
     }
 }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RangedEnemyDataLv1
   m_EditorClassIdentifier: 
   Health: 30
-  Damage: 15
+  Damage: 10
   CoinAward: 50
   ProjectileSpeed: 4
   EnemySprites:

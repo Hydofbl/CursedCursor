@@ -48,6 +48,28 @@ public class GameDataManager : MonoBehaviour
         _coin += coin;
     }
 
+    public bool TrySpendCoin(int amount)
+    {
+        if (_coin < amount)
+        {
+            return false;
+        }
+
+        _coin -= amount;
+        SaveCoinAmount();
+        return true;
+    }
+
+    public int GetUpgradeLevel(UpgradeType type)
+    {
+        return PlayerPrefs.GetInt("Upgrade" + type, 0);
+    }
+
+    public void SaveUpgradeLevel(UpgradeType type, int level)
+    {
+        PlayerPrefs.SetInt("Upgrade" + type, level);
+    }
+
     public void SaveNextLevel(int level)
     {
         PlayerPrefs.SetInt("Level", level);
