@@ -103,6 +103,9 @@ public class GameDataManager : MonoBehaviour
 
     private void OnApplicationQuit()
     {
+        // The curse deletes the progress, but keeps the accessibility setting
+        bool isScreenShakeOn = GameFeel.IsScreenShakeOn;
         PlayerPrefs.DeleteAll();
+        GameFeel.IsScreenShakeOn = isScreenShakeOn;
     }
 }

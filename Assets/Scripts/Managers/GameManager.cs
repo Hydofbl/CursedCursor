@@ -1,4 +1,4 @@
-using TMPro;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -25,9 +25,15 @@ public class GameManager : MonoBehaviour
     public GameObject ResultScreen;
     public GameObject GameOverScreen;
 
+    [Tooltip("Seconds between the last hit and the result or game over screen")]
+    [SerializeField] private float screenDelay = 0.7f;
+
     // Flags to check if the game is over or the level end
     public bool IsGameOver = false;
     public bool IsLevelEnd = false;
+
+    // Time must not continue after a hit stop
+    public bool IsFrozen { get; private set; }
 
     private void Awake()
     {
@@ -75,8 +81,6 @@ public class GameManager : MonoBehaviour
                 if (!IsLevelEnd)
                 {
                     IsLevelEnd = true;
-                    // Stop the game
-                    Time.timeScale = 0f;
                     Debug.Log("Level Done");
 
                     // Save gained coins etc. could be shown
@@ -86,7 +90,7 @@ public class GameManager : MonoBehaviour
                     int nextLevel = SceneManager.GetActiveScene().buildIndex + 1;
                     GameDataManager.Instance.SaveNextLevel(Mathf.Max(GameDataManager.Instance.GetLevel(), nextLevel));
 
-                    DisplayResults();
+                    StartCoroutine(ShowScreen(ResultScreen));
                 }
                 break;
             case GameState.GameOver:
@@ -94,15 +98,13 @@ public class GameManager : MonoBehaviour
                 if (!IsGameOver)
                 {
                     IsGameOver = true;
-                    // Stop the game
-                    Time.timeScale = 0f;
+                    FreezeTime();
                     Debug.Log("Game is Over");
 
                     // Save gained coins etc. could be shown
                     GameDataManager.Instance.SaveCoinAmount();
 
-                    GameOverScreen.SetActive(true);
-                    Cursor.visible = true;
+                    StartCoroutine(ShowScreen(GameOverScreen));
                 }
                 break;
             default:
@@ -122,8 +124,7 @@ public class GameManager : MonoBehaviour
         {
             PreviousState = CurrentState;
             ChangeState(GameState.Paused);
-            // Stop the game
-            Time.timeScale = 0f;
+            FreezeTime();
             PauseScreen.SetActive(true);
             Debug.Log("Game is paused");
             Cursor.visible = true;
@@ -136,6 +137,7 @@ public class GameManager : MonoBehaviour
         {
             ChangeState(PreviousState);
             Time.timeScale = 1f;
+            IsFrozen = false;
             PauseScreen.SetActive(false);
             Debug.Log("Game is resumed");
             Cursor.visible = false;
@@ -157,9 +159,19 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    void DisplayResults()
+    private void FreezeTime()
     {
-        ResultScreen.SetActive(true);
+        IsFrozen = true;
+        Time.timeScale = 0f;
+    }
+
+    // Lets the last effect finish before covering the screen
+    private IEnumerator ShowScreen(GameObject screen)
+    {
+        yield return new WaitForSecondsRealtime(screenDelay);
+
+        FreezeTime();
+        screen.SetActive(true);
         Cursor.visible = true;
     }
 

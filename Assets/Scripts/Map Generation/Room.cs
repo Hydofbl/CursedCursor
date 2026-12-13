@@ -58,6 +58,7 @@ public class Room : MonoBehaviour
                 if(_spawnedEnemyCount <= 0)
                 {
                     OpenDoors();
+                    EnterTouchedDoor();
                 }
             }
         }
@@ -140,6 +141,18 @@ public class Room : MonoBehaviour
     {
         DoorList.Where(door => door.gameObject.activeSelf).ToList()
             .ForEach(door => door.SetDoorStatus(true));
+    }
+
+    // A door that opens under the cursor gets no trigger event
+    private void EnterTouchedDoor()
+    {
+        Door touchedDoor = DoorList.Find(door => door.IsOpen && door.HasNextRoom
+            && door.ConnectedRoom.Status == RoomStatus.undiscovered && door.IsTouchingCursor());
+
+        if (touchedDoor != null)
+        {
+            DungeonController.Instance.CurrentRoom = touchedDoor.ConnectedRoom;
+        }
     }
 
     public void CloseDoors()

@@ -26,6 +26,11 @@ public class Door : MonoBehaviour
         SetDoorStatus(false);
     }
 
+    public bool IsTouchingCursor()
+    {
+        return _collider.Distance(CursorManager.Instance.GetComponent<Collider2D>()).isOverlapped;
+    }
+
     public void SetDoorStatus(bool status)
     {
         if(HasNextRoom)

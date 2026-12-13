@@ -16,6 +16,9 @@ public class CursorManager : MonoBehaviour
 
     public static CursorManager Instance;
 
+    // Direction of the last movement
+    public Vector2 MoveDirection { get; private set; } = Vector2.up;
+
     private SpriteRenderer _spriteRenderer;
     private float _invulnerableTimer;
 
@@ -43,8 +46,14 @@ public class CursorManager : MonoBehaviour
 
     private void Update()
     {
-        Vector2 cursorPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector2 cursorPos = (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition) - GameFeel.Instance.ShakeOffset;
+        Vector2 movement = cursorPos - (Vector2)transform.position;
         transform.position = cursorPos;
+
+        if (movement.sqrMagnitude > 0.0001f)
+        {
+            MoveDirection = movement.normalized;
+        }
 
         if (_invulnerableTimer > 0f)
         {
@@ -69,9 +78,17 @@ public class CursorManager : MonoBehaviour
         _invulnerableTimer = invulnerableTime;
         CursorHealth = Mathf.Max(0, CursorHealth - damage);
         IngameUIManager.Instance.SetHealth(CursorHealth);
+        IngameUIManager.Instance.ShowDamage();
 
-        if (CursorHealth == 0)
+        if (CursorHealth > 0)
         {
+            GameFeel.Instance.PlayCursorHit();
+        }
+        else
+        {
+            _invulnerableTimer = 0f;
+            _spriteRenderer.enabled = false;
+            GameFeel.Instance.PlayCursorDeath(transform.position);
             GameManager.Instance.ChangeState(GameState.GameOver);
         }
     }

@@ -12,7 +12,6 @@ public class MeleeEnemyManager : BaseEnemyManager
     private static readonly Vector2 RoomHalfSize = new Vector2(6f, 2.4f);
 
     private Rigidbody2D _body;
-    private SpriteRenderer _spriteRenderer;
     private Vector2 _dashTarget;
 
     protected override bool IsDangerous => CurrentState == EnemyState.Attack;
@@ -21,7 +20,6 @@ public class MeleeEnemyManager : BaseEnemyManager
     {
         base.Awake();
         _body = GetComponent<Rigidbody2D>();
-        _spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
     protected override void StartPreAttack()
@@ -30,12 +28,14 @@ public class MeleeEnemyManager : BaseEnemyManager
 
     protected override void UpdatePreAttack(float progress)
     {
-        _spriteRenderer.color = Color.Lerp(Color.white, warningColor, progress);
+        Visual.Tint = Color.Lerp(Color.white, warningColor, progress);
+        Visual.Warning = progress;
     }
 
     protected override void StartAttack()
     {
-        _spriteRenderer.color = warningColor;
+        Visual.Tint = warningColor;
+        Visual.Warning = 0f;
 
         Vector2 cursorPosition = CursorManager.Instance.transform.position;
         Vector2 direction = (cursorPosition - _body.position).normalized;
@@ -65,7 +65,7 @@ public class MeleeEnemyManager : BaseEnemyManager
 
     protected override void EndAttack()
     {
-        _spriteRenderer.color = Color.white;
+        Visual.Tint = Color.white;
         base.EndAttack();
     }
 }

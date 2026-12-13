@@ -11,7 +11,7 @@ public class EnemyStats : MonoBehaviour
 
     private void Awake()
     {
-        GetComponent<SpriteRenderer>().sprite = enemyData.EnemySprites[Random.Range(0, enemyData.EnemySprites.Length)];
+        GetComponentInChildren<SpriteRenderer>().sprite = enemyData.EnemySprites[Random.Range(0, enemyData.EnemySprites.Length)];
 
         CurrentHealth = enemyData.Health;
         CurrentDamage = enemyData.Damage;

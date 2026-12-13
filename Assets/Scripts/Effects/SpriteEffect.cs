@@ -1,0 +1,50 @@
+using UnityEngine;
+
+// Plays its frames once, then disappears. Runs during hit stop and on the game over screen too.
+[RequireComponent(typeof(SpriteRenderer))]
+public class SpriteEffect : MonoBehaviour
+{
+    [SerializeField] private Sprite[] frames;
+    [SerializeField] private float duration = 0.3f;
+    [Tooltip("Scale multiplier at the start and at the end")]
+    [SerializeField] private Vector2 scaleRange = Vector2.one;
+    [Tooltip("Part of the duration after which the effect starts to fade")]
+    [SerializeField] [Range(0f, 1f)] private float fadeStart = 0.5f;
+
+    private SpriteRenderer _spriteRenderer;
+    private Vector3 _scale;
+    private float _timer;
+
+    private void Awake()
+    {
+        _spriteRenderer = GetComponent<SpriteRenderer>();
+        _scale = transform.localScale;
+        Show(0f);
+    }
+
+    private void Update()
+    {
+        _timer += Time.unscaledDeltaTime;
+
+        if (_timer >= duration)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Show(_timer / duration);
+    }
+
+    private void Show(float progress)
+    {
+        // Fast at the start, slow at the end
+        float eased = 1f - (1f - progress) * (1f - progress);
+
+        _spriteRenderer.sprite = frames[Mathf.Min((int)(progress * frames.Length), frames.Length - 1)];
+        transform.localScale = _scale * Mathf.Lerp(scaleRange.x, scaleRange.y, eased);
+
+        Color color = _spriteRenderer.color;
+        color.a = 1f - Mathf.InverseLerp(fadeStart, 1f, progress);
+        _spriteRenderer.color = color;
+    }
+}

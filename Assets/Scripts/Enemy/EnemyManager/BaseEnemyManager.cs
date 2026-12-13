@@ -24,6 +24,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
     private float preAttackTime = 1.5f;
 
     protected EnemyStats Stats { get; private set; }
+    protected EnemyVisual Visual { get; private set; }
 
     private float _stateTimer;
 
@@ -33,6 +34,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
     protected virtual void Awake()
     {
         Stats = GetComponent<EnemyStats>();
+        Visual = GetComponentInChildren<EnemyVisual>();
 
         // Enemies of the same room should not attack all at once
         _stateTimer = Random.Range(-1f, 0f);
@@ -93,6 +95,9 @@ public abstract class BaseEnemyManager : MonoBehaviour
     {
         Stats.CurrentHealth -= hitDamage;
 
+        Visual.PlayHit();
+        GameFeel.Instance.PlayEnemyHit(transform.position, CursorManager.Instance.MoveDirection);
+
         if (Stats.CurrentHealth <= 0)
         {
             CurrentState = EnemyState.Die;
@@ -107,6 +112,8 @@ public abstract class BaseEnemyManager : MonoBehaviour
         GameDataManager.Instance.AddCoin(CursorManager.Instance.ApplyCoinGain(Stats.CurrentCoinAward));
         IngameUIManager.Instance.SetCoinAmount(GameDataManager.Instance.GetCoin());
         IngameUIManager.Instance.SetCurrentEnemy(DungeonController.Instance.CurrentEnemyCount);
+
+        GameFeel.Instance.PlayEnemyDeath(transform.position, DungeonController.Instance.CurrentEnemyCount == 0);
 
         Destroy(gameObject);
     }

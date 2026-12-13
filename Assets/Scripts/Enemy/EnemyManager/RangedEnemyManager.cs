@@ -21,11 +21,13 @@ public class RangedEnemyManager : BaseEnemyManager
     protected override void UpdatePreAttack(float progress)
     {
         _projectile.transform.localScale = _projectileScale * progress;
+        Visual.Warning = progress;
     }
 
     protected override void StartAttack()
     {
         _projectile.transform.localScale = _projectileScale;
+        Visual.Warning = 0f;
 
         Vector2 direction = CursorManager.Instance.transform.position - _projectile.transform.position;
         _projectile.Launch(Room, direction.normalized * Stats.CurrentProjectileSpeed, Stats.CurrentDamage);
