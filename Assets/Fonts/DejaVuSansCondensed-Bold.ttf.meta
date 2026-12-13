@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 4bbe68a377a60044d963a2461d48b2e0
+guid: 891f6f675b8c1724ab999c0f5e5305af
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Trebuchet MS
+  - DejaVu Sans
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

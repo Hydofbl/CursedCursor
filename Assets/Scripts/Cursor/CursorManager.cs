@@ -21,6 +21,7 @@ public class CursorManager : MonoBehaviour
 
     private SpriteRenderer _spriteRenderer;
     private float _invulnerableTimer;
+    private int _maxHealth;
 
     private void Awake()
     {
@@ -40,8 +41,9 @@ public class CursorManager : MonoBehaviour
         Cursor.visible = false;
 
         CursorDamage = cursorData.Damage + upgradeData.GetBonus(UpgradeType.Damage);
-        CursorHealth = cursorData.Health + upgradeData.GetBonus(UpgradeType.Health);
-        IngameUIManager.Instance.SetHealth(CursorHealth);
+        _maxHealth = cursorData.Health + upgradeData.GetBonus(UpgradeType.Health);
+        CursorHealth = _maxHealth;
+        IngameUIManager.Instance.SetHealth(CursorHealth, _maxHealth);
     }
 
     private void Update()
@@ -77,7 +79,7 @@ public class CursorManager : MonoBehaviour
 
         _invulnerableTimer = invulnerableTime;
         CursorHealth = Mathf.Max(0, CursorHealth - damage);
-        IngameUIManager.Instance.SetHealth(CursorHealth);
+        IngameUIManager.Instance.SetHealth(CursorHealth, _maxHealth);
         IngameUIManager.Instance.ShowDamage();
 
         if (CursorHealth > 0)

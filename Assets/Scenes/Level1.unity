@@ -613,18 +613,18 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &433346741 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 204355897361845051, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
+  m_CorrespondingSourceObject: {fileID: 1927795167352617268, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
   m_PrefabInstance: {fileID: 433346738}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!114 &433346742 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3827873669758251309, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
+  m_CorrespondingSourceObject: {fileID: 420474981962755456, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
   m_PrefabInstance: {fileID: 433346738}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -632,10 +632,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!114 &433346743 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8131520034412984848, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6361707455697284504, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
   m_PrefabInstance: {fileID: 433346738}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -643,12 +643,23 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &433346744 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3244719529105545859, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
   m_PrefabInstance: {fileID: 433346738}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &433346745 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4531504136743170592, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
+  m_PrefabInstance: {fileID: 433346738}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &459418836
 GameObject:
   m_ObjectHideFlags: 0
@@ -1131,10 +1142,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c46e1256c02306449f40004b65a9efe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  coinText: {fileID: 433346742}
-  totalEnemyText: {fileID: 1937789212}
-  currentEnemyText: {fileID: 433346741}
-  healthText: {fileID: 433346743}
+  coinText: {fileID: 433346745}
+  enemyText: {fileID: 433346743}
+  healthText: {fileID: 433346742}
+  healthBar: {fileID: 433346741}
   damageOverlay: {fileID: 1528339224}
   damageTime: 0.4
   punchTime: 0.2
@@ -1361,17 +1372,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1451217528}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1937789212 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2434749333902061864, guid: 3c837f22a6c6e5d43b67644a6c0a805c, type: 3}
-  m_PrefabInstance: {fileID: 433346738}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &2070913287
 GameObject:
   m_ObjectHideFlags: 0

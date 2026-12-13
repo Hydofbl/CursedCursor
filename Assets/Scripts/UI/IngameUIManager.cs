@@ -6,9 +6,10 @@ using UnityEngine.UI;
 public class IngameUIManager : MonoBehaviour
 {
     [SerializeField] private TMP_Text coinText;
-    [SerializeField] private TMP_Text totalEnemyText;
-    [SerializeField] private TMP_Text currentEnemyText;
+    [SerializeField] private TMP_Text enemyText;
     [SerializeField] private TMP_Text healthText;
+    [Tooltip("Gets as wide as the remaining part of the health")]
+    [SerializeField] private Image healthBar;
 
     [Header("Reactions")]
     [Tooltip("Red edges of the screen")]
@@ -20,7 +21,10 @@ public class IngameUIManager : MonoBehaviour
     [SerializeField] private Color lowHealthColor = new Color(0.75f, 0.05f, 0.1f);
 
     private Color _healthColor;
+    private Color _healthBarColor;
     private int _coin = -1;
+    private int _totalEnemy;
+    private int _currentEnemy;
 
     public static IngameUIManager Instance;
 
@@ -34,17 +38,25 @@ public class IngameUIManager : MonoBehaviour
         {
             Instance = this;
             _healthColor = healthText.color;
+            _healthBarColor = healthBar.color;
         }
     }
 
     public void SetTotalEnemy(int count)
     {
-        totalEnemyText.text = count.ToString();
+        _totalEnemy = count;
+        RefreshEnemyText();
     }
 
     public void SetCurrentEnemy(int count)
     {
-        currentEnemyText.text = count.ToString();
+        _currentEnemy = count;
+        RefreshEnemyText();
+    }
+
+    private void RefreshEnemyText()
+    {
+        enemyText.text = $"{_currentEnemy}/{_totalEnemy}";
     }
 
     public void SetCoinAmount(int amount)
@@ -59,10 +71,14 @@ public class IngameUIManager : MonoBehaviour
         _coin = amount;
     }
 
-    public void SetHealth(int health)
+    public void SetHealth(int health, int maxHealth)
     {
-        healthText.text = health.ToString();
-        healthText.color = health <= lowHealth ? lowHealthColor : _healthColor;
+        bool isLow = health <= lowHealth;
+
+        healthText.text = $"{health}/{maxHealth}";
+        healthText.color = isLow ? lowHealthColor : _healthColor;
+        healthBar.color = isLow ? lowHealthColor : _healthBarColor;
+        healthBar.rectTransform.anchorMax = new Vector2((float)health / maxHealth, 1f);
     }
 
     public void ShowDamage()

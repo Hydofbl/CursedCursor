@@ -17,19 +17,30 @@ public class UpgradeShopRow : MonoBehaviour
     {
         int level = upgrade.CurrentLevel;
         bool isMaxLevel = level >= upgrade.MaxLevel;
-        string unit = upgrade.Type == UpgradeType.CoinGain ? "%" : "";
         int value = baseValue + upgrade.CurrentBonus;
 
-        titleText.text = upgrade.Title;
-        valueText.text = isUseful ? $"{unit}{value} > {unit}{value + upgrade.AmountPerLevel}" : $"{unit}{value}";
+        titleText.text = Localization.Get(upgrade.TitleKey);
+        valueText.text = isUseful ? $"{GetValueText(upgrade, value)} > {GetValueText(upgrade, value + upgrade.AmountPerLevel)}" : GetValueText(upgrade, value);
 
-        // Texts move to the localization table together with the rest of the desktop
-        priceText.text = isMaxLevel ? "Tamam" : isUseful ? $"{upgrade.Prices[level]} coin" : "Artık çok geç";
+        if (isMaxLevel)
+        {
+            priceText.text = Localization.Get("shop.max_level");
+        }
+        else
+        {
+            priceText.text = isUseful ? Localization.Format("shop.price", upgrade.Prices[level]) : Localization.Get("shop.too_late");
+        }
+
         BuyButton.interactable = isUseful && coin >= upgrade.Prices[level];
 
         for (int i = 0; i < levelBoxes.Length; i++)
         {
             levelBoxes[i].color = i < level ? ownedColor : emptyColor;
         }
+    }
+
+    private static string GetValueText(Upgrade upgrade, int value)
+    {
+        return upgrade.Type == UpgradeType.CoinGain ? Localization.Format("shop.percent", value) : value.ToString();
     }
 }

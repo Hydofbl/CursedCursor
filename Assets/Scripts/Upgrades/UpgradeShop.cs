@@ -18,7 +18,13 @@ public class UpgradeShop : MonoBehaviour
             rows[i].BuyButton.onClick.AddListener(() => Buy(upgrade));
         }
 
+        Localization.LanguageChanged += Refresh;
         Refresh();
+    }
+
+    private void OnDestroy()
+    {
+        Localization.LanguageChanged -= Refresh;
     }
 
     private void Buy(Upgrade upgrade)

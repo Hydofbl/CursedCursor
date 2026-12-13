@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
   Upgrades:
   - Type: 0
-    Title: Hasar
+    TitleKey: shop.damage
     AmountPerLevel: 5
     Prices: 9001000020030000b0040000
   - Type: 1
-    Title: Can
+    TitleKey: shop.health
     AmountPerLevel: 25
     Prices: 5e010000bc0200004c040000
   - Type: 2
-    Title: "Coin kazanc\u0131"
+    TitleKey: shop.coin_gain
     AmountPerLevel: 20
     Prices: 2c010000f4010000bc020000

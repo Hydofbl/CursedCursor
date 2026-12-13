@@ -1,0 +1,327 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcc055cda9d4c65488fa7368719ebe5b, type: 3}
+  m_Name: TextTable
+  m_EditorClassIdentifier: Assembly-CSharp::TextTable
+  Entries:
+  - Key: game.title
+    Turkish: "\u0130mlecin Laneti"
+    English: Cursed Cursor
+  - Key: desktop.start
+    Turkish: "Ba\u015Flat"
+    English: Start
+  - Key: desktop.recycle_bin
+    Turkish: "Geri D\xF6n\xFC\u015F\xFCm Kutusu"
+    English: Recycle Bin
+  - Key: desktop.readme
+    Turkish: BeniOku.txt
+    English: ReadMe.txt
+  - Key: desktop.volume
+    Turkish: Ses
+    English: Volume
+  - Key: desktop.mute
+    Turkish: Sessiz
+    English: Mute
+  - Key: desktop.settings
+    Turkish: Ayarlar
+    English: Settings
+  - Key: desktop.quit
+    Turkish: Kapat
+    English: Turn Off
+  - Key: intro.slogan
+    Turkish: "\n  <size=150>Mindows</size>\n  Gere\u011Finden fazla professional"
+    English: "\n  <size=150>Mindows</size>\n  Unnecessarily Professional"
+  - Key: notepad.menu
+    Turkish: "Dosya    D\xFCzen    Bi\xE7im    G\xF6r\xFCn\xFCm    Yard\u0131m"
+    English: File    Edit    Format    View    Help
+  - Key: notepad.tutorial_title
+    Turkish: Tutorial.txt - Not Defteri
+    English: Tutorial.txt - Notepad
+  - Key: notepad.logbook_title
+    Turkish: Logbook.txt - Not Defteri
+    English: Logbook.txt - Notepad
+  - Key: dialog.ok
+    Turkish: Tamam
+    English: OK
+  - Key: dialog.error
+    Turkish: Hata
+    English: Error
+  - Key: dialog.locked
+    Turkish: "Bu i\xE7eri\u011Fe \u015Fu anda eri\u015Femezsin!"
+    English: You can't access this right now!
+  - Key: dialog.read_first
+    Turkish: "\xD6nce BeniOku.txt'yi a\xE7mal\u0131s\u0131n."
+    English: You have to open ReadMe.txt first.
+  - Key: dialog.recycle_bin
+    Turkish: "Kutu bo\u015F. Hansette \xE7\xF6plerini de ald\u0131."
+    English: The bin is empty. Hansette took your trash too.
+  - Key: dialog.how
+    Turkish: "Olum buray\u0131 nas\u0131l a\xE7may\u0131 becerdin."
+    English: Dude, how did you even open this.
+  - Key: msn.title
+    Turkish: 1 yeni iletiniz var
+    English: You have 1 new message
+  - Key: msn.message
+    Turkish: "Sira\xE7_22<b> \u015Fimdi kamera a\xE7t\u0131.</b>"
+    English: "Sira\xE7_22<b> just turned the camera on.</b>"
+  - Key: msn.chat
+    Turkish: "sira\xE7_22 - konu\u015Fma"
+    English: "sira\xE7_22 - chat"
+  - Key: msn.trick
+    Turkish: "Cidden mi? Sira\xE7'a o kadar kolay ula\u015Famazs\u0131n. Biraz u\u011Fra\u015Fman
+      gerekebilir ;)"
+    English: "Seriously? Sira\xE7 is not that easy to reach. You might have to work
+      for it ;)"
+  - Key: readme.title
+    Turkish: "UYARI!!! HANSETTE V\u0130R\xDCS\xDC"
+    English: WARNING!!! HANSETTE VIRUS
+  - Key: readme.heading
+    Turkish: UYARI!
+    English: WARNING!
+  - Key: readme.body
+    Turkish: "<b><size=30>Bilgisayar\u0131n bir vir\xFCs taraf\u0131ndan ele ge\xE7irildi.</size></b>\n\n<b><size=30>BU
+      DA NE? diye soruyorsan:</size></b>\nHansette vir\xFCs\xFC, bilgisayar\u0131n\u0131n
+      b\xFCt\xFCn bile\u015Fenlerini ve \xF6zelliklerini k\u0131s\u0131tlad\u0131.
+      Art\u0131k ona format atamazs\u0131n, basit i\u015Flemlerle eski haline de
+      getiremezsin. Resimlerin, dok\xFCmanlar\u0131n, m\xFCziklerin ve dosyalar\u0131n
+      \u015Fifrelendi. Bu program olmadan onlara eri\u015Fmen imk\xE2ns\u0131z.\n\n<b><size=30>B\u0130LG\u0130SAYARIMI
+      NASIL KURTARAB\u0130L\u0130R\u0130M!!! diye soruyorsan da:</size></b>\nHah,
+      bu i\u015F kolay. Sadece \u0130mlecin Laneti'ni oynay\u0131p kazanman gerekiyor!
+      Program ilerleyi\u015Fini kontrol edip bilgisayar\u0131n\u0131 \xF6zg\xFCr
+      b\u0131rakacak. Tabii ki bilgisayar\u0131n\u0131 kapatabilirsin, ama yeniden
+      a\xE7t\u0131\u011F\u0131nda kald\u0131\u011F\u0131n yerden devam edece\u011Fini
+      d\xFC\u015F\xFCnme. VE SAKIN H\u0130LE YAPMAYA KALKMA!"
+    English: '<b><size=30>Your computer has been taken over by a virus.</size></b>
+
+
+      <b><size=30>If
+      you''re asking WHAT IS THIS?</size></b>
+
+      The Hansette virus has locked
+      down every part and feature of your computer. You can''t format it, and no
+      simple trick will bring it back. Your pictures, documents, music and files
+      are encrypted. Without this program you will never reach them again.
+
+
+      <b><size=30>And
+      if you''re asking HOW DO I SAVE MY COMPUTER!!!</size></b>
+
+      Hah, that''s
+      easy. Just play Cursed Cursor and win! The program will check your progress
+      and set your computer free. Sure, you can turn it off, but don''t expect to
+      continue where you left off. AND DON''T YOU DARE CHEAT!'
+  - Key: tutorial.body
+    Turkish: "Uygulamalar\u0131 \xE7ift t\u0131klayarak a\xE7abilirsin.\n\n\u0130mlecin
+      Laneti'nde t\u0131klamana gerek yok. D\xFC\u015Fmanlar\u0131n \xFCzerinden
+      ge\xE7, gerisini imle\xE7 halleder. K\u0131zaran d\xFC\u015Fman \xFCst\xFCne
+      at\u0131l\u0131r, ba\u015F\u0131nda \xE7arp\u0131 b\xFCy\xFCyen \xE7arp\u0131y\u0131
+      sana f\u0131rlat\u0131r. \u0130kisinden de ka\xE7.\n\nBir odan\u0131n kap\u0131lar\u0131,
+      odadaki herkes gidince a\xE7\u0131l\u0131r.\n\nBaz\u0131 ikonlar bozuk. Fark
+      ettiysen, ne i\u015Fe yarad\u0131klar\u0131n\u0131 \xF6\u011Frenmek i\xE7in
+      biraz oyun oynaman gerekebilir :)\n\nHa bi de yukar\u0131daki men\xFC \xE7al\u0131\u015Fm\u0131yor,
+      bo\u015Funa u\u011Fra\u015Fma.\n\nBilgisayar\u0131 kapat\u0131rsan t\xFCm ilerlemeni
+      kaybedersin! Bunun d\u0131\u015F\u0131nda ke\u015Ffetmekte serbestsin, zaten
+      yapabilece\u011Fin pek bir \u015Fey de yok >:)"
+    English: 'Double-click to open applications.
+
+
+      You don''t need to click
+      in Cursed Cursor. Move through the enemies and the cursor does the rest. An
+      enemy that turns red is about to dash at you, and one with a cross growing
+      over its head will throw it. Stay away from both.
+
+
+      The doors of a room
+      open once everyone in it is gone.
+
+
+      Some icons are broken. If you noticed,
+      you may have to play a little to find out what they do :)
+
+
+      Oh, and the
+      menu up there doesn''t work, don''t bother.
+
+
+      If you turn off the computer,
+      you lose all your progress! Apart from that you''re free to explore, not that
+      there is much you can do >:)'
+  - Key: logbook.body
+    Turkish: "1. g\xFCn\nKurulum tamamland\u0131. Kullan\u0131c\u0131 BeniOku.txt'yi
+      sonuna kadar okumad\u0131. Kimse okumaz.\n\n2. g\xFCn\nKullan\u0131c\u0131
+      imleci eline ald\u0131. \u0130mlecin de onu eline ald\u0131\u011F\u0131n\u0131
+      fark etmedi.\n\n3. g\xFCn\nD\xFC\u015Fman sand\u0131\u011F\u0131 her dosya
+      bir kilitti. Hepsini kendi eliyle siliyor. Ben bu kadar h\u0131zl\u0131 silemezdim.\n\n4.
+      g\xFCn\nGeriye tek bir kilit kald\u0131.\n\nAd\u0131m\u0131 tersten okusayd\u0131
+      anlard\u0131. Okumaz.\n\nHansette"
+    English: 'Day 1
+
+      Installation complete. The user did not read ReadMe.txt
+      to the end. Nobody does.
+
+
+      Day 2
+
+      The user took hold of the cursor.
+      Did not notice the cursor taking hold back.
+
+
+      Day 3
+
+      Every file
+      mistaken for an enemy was a lock. The user is deleting them all by hand. I
+      could never have done it this fast.
+
+
+      Day 4
+
+      Only one lock left.
+
+
+      Reading
+      my name backwards would have explained everything. The user won''t.
+
+
+      Hansette'
+  - Key: final.title
+    Turkish: "ET \u0130LE MAK\u0130NE, EN Y\xDCKSEK ZEK\xC2! ETTESNAH YAPAY ZEK\xC2SI!"
+    English: FLESH AND MACHINE, THE HIGHEST MIND! ETTESNAH AI!
+  - Key: final.body
+    Turkish: "<b><size=30>Bilgisayar\u0131n bir Lanet taraf\u0131ndan ele ge\xE7irildi.</size></b>\n\n<b><size=30>BU
+      DA NE? diye soruyorsan:</size></b>\nEttesnah Laneti, bilgisayar\u0131n\u0131n
+      b\xFCt\xFCn fiziksel varl\u0131\u011F\u0131n\u0131 ve t\xFCm olas\u0131l\u0131klar\u0131
+      k\u0131s\u0131tlad\u0131. Art\u0131k bilgisayar\u0131n\u0131 kullanamazs\u0131n,
+      onu yok da edemezsin. Ak\u0131l sa\u011Fl\u0131\u011F\u0131n, fiziksel varl\u0131\u011F\u0131n,
+      ruhun tamamen Ettesnah'a ait.\n\n<b><size=30>VARLI\u011EIMI NASIL KURTARAB\u0130L\u0130R\u0130M!!!
+      diye soruyorsan da:</size></b>\nHah, bu i\u015F zor. Et ve makine bedenlerin
+      birle\u015Fmesi gerekiyor! Bu i\u015Flem otomatik ger\xE7ekle\u015Fecek ve
+      Ettesnah'\u0131 \xF6zg\xFCr b\u0131rakacak. Tabii ki korku i\xE7inde ya\u015Fayabilirsin,
+      ama hayat\u0131na en \xF6zg\xFCr yerden devam edece\u011Fini d\xFC\u015F\xFCnme.
+      VE SAKIN \u0130NAN\xC7SIZLIK YAPMAYA KALKMA!"
+    English: '<b><size=30>Your computer has been taken over by a Curse.</size></b>
+
+
+      <b><size=30>If
+      you''re asking WHAT IS THIS?</size></b>
+
+      The Curse of Ettesnah has locked
+      down your computer''s whole physical being, and every possibility with it.
+      You can''t use it anymore, and you can''t destroy it either. Your sanity, your
+      body and your soul belong to Ettesnah.
+
+
+      <b><size=30>And if you''re asking
+      HOW DO I SAVE MYSELF!!!</size></b>
+
+      Hah, that''s hard. The bodies of
+      flesh and machine have to become one! This will happen automatically and set
+      Ettesnah free. Sure, you can live in fear, but don''t expect to continue from
+      where you were most free. AND DON''T YOU DARE STOP BELIEVING!'
+  - Key: thanks.title
+    Turkish: "Oynad\u0131\u011F\u0131n\u0131z i\xE7in te\u015Fekk\xFCrler!"
+    English: Thank you for playing!
+  - Key: thanks.heading
+    Turkish: "TE\u015EEKK\xDCRLER!"
+    English: THANK YOU!
+  - Key: thanks.body
+    Turkish: "<b><size=30>Bu oyun MA\u011EARAJAM'23 i\xE7in 72 saatte yap\u0131ld\u0131,
+      sonradan elden ge\xE7irildi.</size></b>\n\n<b><size=30>S\u0130Z K\u0130MS\u0130N\u0130Z?
+      diye soruyorsan:</size></b>\nBiz Panda Panda ekibi olarak Ma\u011FaraJam'23'\xFCn
+      fiziksel k\u0131sm\u0131nda yar\u0131\u015Ft\u0131k. \xC7ok keyifli ve a\u015F\u0131r\u0131
+      e\u011Flenceli bir 72 saat ge\xE7irdik. \xDC\xE7 ki\u015Filik bir jam ekibiyiz
+      ve oyunumuzu sizlere ula\u015Ft\u0131rabildi\u011Fimiz i\xE7in \xE7ok mutluyuz!\n\n<b><size=30>PEK\u0130
+      TAMAM DA S\u0130Z??? diye soruyorsan da:</size></b>\nEkibimizi tan\u0131tmam\u0131z
+      gerekir san\u0131r\u0131m. Oyunun tasar\u0131m\u0131n\u0131 O\u011Fuzhan H\xFCseyin
+      Kayal\u0131 \xFCstlendi. \xC7izimlerin tamam\u0131 (baz\u0131 minik d\xFCzenlenmi\u015F
+      png'ler hari\xE7) 2D artistimiz Yaren \"Ada\" \xC7etinkaya'ya ait. Kodlamada
+      ise 72 saat boyunca minimal uyku, maksimal efektiflik ile \xE7al\u0131\u015Fan
+      Hidayet Furkan Birel var. Biz \xE7ok e\u011Flendik, umar\u0131z siz de e\u011Flenmi\u015Fsinizdir!
+      Oyunu yukar\u0131daki \xE7arp\u0131 i\u015Faretiyle kapatabilirsiniz!"
+    English: "<b><size=30>This game was made in 72 hours for MA\u011EARAJAM'23 and
+      polished afterwards.</size></b>\n\n<b><size=30>If you're asking WHO ARE YOU?</size></b>\nWe
+      are team Panda Panda, and we competed on site at Ma\u011FaraJam'23. It was
+      a joyful and ridiculously fun 72 hours. We are a jam team of three, and we
+      are very happy that our game has reached you!\n\n<b><size=30>And if you're
+      asking OKAY BUT WHO???</size></b>\nI guess we should introduce ourselves. O\u011Fuzhan
+      H\xFCseyin Kayal\u0131 took care of the game design. All of the art (except
+      a few tiny edited pngs) was drawn by our 2D artist Yaren \"Ada\" \xC7etinkaya.
+      The code was written by Hidayet Furkan Birel, who spent 72 hours on minimal
+      sleep and maximal effectiveness. We had a lot of fun and hope you did too!
+      You can close the game with the cross up there!"
+  - Key: settings.language
+    Turkish: Dil
+    English: Language
+  - Key: settings.screen_shake
+    Turkish: "Ekran sars\u0131nt\u0131s\u0131"
+    English: Screen shake
+  - Key: hud.health
+    Turkish: Can
+    English: Health
+  - Key: hud.enemies
+    Turkish: "D\xFC\u015Fman"
+    English: Enemies
+  - Key: hud.coins
+    Turkish: Coin
+    English: Coins
+  - Key: pause.title
+    Turkish: "\u0130mlecin Laneti - Duraklat\u0131ld\u0131"
+    English: Cursed Cursor - Paused
+  - Key: pause.message
+    Turkish: Lanet biraz bekleyebilir.
+    English: The curse can wait.
+  - Key: pause.resume
+    Turkish: Devam et
+    English: Resume
+  - Key: ingame.desktop
+    Turkish: "Masa\xFCst\xFC"
+    English: Desktop
+  - Key: result.message
+    Turkish: "B\xFCt\xFCn d\xFC\u015Fmanlar silindi.\nKazan\u0131lan coin: {0}"
+    English: 'All enemies deleted.
+
+      Coins earned: {0}'
+  - Key: result.continue
+    Turkish: Devam
+    English: Continue
+  - Key: gameover.title
+    Turkish: "\u0130mlecin Laneti (Yan\u0131t Vermiyor)"
+    English: Cursed Cursor (Not Responding)
+  - Key: gameover.message
+    Turkish: "\u0130mle\xE7 yan\u0131t vermiyor.\nToplad\u0131\u011F\u0131n coinler
+      sende kald\u0131."
+    English: 'The cursor is not responding.
+
+      You keep the coins you collected.'
+  - Key: gameover.retry
+    Turkish: Yeniden dene
+    English: Try again
+  - Key: shop.damage
+    Turkish: Hasar
+    English: Damage
+  - Key: shop.health
+    Turkish: Can
+    English: Health
+  - Key: shop.coin_gain
+    Turkish: "Coin kazanc\u0131"
+    English: Coin gain
+  - Key: shop.percent
+    Turkish: '%{0}'
+    English: '{0}%'
+  - Key: shop.price
+    Turkish: '{0} coin'
+    English: '{0} coins'
+  - Key: shop.max_level
+    Turkish: "En \xFCst seviye"
+    English: Max level
+  - Key: shop.too_late
+    Turkish: "Art\u0131k \xE7ok ge\xE7"
+    English: Too late now

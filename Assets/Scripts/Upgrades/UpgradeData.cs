@@ -12,7 +12,8 @@ public enum UpgradeType
 public class Upgrade
 {
     public UpgradeType Type;
-    public string Title;
+    [Tooltip("Key in Resources/TextTable")]
+    public string TitleKey;
     [Tooltip("Added with every level. Percent for coin gain.")]
     public int AmountPerLevel;
     [Tooltip("One price for each level")]

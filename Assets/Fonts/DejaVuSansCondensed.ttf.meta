@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: e947df9154c597145a1d4d3548035add
+guid: f10169da837776646a882c8f88fe4dd6
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Tahoma
+  - DejaVu Sans
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

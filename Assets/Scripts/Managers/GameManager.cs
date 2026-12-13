@@ -35,6 +35,10 @@ public class GameManager : MonoBehaviour
     // Time must not continue after a hit stop
     public bool IsFrozen { get; private set; }
 
+    private int _startCoin;
+
+    public int EarnedCoin => GameDataManager.Instance.GetCoin() - _startCoin;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -178,7 +182,8 @@ public class GameManager : MonoBehaviour
     void SetInGameDatas()
     {
         GameDataManager.Instance.LoadDatas();
+        _startCoin = GameDataManager.Instance.GetCoin();
 
-        IngameUIManager.Instance.SetCoinAmount(GameDataManager.Instance.GetCoin());
+        IngameUIManager.Instance.SetCoinAmount(_startCoin);
     }
 }
