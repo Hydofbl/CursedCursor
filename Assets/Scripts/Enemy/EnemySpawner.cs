@@ -8,7 +8,7 @@ public class EnemySpawner : MonoBehaviour
 
     public static EnemySpawner Instance;
 
-    private void Start()
+    private void Awake()
     {
         if(Instance != null && Instance != this)
         {
@@ -26,7 +26,7 @@ public class EnemySpawner : MonoBehaviour
 
         foreach (var data in spawningEnemyDatas)
         {
-            for (int i = 0; i < data.EnemyAmount; i++)
+            for (int i = 0; i < data.SpawnAmount; i++)
             {
                 SpawnPoint spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Count)];
 
@@ -42,7 +42,7 @@ public class EnemySpawner : MonoBehaviour
                 spawnPoint.IsUsed = true;
             }
 
-            count += data.EnemyAmount;
+            count += data.SpawnAmount;
         }
 
         return count;

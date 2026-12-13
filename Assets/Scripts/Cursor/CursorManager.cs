@@ -1,36 +1,71 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+// Moves before the enemies, so they aim at the current cursor position
+[DefaultExecutionOrder(-10)]
 public class CursorManager : MonoBehaviour
 {
     [SerializeField] private CursorData cursorData;
+
+    [Tooltip("Seconds without damage after getting hit")]
+    [SerializeField] private float invulnerableTime = 1f;
+    [SerializeField] private float blinkInterval = 0.1f;
 
     public int CursorHealth;
     public int CursorDamage;
 
     public static CursorManager Instance;
 
-    void Start()
+    private SpriteRenderer _spriteRenderer;
+    private float _invulnerableTimer;
+
+    private void Awake()
     {
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
+            return;
         }
-        else
-        {
-            Instance = this;
-        }
+
+        Instance = this;
+        _spriteRenderer = GetComponent<SpriteRenderer>();
 
         CursorDamage = cursorData.Damage;
         CursorHealth = cursorData.Health;
-        Cursor.visible = false;
     }
 
-    void Update()
+    private void Start()
+    {
+        Cursor.visible = false;
+        IngameUIManager.Instance.SetHealth(CursorHealth);
+    }
+
+    private void Update()
     {
         Vector2 cursorPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         transform.position = cursorPos;
+
+        if (_invulnerableTimer > 0f)
+        {
+            _invulnerableTimer -= Time.deltaTime;
+            _spriteRenderer.enabled = _invulnerableTimer <= 0f || Mathf.Repeat(_invulnerableTimer, blinkInterval * 2f) < blinkInterval;
+        }
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (_invulnerableTimer > 0f || GameManager.Instance.CurrentState != GameState.Gameplay)
+        {
+            return;
+        }
+
+        _invulnerableTimer = invulnerableTime;
+        CursorHealth = Mathf.Max(0, CursorHealth - damage);
+        IngameUIManager.Instance.SetHealth(CursorHealth);
+
+        if (CursorHealth == 0)
+        {
+            GameManager.Instance.ChangeState(GameState.GameOver);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)

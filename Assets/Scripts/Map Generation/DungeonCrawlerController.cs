@@ -12,8 +12,6 @@ public enum Direction
 
 public class DungeonCrawlerController : MonoBehaviour
 {
-    public static List<Vector2Int> positionsVisited = new List<Vector2Int>();
-
     private static readonly Dictionary<Direction, Vector2Int> _directionMovementMap = new Dictionary<Direction, Vector2Int>
     {
         {Direction.up, Vector2Int.up },
@@ -31,10 +29,10 @@ public class DungeonCrawlerController : MonoBehaviour
             dungeonCrawlers.Add(new DungeonCrawler(Vector2Int.zero));
         }
 
-        int iterations = Random.Range(dungeonData.IterationMin, dungeonData.IterationMax);
+        int iterations = QuickTest.Enabled ? QuickTest.RoomCount : Random.Range(dungeonData.IterationMin, dungeonData.IterationMax);
 
         // StartPos
-        positionsVisited.Add(Vector2Int.zero);
+        List<Vector2Int> positionsVisited = new List<Vector2Int> { Vector2Int.zero };
 
         for(int i = 0; i < iterations; i++)
         {

@@ -6,6 +6,9 @@ using UnityEngine.SceneManagement;
 public class ScenesManager : MonoBehaviour
 {
     public static ScenesManager Instance;
+
+    private const int LevelCount = 4;
+
     void Awake()
     {
         Instance = this;
@@ -29,19 +32,31 @@ public class ScenesManager : MonoBehaviour
     {
         SceneManager.LoadScene(sceneName);
     }
-    public void LoadNewGame()
+
+    public void LoadSavedLevel()
     {
-        SceneManager.LoadScene(Scene.Level1.ToString());
+        int level = Mathf.Clamp(GameDataManager.Instance.GetLevel(), 1, LevelCount);
+        LoadScene("Level" + level);
     }
 
-    public void LoadWantedScene()
+    public void ReloadScene()
     {
-        SceneManager.LoadScene(Scene.Level1.ToString());
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void LoadNextScene()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+        int nextScene = SceneManager.GetActiveScene().buildIndex + 1;
+
+        // The last level ends on the final desktop in the main menu
+        if (nextScene < SceneManager.sceneCountInBuildSettings)
+        {
+            SceneManager.LoadScene(nextScene);
+        }
+        else
+        {
+            LoadMainMenu();
+        }
     }
 
     public void LoadMainMenu()

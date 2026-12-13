@@ -1,24 +1,19 @@
 using UnityEngine;
-using static GameManager;
 
 public enum EnemyState
 {
     Idle,
-    GetHit,
     PreAttack,
     Attack,
     Die
 }
 
-public class BaseEnemyManager : MonoBehaviour
+public abstract class BaseEnemyManager : MonoBehaviour
 {
     public Room Room;
 
     [Header("Enemy State")]
-    // Store the current state of the game
     public EnemyState CurrentState;
-    // Store the previous state of the game
-    public EnemyState PreviousState;
 
     [SerializeField]
     [Range(0f, 15f)]
@@ -26,97 +21,112 @@ public class BaseEnemyManager : MonoBehaviour
     [SerializeField]
     [Range(0f, 15f)]
     private float preAttackTime = 1.5f;
-    private float enemyStateTimer = 0f;
 
-    private EnemyStats _enemyStats;
+    protected EnemyStats Stats { get; private set; }
 
-    private void Start()
+    private float _stateTimer;
+
+    // Touching an enemy is the player's attack, unless the enemy is dangerous at that moment
+    protected virtual bool IsDangerous => false;
+
+    protected virtual void Awake()
     {
-        _enemyStats = GetComponent<EnemyStats>();
+        Stats = GetComponent<EnemyStats>();
+
+        // Enemies of the same room should not attack all at once
+        _stateTimer = Random.Range(-1f, 0f);
     }
 
-    void Update()
+    private void Update()
     {
+        if (CurrentState == EnemyState.Die)
+        {
+            Die();
+            return;
+        }
+
+        _stateTimer += Time.deltaTime;
+
         switch (CurrentState)
         {
             case EnemyState.Idle:
-
-                break;
-            case EnemyState.GetHit:
-                PlayHitEffect();
+                if (_stateTimer >= preAttackTime)
+                {
+                    CurrentState = EnemyState.PreAttack;
+                    StartPreAttack();
+                }
                 break;
             case EnemyState.PreAttack:
-                //
+                if (_stateTimer >= attackTime)
+                {
+                    CurrentState = EnemyState.Attack;
+                    StartAttack();
+                }
+                else
+                {
+                    UpdatePreAttack(Mathf.InverseLerp(preAttackTime, attackTime, _stateTimer));
+                }
                 break;
-            case EnemyState.Attack:
-                Attack();
-                break;
-            case EnemyState.Die:
-                Room.SpawnedEnemyCount--;
-
-                DungeonController.Instance.CurrentEnemyCount--;
-                GameDataManager.Instance.AddCoin(_enemyStats.CurrentCoinAward);
-                IngameUIManager.Instance.SetCoinAmount(GameDataManager.Instance.GetCoin());
-                IngameUIManager.Instance.SetCurrentEnemy(DungeonController.Instance.CurrentEnemyCount);
-
-                Destroy(gameObject);
-                break;
-            default:
-                Debug.LogWarning("STATE DOES NOT EXIST.");
-                break;
-        }
-
-        enemyStateTimer += Time.deltaTime;
-
-        if (enemyStateTimer >= preAttackTime && CurrentState != EnemyState.PreAttack)
-        {
-            ChangeState(EnemyState.PreAttack);
-        }
-
-        if (enemyStateTimer >= attackTime)
-        {
-            enemyStateTimer = 0f;
-
-            ChangeState(EnemyState.Attack);
         }
     }
 
-    public void ChangeState(EnemyState state)
+    protected abstract void StartPreAttack();
+
+    // Progress goes from 0 to 1 while the enemy warns the player
+    protected abstract void UpdatePreAttack(float progress);
+
+    protected abstract void StartAttack();
+
+    protected virtual void EndAttack()
     {
-        CurrentState = state;
+        _stateTimer = 0f;
+        CurrentState = EnemyState.Idle;
     }
 
     public void GetHit(int hitDamage)
     {
-        _enemyStats.CurrentHealth -= hitDamage;
+        Stats.CurrentHealth -= hitDamage;
 
-        if (_enemyStats.CurrentHealth <= 0)
+        if (Stats.CurrentHealth <= 0)
         {
-            ChangeState(EnemyState.Die);
-            return;
+            CurrentState = EnemyState.Die;
         }
-
-        PreviousState = CurrentState;
-        ChangeState(EnemyState.GetHit);
     }
 
-    private void PlayHitEffect()
+    private void Die()
     {
+        Room.SpawnedEnemyCount--;
 
+        DungeonController.Instance.CurrentEnemyCount--;
+        GameDataManager.Instance.AddCoin(Stats.CurrentCoinAward);
+        IngameUIManager.Instance.SetCoinAmount(GameDataManager.Instance.GetCoin());
+        IngameUIManager.Instance.SetCurrentEnemy(DungeonController.Instance.CurrentEnemyCount);
 
-        ChangeState(PreviousState);
-    }
-
-    protected virtual void Attack()
-    {
-        ChangeState(EnemyState.Idle);
+        Destroy(gameObject);
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Cursor"))
+        if (!collision.gameObject.CompareTag("Cursor"))
+        {
+            return;
+        }
+
+        if (IsDangerous)
+        {
+            CursorManager.Instance.TakeDamage(Stats.CurrentDamage);
+        }
+        else
         {
             GetHit(CursorManager.Instance.CursorDamage);
+        }
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (IsDangerous && collision.gameObject.CompareTag("Cursor"))
+        {
+            CursorManager.Instance.TakeDamage(Stats.CurrentDamage);
         }
     }
 }

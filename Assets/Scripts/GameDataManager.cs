@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEngine.Rendering.DebugUI;
 
 public class GameDataManager : MonoBehaviour
 {
@@ -10,7 +9,7 @@ public class GameDataManager : MonoBehaviour
 
     public static GameDataManager Instance;
 
-    private void Start()
+    private void Awake()
     {
         if(Instance != null && Instance != this)
         {

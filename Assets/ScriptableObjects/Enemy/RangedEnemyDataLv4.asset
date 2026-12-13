@@ -15,9 +15,7 @@ MonoBehaviour:
   Health: 30
   Damage: 15
   CoinAward: 50
-  ProjectileSpeed: 2
+  ProjectileSpeed: 4
   EnemySprites:
-  - {fileID: 1536594386, guid: 68a8e1348988e7241a64384e7178fe9a, type: 3}
   - {fileID: 1642199358, guid: 68a8e1348988e7241a64384e7178fe9a, type: 3}
   - {fileID: -1281538643, guid: 68a8e1348988e7241a64384e7178fe9a, type: 3}
-  - {fileID: -926333999, guid: 68a8e1348988e7241a64384e7178fe9a, type: 3}

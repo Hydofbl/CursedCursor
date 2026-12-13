@@ -23,6 +23,7 @@ public class GameManager : MonoBehaviour
     [Header("Screens")]
     public GameObject PauseScreen;
     public GameObject ResultScreen;
+    public GameObject GameOverScreen;
 
     // Flags to check if the game is over or the level end
     public bool IsGameOver = false;
@@ -40,7 +41,11 @@ public class GameManager : MonoBehaviour
             Instance = this;
         }
 
-        //DisableScreens();
+        // Exists already when coming from the main menu, missing when a level is played directly in the editor
+        if (GameDataManager.Instance == null)
+        {
+            new GameObject(nameof(GameDataManager)).AddComponent<GameDataManager>();
+        }
 
         // If game stopped, continue game
         Time.timeScale = 1f;
@@ -76,11 +81,12 @@ public class GameManager : MonoBehaviour
 
                     // Save gained coins etc. could be shown
                     GameDataManager.Instance.SaveCoinAmount();
-                    GameDataManager.Instance.SaveNextLevel(GameDataManager.Instance.GetLevel() + 1);
+
+                    // Build index of a level scene is its level number
+                    int nextLevel = SceneManager.GetActiveScene().buildIndex + 1;
+                    GameDataManager.Instance.SaveNextLevel(Mathf.Max(GameDataManager.Instance.GetLevel(), nextLevel));
 
                     DisplayResults();
-
-                    
                 }
                 break;
             case GameState.GameOver:
@@ -94,9 +100,9 @@ public class GameManager : MonoBehaviour
 
                     // Save gained coins etc. could be shown
                     GameDataManager.Instance.SaveCoinAmount();
-                    GameDataManager.Instance.SaveNextLevel(GameDataManager.Instance.GetLevel());
 
-                    //DisplayResults();
+                    GameOverScreen.SetActive(true);
+                    Cursor.visible = true;
                 }
                 break;
             default:

@@ -190,7 +190,7 @@ public class DungeonController : MonoBehaviour
 
     public bool DoesRoomExist(RoomInfo info)
     {
-        return _loadRoomQueue.Contains(info) || LoadedRooms.Exists(room => room.X == info.X && room.Y == info.Y);
+        return DoesRoomExist(info.X, info.Y);
     }
 
     public bool DoesRoomExist(int x, int y)

@@ -56,7 +56,7 @@ public class DoubleClick : MonoBehaviour, IPointerClickHandler
         else if (gameObject.name == "CurseOfTheCursor")
         {
             _tab.SetActive(true);
-            ScenesManager.Instance.LoadNewGame();
+            ScenesManager.Instance.LoadSavedLevel();
         }
 
         else _tab.SetActive(true);

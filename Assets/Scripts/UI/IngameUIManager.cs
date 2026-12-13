@@ -8,10 +8,11 @@ public class IngameUIManager : MonoBehaviour
     [SerializeField] private TMP_Text coinText;
     [SerializeField] private TMP_Text totalEnemyText;
     [SerializeField] private TMP_Text currentEnemyText;
+    [SerializeField] private TMP_Text healthText;
 
     public static IngameUIManager Instance;
 
-    private void Start()
+    private void Awake()
     {
         if(Instance != null && Instance != this)
         {
@@ -36,6 +37,11 @@ public class IngameUIManager : MonoBehaviour
     public void SetCoinAmount(int amount)
     {
         coinText.text = amount.ToString();
+    }
+
+    public void SetHealth(int health)
+    {
+        healthText.text = health.ToString();
     }
 
     public void GoToNextScene()

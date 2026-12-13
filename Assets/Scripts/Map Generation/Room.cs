@@ -9,6 +9,8 @@ public class SpawningEnemyData
 {
     public GameObject EnemyPref;
     public int EnemyAmount;
+
+    public int SpawnAmount => QuickTest.Enabled ? Mathf.Min(EnemyAmount, QuickTest.MaxEnemiesPerType) : EnemyAmount;
 }
 
 [Serializable]
@@ -165,7 +167,7 @@ public class Room : MonoBehaviour
     {
         int count = 0;
 
-        spawningEnemyDatas.ForEach(data => count += data.EnemyAmount);
+        spawningEnemyDatas.ForEach(data => count += data.SpawnAmount);
 
         return count;
     }
