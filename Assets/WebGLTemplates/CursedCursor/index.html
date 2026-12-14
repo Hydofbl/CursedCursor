@@ -8,30 +8,124 @@
       html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
       #game, #loading { position: fixed; inset: 0; margin: auto; width: min(100vw, 177.778vh); height: min(100vh, 56.25vw); }
       #game { display: block; outline: none; }
-      #loading { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; }
-      #loading img { width: 24%; }
-      #bar { width: 20%; height: 14px; margin-top: 5%; padding: 2px; border: 2px solid #b2b2b2; border-radius: 6px; }
-      #fill { width: 0; height: 100%; background: repeating-linear-gradient(90deg, #3a5fd9 0 10px, #000 10px 13px); }
-      #error { display: none; max-width: 70%; margin-top: 3%; color: #fff; font: 14px Tahoma, Verdana, sans-serif; text-align: center; }
+
+      /* 1em is one pixel of a 1280x720 picture */
+      #loading { font-size: min(0.078125vw, 0.138889vh); background: url(TemplateData/desktop.jpg) center / 100% 100%; user-select: none; }
+      #loading * { box-sizing: border-box; }
+      #window { position: absolute; left: 330em; top: 168em; width: 620em; height: 350em; padding: 0 24em; background: #ece9d8 content-box; background-clip: padding-box; border: solid transparent; border-width: 38em 6em 6em; border-radius: 8em; }
+      #window::before { content: ""; position: absolute; inset: -38em -6em -6em; border: solid; border-width: 40em 10em 10em; border-image: url(TemplateData/window.png) 33 8 8 8 stretch; }
+      #window p { position: absolute; margin: 0; font-family: Tahoma, Verdana, "DejaVu Sans", sans-serif; }
+      #window p > span { font-size: 18em; white-space: nowrap; }
+      #title { left: 8em; top: -31em; color: #fff; font-weight: bold; text-shadow: 1px 1px 1px #0f1089; }
+
+      #lawn { position: absolute; left: 24em; top: 22em; width: 560em; height: 150em; overflow: hidden; border: 1em solid #808080; background: url(TemplateData/lawn.jpg) center / 100% 100%; }
+      #cursed { position: absolute; inset: 0; background: url(TemplateData/cursed_lawn.jpg) center / 100% 100%; }
+      .enemy { position: absolute; top: 33em; width: 84em; height: 84em; margin-left: -42em; background: url(TemplateData/enemies.png) 0 0 / 400% 100%; animation: bob 0.9s ease-in-out infinite alternate; }
+      .enemy.deleted { top: 15em; width: 120em; height: 120em; margin-left: -60em; background: url(TemplateData/puff.png) 0 0 / 800% 100%; animation: puff 0.45s steps(7, end) forwards; }
+      #cursor { position: absolute; top: 36em; width: 42em; height: 79em; margin-left: -21em; background: url(TemplateData/cursor.png) center / 100% 100%; }
+      @keyframes bob { from { transform: translateY(-5em); } to { transform: translateY(5em); } }
+      @keyframes puff { to { background-position: 100% 0; } }
+
+      #status { left: 24em; top: 186em; }
+      #percent { right: 24em; top: 186em; }
+      #bar { position: absolute; left: 24em; top: 214em; width: 560em; height: 26em; padding: 3em; border: 1em solid #686868; border-radius: 4em; background: #fff; }
+      #fill { width: 0; height: 100%; background: linear-gradient(#ffffffa0, #ffffff00 45%, #00000030), repeating-linear-gradient(90deg, #3cc832 0 12em, #fff 12em 15em); }
+      #cancel { position: absolute; right: 24em; top: 256em; width: 112em; height: 34em; border: solid; border-width: 8em; border-image: url(TemplateData/button.png) 10 fill; }
+      #window #cancel p { inset: -8em; display: flex; align-items: center; justify-content: center; color: #a1a192; }
     </style>
   </head>
   <body>
     <canvas id="game" tabindex="-1"></canvas>
     <div id="loading">
-      <img src="TemplateData/logo.png" alt="">
-      <div id="bar"><div id="fill"></div></div>
-      <div id="error"></div>
+      <div id="window">
+        <p id="title"><span>{{{ PRODUCT_NAME }}}</span></p>
+        <div id="lawn"><div id="cursed"></div><div id="cursor"></div></div>
+        <p id="status"><span></span></p>
+        <p id="percent"><span>0%</span></p>
+        <div id="bar"><div id="fill"></div></div>
+        <div id="cancel"><p><span></span></p></div>
+      </div>
     </div>
-    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
     <script>
-      const canvas = document.getElementById("game");
-      const loading = document.getElementById("loading");
-      const fill = document.getElementById("fill");
-      const error = document.getElementById("error");
+      const element = (id) => document.getElementById(id);
+      const canvas = element("game");
+      const loading = element("loading");
+      const status = document.querySelector("#status span");
+
+      const isTurkish = navigator.language.toLowerCase().startsWith("tr");
+      const texts = isTurkish
+        ? { loading: "Lanet yükleniyor...", late: "Vazgeçmek için artık çok geç.", cancel: "İptal", error: "Oyun açılamadı. Sayfayı yenile." }
+        : { loading: "Installing the curse...", late: "It is too late to cancel.", cancel: "Cancel", error: "The game could not start. Reload the page." };
+
+      document.documentElement.lang = isTurkish ? "tr" : "en";
+      status.textContent = texts.loading;
+      document.querySelector("#cancel span").textContent = texts.cancel;
+
+      const enemies = [0.2, 0.42, 0.64, 0.86].map((position, index) => {
+        const enemy = document.createElement("div");
+        enemy.className = "enemy";
+        enemy.style.left = 100 * position + "%";
+        enemy.style.backgroundPosition = 100 * index / 3 + "% 0";
+        enemy.style.animationDelay = -0.35 * index + "s";
+        element("lawn").insertBefore(enemy, element("cursor"));
+        return { enemy, position };
+      });
+
+      let progress = 0;
+      let shown = 0;
+      let isStarted = false;
+      let hasFailed = false;
+      let lastTime = performance.now();
+
+      // The cursor follows the real progress, but never jumps over the enemies
+      const draw = (time) => {
+        const step = Math.min(time - lastTime, 50) / 1000;
+        lastTime = time;
+        shown = Math.min(progress, shown + (isStarted ? 2.5 : 0.6) * step);
+
+        // The edge of the corruption has the steps of a pixel picture
+        const x = 100 * shown;
+        const edge = [];
+        for (let row = 0; row < 6; row++) {
+          const right = x + [0, -2.4, 1.2, -1.2, 2.4, 0][row] * Math.min(1, shown * 20);
+          edge.push(`${right}% ${row * 100 / 6}%`, `${right}% ${(row + 1) * 100 / 6}%`);
+        }
+        element("cursed").style.clipPath = `polygon(0 0, ${edge.join(", ")}, 0 100%)`;
+        element("cursor").style.left = x + "%";
+        element("fill").style.width = 15 * Math.floor(37 * shown) + "em"; // whole blocks only
+        document.querySelector("#percent span").textContent = Math.floor(x) + "%";
+
+        for (const { enemy, position } of enemies) {
+          if (shown >= position && !enemy.classList.contains("deleted")) {
+            enemy.classList.add("deleted");
+            enemy.style.backgroundPosition = enemy.style.animationDelay = "";
+          }
+        }
+
+        if (!hasFailed) {
+          status.textContent = shown >= 0.5 ? texts.late : texts.loading;
+        }
+
+        if (isStarted && shown >= 1) {
+          loading.remove();
+        } else {
+          requestAnimationFrame(draw);
+        }
+      };
+      requestAnimationFrame(draw);
+
+      const showError = (message) => {
+        hasFailed = true;
+        status.textContent = texts.error;
+        console.error(message);
+      };
 
       canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 
-      createUnityInstance(canvas, {
+      const loader = document.createElement("script");
+      loader.src = "Build/{{{ LOADER_FILENAME }}}";
+      loader.onerror = () => showError("The loader script is missing.");
+      loader.onload = () => createUnityInstance(canvas, {
         arguments: [],
         dataUrl: "Build/{{{ DATA_FILENAME }}}",
         frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
@@ -49,15 +143,14 @@
         companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
-      }, (progress) => {
-        fill.style.width = 100 * progress + "%";
+      }, (value) => {
+        progress = value;
       }).then(() => {
-        loading.style.display = "none";
+        progress = 1;
+        isStarted = true;
         canvas.focus();
-      }).catch((message) => {
-        error.textContent = message;
-        error.style.display = "block";
-      });
+      }).catch(showError);
+      document.body.appendChild(loader);
     </script>
   </body>
 </html>
