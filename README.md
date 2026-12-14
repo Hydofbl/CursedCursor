@@ -8,7 +8,7 @@ A short roguelike played entirely with the mouse. A virus has locked your comput
 
 Made in 72 hours at [MağaraJam 2023](https://magarajam.com/jam/dashboard?filterBy=popular), where it placed in the top 50 of more than 400 games, and polished afterwards for itch.io.
 
-* Play the jam version [here](https://magarajam.com/game/CursedCursor).
+* Play the jam version [here](https://hydofbl.itch.io/cursed-cursor).
 * More of my games are on [itch.io](https://hydofbl.itch.io).
 
 ## Features
