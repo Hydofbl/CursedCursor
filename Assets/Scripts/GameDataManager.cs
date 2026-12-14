@@ -106,8 +106,12 @@ public class GameDataManager : MonoBehaviour
         // The curse deletes the progress, but keeps the settings
         bool isScreenShakeOn = GameFeel.IsScreenShakeOn;
         Language language = Localization.Language;
+        float volume = AudioManager.Volume;
+        bool isMuted = AudioManager.IsMuted;
         PlayerPrefs.DeleteAll();
         GameFeel.IsScreenShakeOn = isScreenShakeOn;
         Localization.Language = language;
+        AudioManager.Volume = volume;
+        AudioManager.IsMuted = isMuted;
     }
 }

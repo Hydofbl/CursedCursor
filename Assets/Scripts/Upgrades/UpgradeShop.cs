@@ -8,6 +8,7 @@ public class UpgradeShop : MonoBehaviour
     [SerializeField] private CursorData cursorData;
     [SerializeField] private TMP_Text coinText;
     [SerializeField] private UpgradeShopRow[] rows;
+    [SerializeField] private AudioClip buySound;
 
     // Start runs after the saved coins are loaded, OnEnable might not
     private void Start()
@@ -35,6 +36,7 @@ public class UpgradeShop : MonoBehaviour
         }
 
         GameDataManager.Instance.SaveUpgradeLevel(upgrade.Type, upgrade.CurrentLevel + 1);
+        AudioManager.instance.PlaySound(buySound);
         Refresh();
     }
 

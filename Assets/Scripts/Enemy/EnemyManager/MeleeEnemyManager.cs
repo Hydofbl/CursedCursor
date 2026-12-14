@@ -36,6 +36,7 @@ public class MeleeEnemyManager : BaseEnemyManager
     {
         Visual.Tint = warningColor;
         Visual.Warning = 0f;
+        LevelAudio.Instance.PlayEnemyDash();
 
         Vector2 cursorPosition = CursorManager.Instance.transform.position;
         Vector2 direction = (cursorPosition - _body.position).normalized;

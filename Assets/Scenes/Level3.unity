@@ -296,6 +296,67 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 1.8, y: 4.12}
   m_Direction: 0
+--- !u!1001 &263467458
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 175099315709929716, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7585157953717245239, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_Name
+      value: LevelAudio
+      objectReference: {fileID: 0}
+    - target: {fileID: 8166078444921855853, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: 098714e403460e04c85599bf78700d98, type: 3}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4ccb7767af04aa14d8f2341483fc7b03, type: 3}
 --- !u!1001 &325631361
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1638,3 +1699,4 @@ SceneRoots:
   - {fileID: 2137325849}
   - {fileID: 7987631330760053766}
   - {fileID: 325631361}
+  - {fileID: 263467458}

@@ -1,0 +1,25 @@
+The sounds in this folder mix original synthesis with recordings by Kenney (www.kenney.nl).
+License of the recordings: Creative Commons Zero, CC0
+http://creativecommons.org/publicdomain/zero/1.0/
+
+Recordings used:
+- Casino Audio: card-slide-4.ogg
+- Casino Audio: card-slide-7.ogg
+- Casino Audio: chip-lay-3.ogg
+- Casino Audio: chips-stack-1.ogg
+- Impact Sounds: impactGeneric_light_000.ogg
+- Impact Sounds: impactGeneric_light_002.ogg
+- Impact Sounds: impactSoft_heavy_000.ogg
+- Impact Sounds: impactWood_light_000.ogg
+- Impact Sounds: impactWood_light_002.ogg
+- Impact Sounds: impactWood_light_004.ogg
+- Impact Sounds: impactWood_medium_001.ogg
+- Interface Sounds: drop_002.ogg
+- Interface Sounds: drop_004.ogg
+- RPG Audio: bookClose.ogg
+- RPG Audio: bookFlip2.ogg
+- RPG Audio: metalLatch.ogg
+- UI Audio: click3.ogg
+- UI Audio: click4.ogg
+- UI Audio: click5.ogg
+- UI Audio: rollover1.ogg

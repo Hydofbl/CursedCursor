@@ -115,6 +115,11 @@ public abstract class BaseEnemyManager : MonoBehaviour
 
         GameFeel.Instance.PlayEnemyDeath(transform.position, DungeonController.Instance.CurrentEnemyCount == 0);
 
+        if (Room.SpawnedEnemyCount <= 0 && DungeonController.Instance.CurrentEnemyCount > 0)
+        {
+            LevelAudio.Instance.PlayDoorOpen();
+        }
+
         Destroy(gameObject);
     }
 

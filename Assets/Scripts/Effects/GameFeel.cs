@@ -56,23 +56,27 @@ public class GameFeel : MonoBehaviour
     {
         float angle = Vector2.SignedAngle(Vector2.right, direction) - slashAngle;
         Instantiate(slashPrefab, position, Quaternion.Euler(0f, 0f, angle));
+        LevelAudio.Instance.PlayCursorAttack();
     }
 
     public void PlayEnemyDeath(Vector2 position, bool isLast)
     {
         Instantiate(puffPrefab, position, Quaternion.identity);
         Play(isLast ? lastEnemyDeath : enemyDeath);
+        LevelAudio.Instance.PlayEnemyDeath();
     }
 
     public void PlayCursorHit()
     {
         Play(cursorHit);
+        LevelAudio.Instance.PlayCursorHit();
     }
 
     public void PlayCursorDeath(Vector2 position)
     {
         Instantiate(puffPrefab, position, Quaternion.identity);
         Play(cursorDeath);
+        LevelAudio.Instance.PlayCursorHit();
     }
 
     private void Play(Impact impact)

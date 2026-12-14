@@ -1,15 +1,19 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(Slider))]
 public class VolumeSlider : MonoBehaviour
 {
-    [SerializeField] private Slider volumeSlider;
+    private Slider _slider;
 
-    private void Start()
+    private void Awake()
     {
-        AudioManager.instance.ChangeMasterVolume(volumeSlider.value);
-        volumeSlider.onValueChanged.AddListener(val => AudioManager.instance.ChangeMasterVolume(val));
+        _slider = GetComponent<Slider>();
+        _slider.onValueChanged.AddListener(volume => AudioManager.Volume = volume);
+    }
+
+    private void OnEnable()
+    {
+        _slider.SetValueWithoutNotify(AudioManager.Volume);
     }
 }

@@ -1237,6 +1237,7 @@ MonoBehaviour:
   - {fileID: 9195662394424568587}
   - {fileID: 1510915026552008421}
   - {fileID: 6740327302674648296}
+  buySound: {fileID: 8300000, guid: 914873b2d8f3f45428bc66a2a0d26ce5, type: 3}
 --- !u!1 &3730149540998781695
 GameObject:
   m_ObjectHideFlags: 0

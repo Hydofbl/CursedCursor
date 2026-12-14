@@ -176,6 +176,7 @@ public class GameManager : MonoBehaviour
 
         FreezeTime();
         screen.SetActive(true);
+        LevelAudio.Instance.PlayResult(IsLevelEnd);
         Cursor.visible = true;
     }
 
