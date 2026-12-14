@@ -20,7 +20,6 @@ public class IngameUIManager : MonoBehaviour
     [SerializeField] private int lowHealth = 30;
     [SerializeField] private Color lowHealthColor = new Color(0.75f, 0.05f, 0.1f);
 
-    private Color _healthColor;
     private Color _healthBarColor;
     private int _coin = -1;
     private int _totalEnemy;
@@ -37,7 +36,6 @@ public class IngameUIManager : MonoBehaviour
         else
         {
             Instance = this;
-            _healthColor = healthText.color;
             _healthBarColor = healthBar.color;
         }
     }
@@ -75,8 +73,7 @@ public class IngameUIManager : MonoBehaviour
     {
         bool isLow = health <= lowHealth;
 
-        healthText.text = $"{health}/{maxHealth}";
-        healthText.color = isLow ? lowHealthColor : _healthColor;
+        healthText.text = health.ToString();
         healthBar.color = isLow ? lowHealthColor : _healthBarColor;
         healthBar.rectTransform.anchorMax = new Vector2((float)health / maxHealth, 1f);
     }

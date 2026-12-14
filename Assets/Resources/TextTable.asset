@@ -263,9 +263,6 @@ MonoBehaviour:
   - Key: settings.screen_shake
     Turkish: "Ekran sars\u0131nt\u0131s\u0131"
     English: Screen shake
-  - Key: hud.health
-    Turkish: Can
-    English: Health
   - Key: hud.enemies
     Turkish: "D\xFC\u015Fman"
     English: Enemies

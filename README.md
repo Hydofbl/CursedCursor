@@ -1,5 +1,48 @@
-## Description
-CursedCursor is a Rogue-like game like Binding of Isaac but played with mouse cursor. This game was developed at [Mağara Jam 2023](https://magarajam.com/jam/dashboard?filterBy=popular), where more than 400 games were developed, and was among the top 50 games.
+# Cursed Cursor
 
-* You can try the game [here](https://magarajam.com/game/CursedCursor).
-* You can browse my [itch.io profile](https://hydofbl.itch.io) to review my other games.
+![Cursed Cursor](Docs/cover.png)
+
+A short roguelike played entirely with the mouse. A virus has locked your computer, and the only way to get your files back is to play its game and win. You never click to attack: sweep the cursor through the enemies and get out of the way before they hit back.
+
+![Gameplay](Docs/gameplay.gif)
+
+Made in 72 hours at [MağaraJam 2023](https://magarajam.com/jam/dashboard?filterBy=popular), where it placed in the top 50 of more than 400 games, and polished afterwards for itch.io.
+
+* Play the jam version [here](https://magarajam.com/game/CursedCursor).
+* More of my games are on [itch.io](https://hydofbl.itch.io).
+
+## Features
+
+* Four levels with randomly connected rooms
+* Enemies that dash at you and enemies that throw at you
+* An upgrade shop that opens on the desktop between levels
+* A desktop, art and music that get more corrupted with every level
+* English and Turkish
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Move the mouse | Move and attack |
+| Double-click | Open things on the desktop |
+| Esc | Pause |
+
+## Development
+
+Unity 6000.3.27f2, Universal Render Pipeline (2D).
+
+* Start from `Assets/Scenes/MainMenuScene`. A level scene can also be played on its own.
+* **Cursed Cursor > Quick Test** runs the levels with fewer enemies.
+* **Cursed Cursor > Build for Web** and **Build for Windows** create the zip files for itch.io in `Builds`.
+
+## Credits
+
+* Game design: Oğuzhan Hüseyin Kayalı
+* Art: Yaren "Ada" Çetinkaya
+* Code: Hidayet Furkan Birel
+* Sound effects include CC0 recordings by [Kenney](https://www.kenney.nl)
+* Font: [DejaVu Sans](https://dejavu-fonts.github.io)
+
+## License
+
+The code is under the [MIT License](LICENSE).

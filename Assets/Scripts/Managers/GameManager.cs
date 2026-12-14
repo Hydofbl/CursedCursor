@@ -37,6 +37,10 @@ public class GameManager : MonoBehaviour
 
     private int _startCoin;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    private int _screenWidth;
+#endif
+
     public int EarnedCoin => GameDataManager.Instance.GetCoin() - _startCoin;
 
     private void Awake()
@@ -148,8 +152,29 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Runs in the background as well, because a browser would show a black picture after a size change otherwise
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus && CurrentState == GameState.Gameplay)
+        {
+            PauseGame();
+        }
+    }
+
     void CheckForPauseAndResume()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // The browser keeps the Escape key for leaving full screen, so the size change pauses the game
+        bool isResized = _screenWidth != 0 && _screenWidth != Screen.width;
+        _screenWidth = Screen.width;
+
+        if (isResized)
+        {
+            PauseGame();
+            return;
+        }
+#endif
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (CurrentState == GameState.Paused)

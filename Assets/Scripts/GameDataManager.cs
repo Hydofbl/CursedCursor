@@ -101,17 +101,18 @@ public class GameDataManager : MonoBehaviour
         }
     }
 
-    private void OnApplicationQuit()
+    // The curse deletes the progress when the computer is turned off. Done at the start of the next run,
+    // because a browser tab can be closed without any quit event.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    public static void ResetProgress()
     {
-        // The curse deletes the progress, but keeps the settings
-        bool isScreenShakeOn = GameFeel.IsScreenShakeOn;
-        Language language = Localization.Language;
-        float volume = AudioManager.Volume;
-        bool isMuted = AudioManager.IsMuted;
-        PlayerPrefs.DeleteAll();
-        GameFeel.IsScreenShakeOn = isScreenShakeOn;
-        Localization.Language = language;
-        AudioManager.Volume = volume;
-        AudioManager.IsMuted = isMuted;
+        PlayerPrefs.DeleteKey("Level");
+        PlayerPrefs.DeleteKey("Coin");
+        PlayerPrefs.DeleteKey("isIntroPlayed");
+
+        foreach (UpgradeType type in System.Enum.GetValues(typeof(UpgradeType)))
+        {
+            PlayerPrefs.DeleteKey("Upgrade" + type);
+        }
     }
 }

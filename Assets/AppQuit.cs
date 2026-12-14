@@ -1,15 +1,21 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 public class AppQuit : MonoBehaviour
-
 {
-    IEnumerator ApplicationQuit()
+    private IEnumerator ApplicationQuit()
     {
         yield return new WaitForSeconds(2f);
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // A browser tab cannot be closed by the game and Application.Quit would leave a frozen picture,
+        // so the computer restarts instead
+        GameDataManager.ResetProgress();
+        SceneManager.LoadScene(0);
+#else
         Application.Quit();
+#endif
     }
 
     public void QuitCoroutine()
