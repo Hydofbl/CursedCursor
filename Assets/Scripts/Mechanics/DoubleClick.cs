@@ -1,71 +1,31 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 public class DoubleClick : MonoBehaviour, IPointerClickHandler
 {
-    [SerializeField]float _timer = 0.25f;
-    float currentTimer;
-    [SerializeField] GameObject _tab;
-    [SerializeField] GameObject _errorTab;
-    bool _clickTime = false;
-    [SerializeField] bool readMeOpened = false;
-
-    void Start()
-    {
-        currentTimer = _timer;
-
-        // subscribe to events
-        GameEventsManager.instance.onReadMeOpened += OnReadMeOpened;
-    }
-
-    void Update()
-    {
-        if(_clickTime)
-        {
-            if(_timer > 0)
-            {
-                _timer -= Time.deltaTime;
-            }
-
-            else
-            {
-                _clickTime = false;
-                _timer = currentTimer;
-            }
-        }
-    }
+    [SerializeField] private float _timer = 0.25f;
+    [SerializeField] private GameObject _tab;
+    private float _lastClick = float.NegativeInfinity;
 
     public void OnPointerClick(PointerEventData pointerEventData)
     {
-        if (_timer == currentTimer)
-        { _clickTime = true; }
+        if (pointerEventData.button != PointerEventData.InputButton.Left) return;
 
-        else if (_clickTime && !readMeOpened) 
+        float now = Time.unscaledTime;
+        if (now - _lastClick > _timer)
         {
-            _errorTab.SetActive(true);
+            _lastClick = now;
+            return;
         }
 
-        else if (gameObject.name == "ReadMe.txt")
+        _lastClick = float.NegativeInfinity;
+        if (gameObject.name == "CurseOfTheCursor")
         {
-            _tab.SetActive(true);
-            GameEventsManager.instance.ReadMeOpened();
-        }
-
-        else if (gameObject.name == "CurseOfTheCursor")
-        {
-            _tab.SetActive(true);
             ScenesManager.Instance.LoadSavedLevel();
+            return;
         }
 
-        else _tab.SetActive(true);
-        
-        return;
-    }
-
-    void OnReadMeOpened()
-    {
-        readMeOpened = true;
+        if (_tab) _tab.SetActive(true);
+        if (gameObject.name == "ReadMe.txt") GameEventsManager.instance.ReadMeOpened();
     }
 }

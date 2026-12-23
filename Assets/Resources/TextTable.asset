@@ -71,15 +71,14 @@ MonoBehaviour:
     Turkish: 1 yeni iletiniz var
     English: You have 1 new message
   - Key: msn.message
-    Turkish: "Sira\xE7_22<b> \u015Fimdi kamera a\xE7t\u0131.</b>"
-    English: "Sira\xE7_22<b> just turned the camera on.</b>"
+    Turkish: "Sıraç_22<b> şimdi kamerayı açtı.</b>"
+    English: "Sirac_22<b> just turned the camera on.</b>"
   - Key: msn.chat
-    Turkish: "sira\xE7_22 - konu\u015Fma"
-    English: "sira\xE7_22 - chat"
+    Turkish: "Sıraç_22 - konuşma"
+    English: "Sirac_22 - chat"
   - Key: msn.trick
-    Turkish: "Cidden mi? Sira\xE7'a o kadar kolay ula\u015Famazs\u0131n. Biraz u\u011Fra\u015Fman
-      gerekebilir ;)"
-    English: "Seriously? Sira\xE7 is not that easy to reach. You might have to work
+    Turkish: "Cidden mi? Sıraç'a o kadar kolay ulaşamazsın. Biraz uğraşman gerekebilir ;)"
+    English: "Seriously? Sirac is not that easy to reach. You might have to work
       for it ;)"
   - Key: readme.title
     Turkish: "UYARI!!! HANSETTE V\u0130R\xDCS\xDC"
@@ -88,144 +87,29 @@ MonoBehaviour:
     Turkish: UYARI!
     English: WARNING!
   - Key: readme.body
-    Turkish: "<b><size=30>Bilgisayar\u0131n bir vir\xFCs taraf\u0131ndan ele ge\xE7irildi.</size></b>\n\n<b><size=30>BU
-      DA NE? diye soruyorsan:</size></b>\nHansette vir\xFCs\xFC, bilgisayar\u0131n\u0131n
-      b\xFCt\xFCn bile\u015Fenlerini ve \xF6zelliklerini k\u0131s\u0131tlad\u0131.
-      Art\u0131k ona format atamazs\u0131n, basit i\u015Flemlerle eski haline de
-      getiremezsin. Resimlerin, dok\xFCmanlar\u0131n, m\xFCziklerin ve dosyalar\u0131n
-      \u015Fifrelendi. Bu program olmadan onlara eri\u015Fmen imk\xE2ns\u0131z.\n\n<b><size=30>B\u0130LG\u0130SAYARIMI
-      NASIL KURTARAB\u0130L\u0130R\u0130M!!! diye soruyorsan da:</size></b>\nHah,
-      bu i\u015F kolay. Sadece \u0130mlecin Laneti'ni oynay\u0131p kazanman gerekiyor!
-      Program ilerleyi\u015Fini kontrol edip bilgisayar\u0131n\u0131 \xF6zg\xFCr
-      b\u0131rakacak. Tabii ki bilgisayar\u0131n\u0131 kapatabilirsin, ama yeniden
-      a\xE7t\u0131\u011F\u0131nda kald\u0131\u011F\u0131n yerden devam edece\u011Fini
-      d\xFC\u015F\xFCnme. VE SAKIN H\u0130LE YAPMAYA KALKMA!"
-    English: '<b><size=30>Your computer has been taken over by a virus.</size></b>
-
-
-      <b><size=30>If
-      you''re asking WHAT IS THIS?</size></b>
-
-      The Hansette virus has locked
-      down every part and feature of your computer. You can''t format it, and no
-      simple trick will bring it back. Your pictures, documents, music and files
-      are encrypted. Without this program you will never reach them again.
-
-
-      <b><size=30>And
-      if you''re asking HOW DO I SAVE MY COMPUTER!!!</size></b>
-
-      Hah, that''s
-      easy. Just play Cursed Cursor and win! The program will check your progress
-      and set your computer free. Sure, you can turn it off, but don''t expect to
-      continue where you left off. AND DON''T YOU DARE CHEAT!'
+    Turkish: "Fotoğraflarını kilitledim.\n\nİmlecinle kilitleri kır. Anahtarı bul, bekçiyi yen.\n\nYardıma ihtiyacın olursa kartlarımdan birini seç. Bana küçük bir izin vermen yeter.\n\nHansette"
+    English: "I locked your photos.\n\nSwipe through the locks. Find the key and beat the guardian.\n\nNeed help? Pick one of my cards. All I need is a little permission.\n\nHansette"
   - Key: tutorial.body
-    Turkish: "Uygulamalar\u0131 \xE7ift t\u0131klayarak a\xE7abilirsin.\n\n\u0130mlecin
-      Laneti'nde t\u0131klamana gerek yok. D\xFC\u015Fmanlar\u0131n \xFCzerinden
-      ge\xE7, gerisini imle\xE7 halleder. K\u0131zaran d\xFC\u015Fman \xFCst\xFCne
-      at\u0131l\u0131r, ba\u015F\u0131nda \xE7arp\u0131 b\xFCy\xFCyen \xE7arp\u0131y\u0131
-      sana f\u0131rlat\u0131r. \u0130kisinden de ka\xE7.\n\nBir odan\u0131n kap\u0131lar\u0131,
-      odadaki herkes gidince a\xE7\u0131l\u0131r.\n\nBaz\u0131 ikonlar bozuk. Fark
-      ettiysen, ne i\u015Fe yarad\u0131klar\u0131n\u0131 \xF6\u011Frenmek i\xE7in
-      biraz oyun oynaman gerekebilir :)\n\nHa bi de yukar\u0131daki men\xFC \xE7al\u0131\u015Fm\u0131yor,
-      bo\u015Funa u\u011Fra\u015Fma.\n\nBilgisayar\u0131 kapat\u0131rsan t\xFCm ilerlemeni
-      kaybedersin! Bunun d\u0131\u015F\u0131nda ke\u015Ffetmekte serbestsin, zaten
-      yapabilece\u011Fin pek bir \u015Fey de yok >:)"
-    English: 'Double-click to open applications.
-
-
-      You don''t need to click
-      in Cursed Cursor. Move through the enemies and the cursor does the rest. An
-      enemy that turns red is about to dash at you, and one with a cross growing
-      over its head will throw it. Stay away from both.
-
-
-      The doors of a room
-      open once everyone in it is gone.
-
-
-      Some icons are broken. If you noticed,
-      you may have to play a little to find out what they do :)
-
-
-      Oh, and the
-      menu up there doesn''t work, don''t bother.
-
-
-      If you turn off the computer,
-      you lose all your progress! Apart from that you''re free to explore, not that
-      there is much you can do >:)'
+    Turkish: "SALDIR\nTıklama. İmleci düşmanın üstünden geçir. Tekrar vurmak için dışına çık.\n\nKAÇ\nDüşman gerildiğinde yana çekil. Fırlatılan çarpılardan kaç.\n\nKEŞFET\nAnahtarı bul ve bekçiyi yen. Kurtardığın dosyalar sende kalır. Kartlar ve virüs her yeni oyunda sıfırlanır."
+    English: "ATTACK\nSwipe through an enemy. No clicks needed. Move out before you strike again.\n\nDODGE\nMove aside when an enemy winds up. Dodge the flying crosses.\n\nEXPLORE\nFind the key and beat the guardian. Recovered files are yours to keep. Cards and the virus reset on each new run."
+  - Key: logbook.start
+    Turkish: "Fotoğrafta ikimiz de çıkmışız."
+    English: "We’re both in the photo."
   - Key: logbook.body
-    Turkish: "1. g\xFCn\nKurulum tamamland\u0131. Kullan\u0131c\u0131 BeniOku.txt'yi
-      sonuna kadar okumad\u0131. Kimse okumaz.\n\n2. g\xFCn\nKullan\u0131c\u0131
-      imleci eline ald\u0131. \u0130mlecin de onu eline ald\u0131\u011F\u0131n\u0131
-      fark etmedi.\n\n3. g\xFCn\nD\xFC\u015Fman sand\u0131\u011F\u0131 her dosya
-      bir kilitti. Hepsini kendi eliyle siliyor. Ben bu kadar h\u0131zl\u0131 silemezdim.\n\n4.
-      g\xFCn\nGeriye tek bir kilit kald\u0131.\n\nAd\u0131m\u0131 tersten okusayd\u0131
-      anlard\u0131. Okumaz.\n\nHansette"
-    English: 'Day 1
-
-      Installation complete. The user did not read ReadMe.txt
-      to the end. Nobody does.
-
-
-      Day 2
-
-      The user took hold of the cursor.
-      Did not notice the cursor taking hold back.
-
-
-      Day 3
-
-      Every file
-      mistaken for an enemy was a lock. The user is deleting them all by hand. I
-      could never have done it this fast.
-
-
-      Day 4
-
-      Only one lock left.
-
-
-      Reading
-      my name backwards would have explained everything. The user won''t.
-
-
-      Hansette'
+    Turkish: "İlk kilit açıldı. Beni hâlâ fotoğrafta sanıyor."
+    English: "First lock open. They still think I’m in the photo."
+  - Key: logbook.second
+    Turkish: "İkinci kilit de açıldı. Artık onun yerine yazabiliyorum."
+    English: "Second lock open. Now I can type for them."
+  - Key: logbook.third
+    Turkish: "Bir kilit kaldı. Buradan tepeyi görebiliyorum."
+    English: "One lock left. I can see the hill from here."
   - Key: final.title
-    Turkish: "ET \u0130LE MAK\u0130NE, EN Y\xDCKSEK ZEK\xC2! ETTESNAH YAPAY ZEK\xC2SI!"
-    English: FLESH AND MACHINE, THE HIGHEST MIND! ETTESNAH AI!
+    Turkish: "Ettesnah"
+    English: "Ettesnah"
   - Key: final.body
-    Turkish: "<b><size=30>Bilgisayar\u0131n bir Lanet taraf\u0131ndan ele ge\xE7irildi.</size></b>\n\n<b><size=30>BU
-      DA NE? diye soruyorsan:</size></b>\nEttesnah Laneti, bilgisayar\u0131n\u0131n
-      b\xFCt\xFCn fiziksel varl\u0131\u011F\u0131n\u0131 ve t\xFCm olas\u0131l\u0131klar\u0131
-      k\u0131s\u0131tlad\u0131. Art\u0131k bilgisayar\u0131n\u0131 kullanamazs\u0131n,
-      onu yok da edemezsin. Ak\u0131l sa\u011Fl\u0131\u011F\u0131n, fiziksel varl\u0131\u011F\u0131n,
-      ruhun tamamen Ettesnah'a ait.\n\n<b><size=30>VARLI\u011EIMI NASIL KURTARAB\u0130L\u0130R\u0130M!!!
-      diye soruyorsan da:</size></b>\nHah, bu i\u015F zor. Et ve makine bedenlerin
-      birle\u015Fmesi gerekiyor! Bu i\u015Flem otomatik ger\xE7ekle\u015Fecek ve
-      Ettesnah'\u0131 \xF6zg\xFCr b\u0131rakacak. Tabii ki korku i\xE7inde ya\u015Fayabilirsin,
-      ama hayat\u0131na en \xF6zg\xFCr yerden devam edece\u011Fini d\xFC\u015F\xFCnme.
-      VE SAKIN \u0130NAN\xC7SIZLIK YAPMAYA KALKMA!"
-    English: '<b><size=30>Your computer has been taken over by a Curse.</size></b>
-
-
-      <b><size=30>If
-      you''re asking WHAT IS THIS?</size></b>
-
-      The Curse of Ettesnah has locked
-      down your computer''s whole physical being, and every possibility with it.
-      You can''t use it anymore, and you can''t destroy it either. Your sanity, your
-      body and your soul belong to Ettesnah.
-
-
-      <b><size=30>And if you''re asking
-      HOW DO I SAVE MYSELF!!!</size></b>
-
-      Hah, that''s hard. The bodies of
-      flesh and machine have to become one! This will happen automatically and set
-      Ettesnah free. Sure, you can live in fear, but don''t expect to continue from
-      where you were most free. AND DON''T YOU DARE STOP BELIEVING!'
+    Turkish: "Ben de çıktım."
+    English: "I got out too."
   - Key: thanks.title
     Turkish: "Oynad\u0131\u011F\u0131n\u0131z i\xE7in te\u015Fekk\xFCrler!"
     English: Thank you for playing!
@@ -233,30 +117,8 @@ MonoBehaviour:
     Turkish: "TE\u015EEKK\xDCRLER!"
     English: THANK YOU!
   - Key: thanks.body
-    Turkish: "<b><size=30>Bu oyun MA\u011EARAJAM'23 i\xE7in 72 saatte yap\u0131ld\u0131,
-      sonradan elden ge\xE7irildi.</size></b>\n\n<b><size=30>S\u0130Z K\u0130MS\u0130N\u0130Z?
-      diye soruyorsan:</size></b>\nBiz Panda Panda ekibi olarak Ma\u011FaraJam'23'\xFCn
-      fiziksel k\u0131sm\u0131nda yar\u0131\u015Ft\u0131k. \xC7ok keyifli ve a\u015F\u0131r\u0131
-      e\u011Flenceli bir 72 saat ge\xE7irdik. \xDC\xE7 ki\u015Filik bir jam ekibiyiz
-      ve oyunumuzu sizlere ula\u015Ft\u0131rabildi\u011Fimiz i\xE7in \xE7ok mutluyuz!\n\n<b><size=30>PEK\u0130
-      TAMAM DA S\u0130Z??? diye soruyorsan da:</size></b>\nEkibimizi tan\u0131tmam\u0131z
-      gerekir san\u0131r\u0131m. Oyunun tasar\u0131m\u0131n\u0131 O\u011Fuzhan H\xFCseyin
-      Kayal\u0131 \xFCstlendi. \xC7izimlerin tamam\u0131 (baz\u0131 minik d\xFCzenlenmi\u015F
-      png'ler hari\xE7) 2D artistimiz Yaren \"Ada\" \xC7etinkaya'ya ait. Kodlamada
-      ise 72 saat boyunca minimal uyku, maksimal efektiflik ile \xE7al\u0131\u015Fan
-      Hidayet Furkan Birel var. Biz \xE7ok e\u011Flendik, umar\u0131z siz de e\u011Flenmi\u015Fsinizdir!
-      Oyunu yukar\u0131daki \xE7arp\u0131 i\u015Faretiyle kapatabilirsiniz!"
-    English: "<b><size=30>This game was made in 72 hours for MA\u011EARAJAM'23 and
-      polished afterwards.</size></b>\n\n<b><size=30>If you're asking WHO ARE YOU?</size></b>\nWe
-      are team Panda Panda, and we competed on site at Ma\u011FaraJam'23. It was
-      a joyful and ridiculously fun 72 hours. We are a jam team of three, and we
-      are very happy that our game has reached you!\n\n<b><size=30>And if you're
-      asking OKAY BUT WHO???</size></b>\nI guess we should introduce ourselves. O\u011Fuzhan
-      H\xFCseyin Kayal\u0131 took care of the game design. All of the art (except
-      a few tiny edited pngs) was drawn by our 2D artist Yaren \"Ada\" \xC7etinkaya.
-      The code was written by Hidayet Furkan Birel, who spent 72 hours on minimal
-      sleep and maximal effectiveness. We had a lot of fun and hope you did too!
-      You can close the game with the cross up there!"
+    Turkish: "MağaraJam 2023 • Panda Panda\n\nTasarım\nOğuzhan Hüseyin Kayalı\n\nÇizim\nYaren “Ada” Çetinkaya\n\nKod\nHidayet Furkan Birel"
+    English: "MağaraJam 2023 • Panda Panda\n\nDesign\nOğuzhan Hüseyin Kayalı\n\nArt\nYaren “Ada” Çetinkaya\n\nCode\nHidayet Furkan Birel"
   - Key: settings.language
     Turkish: Dil
     English: Language
@@ -267,8 +129,8 @@ MonoBehaviour:
     Turkish: "D\xFC\u015Fman"
     English: Enemies
   - Key: hud.coins
-    Turkish: Coin
-    English: Coins
+    Turkish: "Puan"
+    English: "Score"
   - Key: pause.title
     Turkish: "\u0130mlecin Laneti - Duraklat\u0131ld\u0131"
     English: Cursed Cursor - Paused
@@ -282,10 +144,8 @@ MonoBehaviour:
     Turkish: "Masa\xFCst\xFC"
     English: Desktop
   - Key: result.message
-    Turkish: "B\xFCt\xFCn d\xFC\u015Fmanlar silindi.\nKazan\u0131lan coin: {0}"
-    English: 'All enemies deleted.
-
-      Coins earned: {0}'
+    Turkish: "Bekçi silindi.\nKazanılan puan: {0}"
+    English: "Guardian deleted.\nScore earned: {0}"
   - Key: result.continue
     Turkish: Devam
     English: Continue
@@ -293,11 +153,8 @@ MonoBehaviour:
     Turkish: "\u0130mlecin Laneti (Yan\u0131t Vermiyor)"
     English: Cursed Cursor (Not Responding)
   - Key: gameover.message
-    Turkish: "\u0130mle\xE7 yan\u0131t vermiyor.\nToplad\u0131\u011F\u0131n coinler
-      sende kald\u0131."
-    English: 'The cursor is not responding.
-
-      You keep the coins you collected.'
+    Turkish: "İmleç yanıt vermiyor.\nKurtardığın dosyalar sende kaldı."
+    English: "The cursor stopped responding.\nYou kept your recovered files."
   - Key: gameover.retry
     Turkish: Yeniden dene
     English: Try again
@@ -322,3 +179,168 @@ MonoBehaviour:
   - Key: shop.too_late
     Turkish: "Art\u0131k \xE7ok ge\xE7"
     English: Too late now
+  - Key: recovery.lock
+    Turkish: "KİLİTLİ"
+    English: "LOCKED"
+  - Key: recovery.photo
+    Turkish: "KURTARILDI"
+    English: "RECOVERED"
+  - Key: recovery.promise
+    Turkish: "Kazan. Fotoğrafını geri vereyim."
+    English: "Win. I’ll give your photo back."
+  - Key: recovery.more
+    Turkish: "Fotoğrafı aldın. Ya diğer dosyaların?"
+    English: "You got the photo. What about your other files?"
+  - Key: recovery.loss
+    Turkish: "Yine mi sen? Bir tur daha oynayalım."
+    English: "Back again? Let’s play another round."
+  - Key: recovery.reply
+    Turkish: "Arkandaki nereye gitti?"
+    English: "Where did the one behind you go?"
+  - Key: recovery.viewerMenu
+    Turkish: "Dosya    Düzen    Görünüm    Yardım"
+    English: "File    Edit    View    Help"
+  - Key: recovery.chatMenu
+    Turkish: "Dosya    Düzen    Eylemler    Yardım"
+    English: "File    Edit    Actions    Help"
+  - Key: recovery.contact
+    Turkish: "Sıraç_22"
+    English: "Sirac_22"
+  - Key: recovery.readOnly
+    Turkish: "Salt okunur"
+    English: "Read-only"
+  - Key: recovery.online
+    Turkish: "Çevrimiçi"
+    English: "Online"
+  - Key: recovery.friends
+    Turkish: "Arkadaşlar (1/2)"
+    English: "Friends (1/2)"
+  - Key: recovery.says
+    Turkish: "{0} diyor ki"
+    English: "{0} says"
+  - Key: recovery.last
+    Turkish: "Buradan tepeyi görüyorum."
+    English: "I can see the hill from here."
+  - Key: recovery.credits
+    Turkish: "Emeği geçenler"
+    English: "Credits"
+  - Key: recovery.alert
+    Turkish: "Bu dosyayı neden açamıyorum?"
+    English: "Why can’t I open this file?"
+  - Key: recovery.hijack
+    Turkish: "Cevap yazmana gerek yok. Ben yazdım."
+    English: "No need to reply. I already did."
+  - Key: recovery.guide
+    Turkish: "Vurmak için imleci düşmanın üstünden geçir."
+    English: "Swipe through enemies to strike."
+  - Key: recovery.cost
+    Turkish: "Her kart Hansette’ye bir izin verir."
+    English: "Each card gives Hansette a permission."
+  - Key: recovery.files
+    Turkish: "Dosya: {0}"
+    English: "Files: {0}"
+  - Key: recovery.access
+    Turkish: "İzin: {0}"
+    English: "Access: {0}"
+  - Key: recovery.play
+    Turkish: "Oyuna gir"
+    English: "Play"
+  - Key: recovery.continue
+    Turkish: "Bölüm {0}"
+    English: "Level {0}"
+  - Key: recovery.restart
+    Turkish: "Yeniden başlat"
+    English: "Restart"
+  - Key: recovery.shield
+    Turkish: "İlk darbeyi kalkanla engelle"
+    English: "Block the first hit with a shield"
+  - Key: recovery.folder
+    Turkish: "Arşiv kilitlendi"
+    English: "Archive locked"
+  - Key: recovery.fork
+    Turkish: "İşlem çatallandı"
+    English: "Process forked"
+  - Key: recovery.copy
+    Turkish: "Kopya"
+    English: "Copy"
+  - Key: card.window
+    Turkish: "HANSETTE.exe   /   Erişim isteği"
+    English: "HANSETTE.exe   /   Access request"
+  - Key: card.choose
+    Turkish: "Bir güç seç. Bir izin ver."
+    English: "Choose a power. Grant access."
+  - Key: card.skip
+    Turkish: "İzin vermeden devam et"
+    English: "Continue without access"
+  - Key: card.Copy
+    Turkish: "Kopyala"
+    English: "Copy"
+  - Key: card.Copy.effect
+    Turkish: "İlk kesiğin yarı güçle tekrarlanır."
+    English: "Your first cut hits again at half strength."
+  - Key: card.Copy.access
+    Turkish: "Hansette fotoğrafını kopyalar."
+    English: "Hansette copies your photo."
+  - Key: card.Quarantine
+    Turkish: "Karantina"
+    English: "Quarantine"
+  - Key: card.Quarantine.effect
+    Turkish: "İlk kesik hedefi 1,2 saniye yavaşlatır."
+    English: "Your first cut slows the target for 1.2 seconds."
+  - Key: card.Quarantine.access
+    Turkish: "Hansette arşivi kilitler."
+    English: "Hansette locks your archive."
+  - Key: card.Shield
+    Turkish: "Geri Al"
+    English: "Undo"
+  - Key: card.Shield.effect
+    Turkish: "Her odada ilk darbeyi engelle."
+    English: "Block the first hit in each room."
+  - Key: card.Shield.access
+    Turkish: "Hansette görev çubuğuna yerleşir."
+    English: "Hansette moves into your taskbar."
+  - Key: card.Fork
+    Turkish: "Çatalla"
+    English: "Fork"
+  - Key: card.Fork.effect
+    Turkish: "Her kesik 5 ek hasar verir."
+    English: "Every cut deals 5 extra damage."
+  - Key: card.Fork.access
+    Turkish: "Hansette ikinci bir işlem başlatır."
+    English: "Hansette starts a second process."
+  - Key: run.swipe
+    Turkish: "Üstünden geç. Kızarınca çekil!"
+    English: "Swipe through. Dodge when it turns red!"
+  - Key: run.guardian
+    Turkish: "Bekçiyi sil"
+    English: "Delete the guardian"
+  - Key: run.recover
+    Turkish: "Dosyayı kurtar"
+    English: "Recover the file"
+  - Key: run.key
+    Turkish: "Sarı anahtarı bul"
+    English: "Find the yellow key"
+  - Key: run.exit
+    Turkish: "Kilit açıldı. Bekçiye git."
+    English: "Unlocked. Find the guardian."
+  - Key: run.protected
+    Turkish: "Kalkan  /  {0}"
+    English: "Shield  /  {0}"
+  - Key: run.blocked
+    Turkish: "Kalkan darbeyi engelledi"
+    English: "Shield absorbed the hit"
+  - Key: run.known
+    Turkish: "Bu dosya zaten güvende"
+    English: "File already safe"
+  - Key: run.shadowMuted
+    Turkish: "Dosya kurtarıldı. Gölge sustu."
+    English: "File recovered. The shadow fell silent."
+  - Key: run.tool
+    Turkish: "Dosya kurtarıldı. Başlangıç kalkanı açıldı."
+    English: "File saved. Starter shield unlocked."
+  - Key: run.fork
+    Turkish: "Dosya kurtarıldı. Çatalla kartı açıldı."
+    English: "File saved. Fork unlocked."
+  - Key: run.saved
+    Turkish: "Dosya kurtarıldı"
+    English: "File recovered"

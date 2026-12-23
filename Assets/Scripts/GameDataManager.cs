@@ -4,8 +4,10 @@ using UnityEngine;
 
 public class GameDataManager : MonoBehaviour
 {
-    private int _level;
+    private int _level = 1;
     private int _coin;
+    // Legacy shop values are scoped to this session, never imported as permanent unlocks.
+    private readonly Dictionary<UpgradeType, int> _upgrades = new Dictionary<UpgradeType, int>();
 
     public static GameDataManager Instance;
 
@@ -56,63 +58,35 @@ public class GameDataManager : MonoBehaviour
         }
 
         _coin -= amount;
-        SaveCoinAmount();
         return true;
     }
 
     public int GetUpgradeLevel(UpgradeType type)
     {
-        return PlayerPrefs.GetInt("Upgrade" + type, 0);
+        return _upgrades.TryGetValue(type, out int value) ? value : 0;
     }
 
     public void SaveUpgradeLevel(UpgradeType type, int level)
     {
-        PlayerPrefs.SetInt("Upgrade" + type, level);
+        _upgrades[type] = level;
     }
 
     public void SaveNextLevel(int level)
     {
-        PlayerPrefs.SetInt("Level", level);
+        _level = level;
     }
     
-    public void SaveCoinAmount()
-    {
-        PlayerPrefs.SetInt("Coin", _coin);
-    }
-
     public void LoadDatas()
     {
-        if(PlayerPrefs.HasKey("Level"))
-        {
-            _level = PlayerPrefs.GetInt("Level");
-        }
-        else
-        {
-            SetLevel(1);
-        }
-
-        if(PlayerPrefs.HasKey("Coin"))
-        {
-            _coin = PlayerPrefs.GetInt("Coin");
-        }
-        else
-        {
-            SetCoin(0);
-        }
+        // This object survives desktop visits. Only recovered files outlive a run.
+        _level = Mathf.Max(1, _level);
     }
 
-    // The curse deletes the progress when the computer is turned off. Done at the start of the next run,
-    // because a browser tab can be closed without any quit event.
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     public static void ResetProgress()
     {
-        PlayerPrefs.DeleteKey("Level");
-        PlayerPrefs.DeleteKey("Coin");
-        PlayerPrefs.DeleteKey("isIntroPlayed");
-
-        foreach (UpgradeType type in System.Enum.GetValues(typeof(UpgradeType)))
-        {
-            PlayerPrefs.DeleteKey("Upgrade" + type);
-        }
+        if (!Instance) return;
+        Instance.SetLevel(1);
+        Instance.SetCoin(0);
+        Instance._upgrades.Clear();
     }
 }

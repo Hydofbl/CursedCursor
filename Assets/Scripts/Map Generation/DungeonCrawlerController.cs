@@ -20,22 +20,30 @@ public class DungeonCrawlerController : MonoBehaviour
         {Direction.right, Vector2Int.right }
     };
 
-    // Starting room and one connected room for each encounter
+    // The last four positions are the hub and three independent leaves.
+    // Randomize both the approach and the three rewards without ever isolating the key.
     public static List<Vector2Int> GenerateDungeon(int roomCount)
     {
-        DungeonCrawler crawler = new DungeonCrawler(Vector2Int.zero);
-        List<Vector2Int> positionsVisited = new List<Vector2Int> { Vector2Int.zero };
-
-        while (positionsVisited.Count <= roomCount)
+        var positions = new List<Vector2Int> { Vector2Int.zero };
+        var crawler = new DungeonCrawler(Vector2Int.zero);
+        Vector2Int forward = crawler.Move(_directionMovementMap);
+        Vector2Int side = new Vector2Int(-forward.y, forward.x) * (Random.value < 0.5f ? -1 : 1);
+        int approach = Mathf.Max(1, roomCount - 4);
+        int turn = Random.Range(0, Mathf.Max(1, approach - 1));
+        Vector2Int junction = Vector2Int.zero;
+        for (int i = 0; i < approach; i++)
         {
-            Vector2Int newPos = crawler.Move(_directionMovementMap);
-
-            if (!positionsVisited.Contains(newPos))
-            {
-                positionsVisited.Add(newPos);
-            }
+            // Keep two straight tiles before the junction so no leaf touches an earlier room.
+            junction += i < turn ? side : forward;
+            positions.Add(junction);
         }
-
-        return positionsVisited;
+        var exits = new[] { forward, side, -side };
+        for (int i = 0; i < exits.Length; i++)
+        {
+            int choice = Random.Range(i, exits.Length);
+            positions.Add(junction + exits[choice]);
+            exits[choice] = exits[i];
+        }
+        return positions;
     }
 }

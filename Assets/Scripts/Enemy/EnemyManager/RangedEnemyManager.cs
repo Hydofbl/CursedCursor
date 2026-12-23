@@ -9,6 +9,20 @@ public class RangedEnemyManager : BaseEnemyManager
 
     private EnemyProjectile _projectile;
     private Vector3 _projectileScale;
+    [SerializeField] private float strafeSpeed = 2.1f;
+    [SerializeField] private float preferredDistance = 4.5f;
+    private float _side = 1f;
+
+    private void FixedUpdate()
+    {
+        if (IsPassive || !Room || CurrentState != EnemyState.Idle || !CursorManager.CombatActive) return;
+        Vector2 gap = (Vector2)CursorManager.Instance.transform.position - Body.position;
+        Vector2 toward = gap.normalized;
+        Vector2 tangent = Vector2.Perpendicular(toward);
+        Vector2 probe = Body.position + tangent * (_side * .3f);
+        if ((probe - InBounds(probe)).sqrMagnitude > .01f) _side = -_side;
+        Steer(toward * Mathf.Clamp(gap.magnitude - preferredDistance, -1f, 1f) + tangent * (_side * .7f), strafeSpeed);
+    }
 
     protected override void StartPreAttack()
     {

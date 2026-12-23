@@ -9,6 +9,10 @@ public class EnemyVisual : MonoBehaviour
     [SerializeField] private float flashTime = 0.07f;
     [SerializeField] private float squashTime = 0.2f;
     [SerializeField] private float squashAmount = 0.3f;
+    [Tooltip("Seconds after contact and displacement in world units along the swipe")]
+    [SerializeField] private AnimationCurve hitRecoil = new AnimationCurve(
+        new Keyframe(0f, 0f), new Keyframe(0.03f, 0.1f),
+        new Keyframe(0.09f, -0.02f), new Keyframe(0.16f, 0f));
 
     [Header("Attack Warning")]
     [SerializeField] private float warningSquash = 0.18f;
@@ -27,6 +31,8 @@ public class EnemyVisual : MonoBehaviour
     private Vector3 _position;
     private float _spawnTimer;
     private float _hitTimer = float.MaxValue;
+    private Vector3 _localSwipe;
+    private float _recoilDuration;
 
     private void Awake()
     {
@@ -43,6 +49,14 @@ public class EnemyVisual : MonoBehaviour
 
     public void PlayHit()
     {
+        PlayHit(Vector2.zero);
+    }
+
+    internal void PlayHit(Vector2 direction)
+    {
+        // The visual's parent can be scaled. Keep the travel distance consistent across enemies.
+        _localSwipe = transform.parent ? transform.parent.InverseTransformVector(direction.normalized) : (Vector3)direction.normalized;
+        _recoilDuration = hitRecoil.length > 0 ? hitRecoil[hitRecoil.length - 1].time : 0f;
         _hitTimer = 0f;
         Show();
     }
@@ -52,7 +66,7 @@ public class EnemyVisual : MonoBehaviour
         _spawnTimer += Time.deltaTime;
 
         // The flash is also visible during hit stop
-        if (_hitTimer < squashTime)
+        if (_hitTimer < Mathf.Max(squashTime, Mathf.Max(flashTime, _recoilDuration)))
         {
             _hitTimer += Time.unscaledDeltaTime;
         }
@@ -82,6 +96,7 @@ public class EnemyVisual : MonoBehaviour
         transform.localScale = new Vector3(_scale.x * size * (1f + squash), _scale.y * size / (1f + squash), _scale.z);
 
         float shake = Mathf.Sin(Time.time * 70f) * warningShake * Warning * Warning;
-        transform.localPosition = _position + Vector3.right * shake;
+        float recoil = _hitTimer < _recoilDuration ? hitRecoil.Evaluate(_hitTimer) : 0f;
+        transform.localPosition = _position + Vector3.right * shake + _localSwipe * recoil;
     }
 }

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursed Cursor · Fotoğraftaki gölge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101423;color:#f4f6fd;font:16px/1.42 Tahoma,Arial,sans-serif}
+main{width:min(1512px,96%);margin:auto;padding:24px 0 34px}
+header,nav,.caption,footer,.right,.status,.title,.tools,.task,.chatHead{display:flex;align-items:center}
+header{justify-content:space-between;gap:1em;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(23px,2.1vw,34px);line-height:1.12;letter-spacing:-.03em;margin:5px 0 0}
+.kicker{color:#a1caff;font:700 13px Consolas,monospace;letter-spacing:.12em}
+nav{flex-wrap:wrap;gap:5px}
+button{font:inherit;font-size:15px;background:#212944;border:1px solid #596d91;min-height:44px;color:#fff;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#bad9ff;border-color:#d2eeff;color:#0a1731;box-shadow:inset 0 -3px #6996d9}
+button:focus-visible{outline:3px solid #fff588;outline-offset:3px}
+button:hover{border-color:#fff}
+#frames{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}
+figure{margin:0;min-width:0}
+.scene{aspect-ratio:16/9;position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;background:#6295ed url("../../Assets/Sprites/Windows/windows xp backgorund.png") center/cover;color:#080c20;box-shadow:0 0 0 1px #364467;user-select:none}
+.scene *{line-height:1.16}
+.scene img{display:block;object-fit:contain}
+.caption{gap:.7em;margin-top:10px;align-items:baseline}
+.caption p{margin:0;color:#bfcee4;font-size:15px}
+.caption b{color:white;margin-right:.35em}
+.caption>span{color:#9ecbfc;font:700 15px Consolas,monospace}
+footer{margin-top:19px;padding-top:13px;border-top:1px solid #47577c;gap:12px;color:#b2c8ea;font-size:14px;justify-content:space-between}
+#note{font-size:15px;color:#fff;max-width:72ch}
+.pre{position:absolute;left:0;top:0;width:100%;height:100%}
+.w{position:absolute;padding:.37cqw;border-radius:.96cqw .96cqw .22cqw .22cqw;background:linear-gradient(#4fa5ff,#0954ed 3%,#0543dc 8%,#0a55f0 98%,#0021aa);box-shadow:0 .42cqw .85cqw #00113060,0 0 0 .14cqw #0d2fc1;font:1.6cqw Tahoma,Arial,sans-serif;overflow:hidden}
+.title{height:3.45cqw;white-space:nowrap;gap:.7cqw;padding:0 .55cqw .25cqw;color:#fff;font-size:1.66cqw;font-weight:700;text-shadow:.12cqw .13cqw #062271}
+.title img{width:2.35cqw;height:2.35cqw}
+.handle{margin-left:auto;display:flex;gap:.32cqw}
+.handle i{width:2.35cqw;height:2.35cqw;text-align:center;color:#fff;background:linear-gradient(140deg,#8bc1ff,#2360df);font-style:normal;border:.14cqw solid white;border-radius:.35cqw}
+.handle i:last-child{background:linear-gradient(140deg,#ff9574,#cb2508)}
+.inside{background:#eeeedf;position:relative}
+.menu{font-size:1.46cqw;padding:.59cqw .91cqw;border-bottom:.13cqw solid #b6b6aa;word-spacing:1cqw}
+.dock{position:absolute;top:2.3cqw;left:1.1cqw;display:grid;gap:2.2cqw;width:10cqw;color:#fff;text-shadow:.15cqw .18cqw .24cqw #00173c,0 0 .24cqw #002c59;font:bold 1.55cqw Tahoma,Arial;text-align:center}
+.dock img{height:5.25cqw;width:5.25cqw;margin:auto auto .46cqw;filter:drop-shadow(.12cqw .2cqw .15cqw #00163566)}
+.task{position:absolute;bottom:0;width:100%;height:4cqw;font:1.63cqw Tahoma,Arial;color:white;background:linear-gradient(#95c9ff,#2c7bf5 13%,#245bd6 30%,#275fd9 90%,#143da9);z-index:6}
+.task img{width:2.5cqw;height:2.5cqw}
+.start,.slot,.clock{height:100%;display:flex;align-items:center;gap:.75cqw;padding:0 1.35cqw}
+.start{border-radius:0 2cqw 2cqw 0;text-shadow:.1cqw .15cqw #246126;font:bold italic 2.16cqw Tahoma;background:linear-gradient(#9cd884,#5aaf48 19%,#36942a 58%,#50b244 88%,#207436)}
+.slot{margin-left:.82cqw;background:#2049ae;height:80%;border-radius:.38cqw;box-shadow:inset 0 .16cqw .27cqw #132d64;min-width:17cqw}
+.clock{margin-left:auto;background:linear-gradient(#50d5ff,#1198e7 22%,#0387dc 84%,#1971c6);border-left:.18cqw solid #0b459c}
+.photo{left:17%;top:9%;width:43%}
+.print{background:#dfe5e9;box-shadow:inset .14cqw .16cqw #969f9e;text-align:center;padding:1.1cqw}
+.paper{display:inline-block;position:relative;padding:.68cqw;background:white;box-shadow:0 .2cqw .45cqw #101d324f;vertical-align:top}
+.paper>img{width:29cqw;height:29cqw;object-fit:cover}
+.tools{justify-content:center;height:3.9cqw;gap:2cqw;color:#185aae;font:bold 2.1cqw Tahoma}
+.tools small{font:1.5cqw Tahoma;color:#252842}
+.buddy{top:22%;left:64%;width:29%}
+.chatHead{gap:1.2cqw;color:#163368;background:linear-gradient(140deg,#8bb9ee,#eceffb 70%,#c1d6f6);padding:1.3cqw;font-size:1.8cqw}
+.chatHead img,.avatar{height:6cqw;width:6cqw}
+.avatar{border:.38cqw solid #f8ffff;border-radius:.6cqw;position:relative;background:#789ecc;box-shadow:0 0 0 .15cqw #517bad}
+.avatar img{height:100%;width:100%}
+.chatHead small{display:block;padding-top:.3cqw;font-size:1.45cqw;color:#2f4256}
+.dot{display:inline-block;width:1.26cqw;height:1.26cqw;background:#8cda20;border:.14cqw solid #428610;border-radius:50%;vertical-align:baseline}
+.list{padding:1.3cqw 1.4cqw 2.3cqw;background:#fff}
+.list div{padding-top:1cqw;color:#52617d;font-size:1.72cqw}
+.list .online{color:#0c315e}
+.cta{background:linear-gradient(#fff,#f1f3f5 72%,#d5e0f3);display:inline-block;border:.16cqw solid #1b4471;box-shadow:inset 0 0 0 .25cqw #93c9ff;border-radius:.45cqw;padding:.66cqw 2.1cqw;text-align:center;color:#080c20;white-space:nowrap}
+.status{padding:1.22cqw 1cqw;gap:1cqw;justify-content:space-between}
+.ghost{position:absolute;--shape:polygon(1% 13%,44% 2%,88% 8%,94% 29%,71% 29%,71% 43%,99% 43%,93% 72%,76% 79%,82% 100%,19% 93%,24% 76%,7% 66%);clip-path:var(--shape);background:#050417;transform:rotate(-11deg);overflow:hidden}
+.ghost:after{content:"";position:absolute;display:block;top:41%;left:16%;width:35%;height:4%;background:#f1ffff;box-shadow:0 .16cqw #00efff,0 -.12cqw #ff0087}
+.paper .ghost{width:27%;height:42%;top:11%;left:9%;background:#090718}
+.arrow{position:absolute;z-index:4;width:2.6cqw;height:3.8cqw;filter:drop-shadow(.16cqw .24cqw .12cqw #11234688)}
+.echo{position:absolute;width:32%;height:31%;background:linear-gradient(#84b8ff,#123fdb 16%,#dce2f3 17%);border:.29cqw solid #142fc2;border-radius:.65cqw .65cqw 0 0}
+.second .photo{top:21%;width:33%;left:15%}
+.second .paper>img{width:21cqw;height:21cqw}
+.second .photo .title{font-size:1.49cqw}
+.message{width:42%;left:52%;top:13%}
+.message .inside{background:linear-gradient(115deg,#adc8f5,#f1f5ff)}
+.msg{position:relative;padding:1.2cqw;display:grid;grid-template-columns:1fr 12cqw;gap:1.2cqw}
+.msg article{background:#fff;box-shadow:inset 0 0 0 .16cqw #6182ad;border-radius:.55cqw;padding:1.3cqw;font:1.85cqw Tahoma;color:#13193b;min-height:19cqw}
+.msg small{font-size:1.52cqw;color:#314a70;display:block;margin-bottom:1cqw}
+.msg .avatar{width:12cqw;height:13cqw;background:#79abf7 url("../../Assets/Sprites/Windows/windows xp backgorund.png") center/cover;overflow:hidden}
+.msg .ghost{width:96%;height:98%;top:9%;left:-2%}
+.msg .finger{margin-top:1.3cqw;width:6.4cqw;border:.3cqw solid white;outline:.12cqw solid #91a4bb}
+.message .status{padding:0 1.3cqw 1.45cqw}
+.shred{position:absolute;pointer-events:none;background:repeating-linear-gradient(90deg,#01f6ed 0 4%,#111234 4% 10%,#e2ffec 10% 19%,#3165cf 19% 29%,#ff3e98 29% 32%,#0b0947 32% 68%,#cce1ee 68% 82%,#00c5f7 82% 88%);opacity:.94}
+.band{position:absolute;background:url("../../Assets/Sprites/Windows/windows xp backgorund.png") left center/100cqw 55cqw;opacity:.9}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 .28cqw,#02103a42 .28cqw .4cqw);pointer-events:none}
+.bits{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+.second .tear{position:absolute;top:41%;left:85%;height:21%;width:15%;z-index:3}
+
+#third{background:#152650}
+.field{position:absolute;inset:3.72cqw 0 4cqw;overflow:hidden;background:#98cc34 url("../../Assets/Sprites/ingame/grass bg pattern.png") 0 0/63% auto;box-shadow:inset 0 0 4.2cqw #0b1741b3}
+#third>.title{height:3.74cqw;background:linear-gradient(#83bdfa,#0958e9 25%,#0142c9)}
+.leaves{position:absolute;left:0;width:100%;height:11%;background:radial-gradient(ellipse at 35% 0,#8db923 0 29%,transparent 31%) 1cqw 0/5cqw 5cqw,radial-gradient(ellipse at 50% 24%,#437228 0 32%,transparent 35%) 0 0/4cqw 4cqw,radial-gradient(ellipse at top,#1e471a 0 65%,transparent 67%) 0 0/8cqw 5cqw;filter:drop-shadow(0 .4cqw .35cqw #28460c58)}
+.leaves i{position:absolute;font:3.8cqw/.9 Georgia;color:#fff6bf;text-shadow:.08cqw .15cqw .15cqw #1c3d2699}
+.leaves i:nth-child(3n){color:#ffc631}
+.leaves img{position:absolute;width:3cqw;height:3cqw}
+.leaves.lower{bottom:0;transform:rotate(180deg)}
+.frame{position:absolute;border:.27cqw outset #e8ecfa;background:#c4c9d4;box-shadow:.33cqw .43cqw .6cqw #03041a88}
+.frame:before{content:"";display:block;width:100%;height:14%;background:linear-gradient(90deg,#05088d,#2282e9)}
+.frame:after{content:"";position:absolute;inset:17% 2.5% 4%;background:#000016;border:.23cqw inset #7482a1}
+.field .ghost{width:14.7%;height:29%;top:16.5%;left:49.2%;transform:rotate(-10deg);filter:none}
+.field .ghost:after{height:6%}
+.enemy{position:absolute;object-fit:contain}
+.bite{width:13%;height:28%;top:36%;left:58%;transform:rotate(-17deg)}
+.distant{width:7.4%;height:16%;left:19%;top:17%}
+.reticle{position:absolute;width:15%;height:31%;left:57.9%;top:35%;color:#fff6a9;transform:rotate(10deg);filter:drop-shadow(0 .25cqw #611127) drop-shadow(.22cqw 0 #611127) drop-shadow(-.2cqw -.16cqw #611127)}
+.reticle:before,.reticle:after{content:"";position:absolute;width:27%;height:24%;border:.65cqw solid}
+.reticle:before{top:0;left:0;border-right:none;border-bottom:none}
+.reticle:after{right:0;bottom:0;border-top:none;border-left:none}
+.dash{position:absolute;width:23%;height:.4cqw;left:39%;top:64%;background:linear-gradient(90deg,#fff6bc,#e51b27);transform:rotate(-15deg);transform-origin:left;box-shadow:0 0 0 .15cqw #952129}
+#third .cursor{position:absolute;left:36%;top:55%;width:5.8%;height:20%;filter:drop-shadow(.16cqw .22cqw .15cqw #0a121866)}
+.saved{position:absolute;right:1.5%;top:60%;background:#efffd7;border:.28cqw double #195d49;color:#123c37;font:bold 1.78cqw Tahoma;padding:.57cqw 1.06cqw}
+.token{position:absolute;height:5.75cqw;width:5.75cqw;top:43%;right:1.56%;border:.36cqw solid #ff6572;background:#0c174a;outline:.31cqw solid #0b1944;color:#ff687a}
+.lock:before{content:"";position:absolute;top:13%;left:31%;width:24%;height:31%;border:.45cqw solid #ff687a;border-radius:50% 50% 0 0}
+.lock:after{content:"";position:absolute;top:42%;left:21%;width:58%;height:41%;background:radial-gradient(ellipse,#0c174a 0 16%,#ff687a 17%)}
+.health{margin-left:1cqw;width:10cqw;height:1.65cqw;background:repeating-linear-gradient(90deg,#ff3853 0 .86cqw,#fff .86cqw 1cqw);box-shadow:0 0 0 .18cqw #142052}
+#fourth{background-position:center}
+#fourth .dock{top:3%}
+#fourth .ghost{left:36%;top:4%;width:39%;height:82%;transform:rotate(-9deg);background:#040519}
+#fourth .ghost:after{display:none}
+#fourth .portal{position:absolute;left:10%;top:18%;width:75%;height:57%;transform:rotate(9deg)}
+#fourth .frame:before{background:linear-gradient(90deg,#1313be,#299fff)}
+#fourth .frame{background:#a9c4ee}
+#fourth .frame:after{background:#020216}
+#fourth .ghost .light{position:absolute;top:47%;left:36%;width:22%;height:2.9%;background:white;box-shadow:0 .24cqw #00ebff,0 -.22cqw #ff1f98}
+.lastMsg{width:29%;left:66%;top:58%}
+.lastMsg article{margin:1.1cqw .9cqw .5cqw;background:white;padding:1.4cqw 1.05cqw;box-shadow:inset 0 0 0 .14cqw #80a0cc;font-size:1.96cqw}
+.lastMsg .inside{background:#d8e6fd;overflow:hidden}
+.lastMsg .status{justify-content:flex-end;padding-top:.45cqw}
+.broken{position:absolute;left:14%;top:42%;width:19%;transform:rotate(-6deg)}
+.broken .paper>img{width:13cqw;height:13cqw}
+.broken .paper{padding:.43cqw}
+.broken .print{padding:.62cqw}
+.crack{position:absolute;inset:0;filter:drop-shadow(0 1px 1px #142088)}
+#fourth .dropped{position:relative;transform:rotate(-19deg);height:5cqw;width:5cqw}
+#fourth .bits .dropped{filter:drop-shadow(.1cqw .2cqw .2cqw #162a6999)}
+#fourth .shred{background-size:35cqw}
+#fourth .fracture,#fourth .bits{overflow:hidden;position:absolute;inset:0}
+.staticDot{position:absolute;background:#fefbdd}
+body[data-path="no"] .onlyCopy,body:not([data-path="copy"]) .onlyAttack,body:not([data-path="safe"]) .onlySafe{display:none}
+@media(max-width:950px){#frames{grid-template-columns:1fr}main{width:94%;padding-top:18px}header{gap:14px}.caption{margin-top:7px}footer{align-items:start;flex-direction:column}}
+@media(max-width:520px){nav{display:grid;grid-template-columns:.8fr 1fr 1.8fr;width:100%}button{font-size:14px;padding:6px 3px}.caption p{font-size:14px}.kicker{font-size:12px}#frames{gap:17px}}
+</style>
+<body data-path="copy">
+<main>
+<header>
+<div><div class="kicker">CURSED CURSOR &nbsp; / &nbsp; KONSEPT PANOSU</div><h1>Fotoğraftaki gölge</h1></div>
+<nav aria-label="Koşuyu karşılaştır">
+<button data-choice="no" aria-pressed="false">İzin yok</button>
+<button data-choice="copy" aria-pressed="true">Kopyala</button>
+<button data-choice="safe" aria-pressed="false">Kopyala + dosya</button>
+</nav>
+</header>
+<div id="frames">
+<figure>
+<div class="scene" id="first" aria-hidden="true">
+<div class="dock"></div>
+<div class="w photo">
+<div class="title">IMG_0022.jpg <span class="handle"><i>_</i><i>□</i><i>×</i></span></div>
+<div class="inside"><div class="menu">Dosya Düzen Görünüm Yardım</div>
+<div class="print"><div class="paper"><img src="../../Assets/Sprites/Windows/barBEn.jpg" alt=""><div class="ghost"></div></div></div>
+<div class="tools">‹ <small>1 / 1</small> › &nbsp; <small>100%</small>　⊕</div></div></div>
+<div class="w buddy">
+<div class="title"><img src="../../Assets/Sprites/Windows/msn icon.png" alt="">Messenger</div>
+<div class="inside"><div class="chatHead"><div class="avatar"><img src="../../Assets/Sprites/Windows/sirac-expor2t.png" alt=""></div><div>Sıraç_22<small><span class="dot"></span> Çevrimiçi</small></div></div>
+<div class="list"><b>Arkadaşlar (1/2)</b><div class="online"><span class="dot"></span> Hansette</div><div>○ &nbsp;Ettesnah</div></div>
+<div class="status"><span>1 dosya</span><span class="cta">Oyuna gir</span></div></div>
+</div>
+</div>
+<figcaption class="caption"><span>01</span><p><b>İlk açılış</b> Fotoğraftaki kişinin arkasında çentikli bir gölge var.</p></figcaption>
+</figure>
+<figure>
+<div class="scene second" id="second" aria-hidden="true">
+<div class="dock"></div>
+<div class="onlyCopy"><div class="echo" style="left:23%;top:5%"></div><div class="echo" style="left:20.4%;top:10.4%"></div><div class="echo" style="left:17.8%;top:15.7%"></div></div>
+<div class="w photo">
+<div class="title">IMG_0022<span class="onlyCopy"> (2)</span>.jpg</div>
+<div class="inside"><div class="print"><div class="paper"><img src="../../Assets/Sprites/Windows/barBEn.jpg" alt=""></div></div>
+<div class="tools">‹ <small>1 / <span class="num">2</span></small> › &nbsp; <small>100%</small></div></div></div>
+<div class="w message">
+<div class="title"><img src="../../Assets/Sprites/Windows/msn icon.png" alt="">Sıraç_22 <span class="handle"><i>_</i><i>□</i><i>×</i></span></div>
+<div class="inside"><div class="menu">Dosya Düzen Eylemler Yardım</div>
+<div class="chatHead"><span class="dot"></span> Sıraç_22</div>
+<div class="msg"><article><small>Sıraç_22 diyor ki</small>Arkandaki nereye gitti?<img class="finger" src="../../Assets/Sprites/Windows/barBEn.jpg" alt=""></article><div class="avatar"><span class="ghost"></span><div class="scan"></div></div></div>
+<div class="status"><span>IMG_0022.jpg</span><span class="cta">Devam et</span></div></div></div>
+<div class="tear"></div>
+</div>
+<figcaption class="caption"><span>02</span><p><b>İlk kilit</b> <span id="c2"></span></p></figcaption>
+</figure>
+<figure>
+<div class="scene" id="third" aria-hidden="true">
+<div class="title"><img src="../../Assets/Sprites/Windows/hans icon.png" alt="">Çayır.bmp &nbsp; / &nbsp; Bekçi odası</div>
+<div class="field">
+<div class="leaves"></div><div class="leaves lower"></div>
+<div class="onlyAttack"><div class="ghost"></div><div class="reticle" style="margin:-1.7cqw 0 0 -1.6cqw;width:18.5%;height:40%"></div></div>
+<div class="dash"><div class="onlyAttack" style="height:.38cqw;position:relative;top:.94cqw;background:#fff6a9;box-shadow:0 0 0 .16cqw #611127"></div></div>
+<img src="../../Assets/Sprites/ingame/ataberk_enemy.png" class="enemy bite" alt="">
+<img src="../../Assets/Sprites/ingame/batuhan_enemy.png" class="enemy distant" alt="">
+<div class="reticle"></div>
+<img class="cursor" src="../../Assets/Sprites/ingame/cursor.png" alt="">
+<div class="token lock"></div>
+<div class="onlySafe saved">✓ &nbsp; Kurtarıldı</div>
+</div>
+</div>
+<figcaption class="caption"><span>03</span><p><b>İkinci bölüm</b> <span id="c3"></span></p></figcaption>
+</figure>
+<figure>
+<div class="scene" id="fourth" aria-hidden="true">
+<div class="bits"></div>
+<div class="dock"></div>
+<svg class="crack" viewBox="0 0 1000 562" stroke="white" stroke-width="2.1" fill="none">
+<path d="M450 158L353 89 322 83 231 0M395 124L380 67 343 33M444 256L286 239 208 200 48 187M336 242L269 274 196 280M465 307L377 352 342 413 222 496 164 508M377 352L283 366 225 423M525 354L473 401 483 444 394 562M593 132L670 79 733 63 817 0M695 70L736 17M614 235L774 158 810 111 964 52M762 164L843 173 906 136M637 268L812 274 898 257 1000 289M636 289L738 340 797 438 923 531M623 325L640 434 666 489 659 562"/>
+</svg>
+<div class="ghost"><div class="portal"></div><div class="scan"></div><div class="light"></div></div>
+<div class="w broken"><div class="title">IMG_0022</div><div class="inside"><div class="print"><div class="paper"><img src="../../Assets/Sprites/Windows/barBEn.jpg" alt=""></div></div></div></div>
+<div class="fracture"></div>
+<div class="w lastMsg"><div class="title"><img src="../../Assets/Sprites/Windows/msn icon.png" alt="">Ettesnah</div><div class="inside"><article>Ben de çıktım.</article><div class="status"><span class="cta">Yeni oyun</span></div></div></div>
+</div>
+<figcaption class="caption"><span>04</span><p><b>Son kilit</b> Gökyüzündeki boşluk, fotoğraftaki gölgeyle aynı biçimde.</p></figcaption>
+</figure>
+</div>
+<footer><span id="note" role="status"></span><span>Konsept panosu · Statik kareler</span></footer>
+</main>
+<script>
+const icon = (name, cls='') => '<img alt="" class="'+cls+'" src="../../Assets/Sprites/Windows/'+name+'.png">';
+const byId = id => document.getElementById(id);
+const all = selector => document.querySelectorAll(selector);
+const shortcut = (file,label) => '<div>'+icon(file)+label+'</div>';
+for(const dock of all('.dock')){
+  dock.innerHTML=shortcut('recycle bin','Çöp Kutusu')+shortcut('notepad icon','BeniOku')+shortcut('hans icon','İmlecin<br>Laneti')+shortcut('red notebook','Günlük');
+}
+const slot = (img,label) => '<div class="slot">'+icon(img)+label+'</div>';
+for(const scene of all('.scene')){
+  const arena=scene.id==='third';
+  let name = {first:'IMG_0022.jpg',second:'Sıraç_22',fourth:'Ettesnah'}[scene.id];
+  let detail=arena?'<span class="health"></span>'+slot('hans icon','Avcı')+'<span class="onlyCopy">'+slot('notepad icon','Kopyala')+'</span><span class="onlySafe"> &nbsp; Dosya kurtarıldı</span>':slot(scene.id==='first'?'notepad icon':'msn icon',name);
+  scene.insertAdjacentHTML('beforeend','<div class="task"><div class="start">'+icon('beyaz panda logo')+'Başlat</div>'+detail+'<div class="clock">'+icon('xp volume icon')+' 11:55</div></div>');
+}
+function pointer(id,x,y){
+  byId(id).insertAdjacentHTML('beforeend','<svg class="arrow" style="left:'+x+'%;top:'+y+'%" viewBox="0 0 26 38"><path d="M2 2V30L9 23 15 36 20 34 14 21 24 21Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>');
+}
+pointer('first',84,68);pointer('second',80,68);pointer('fourth',49,45);
+function piece(parent,name,x,y,w,h){
+  const el=document.createElement('div');
+  el.className=name;
+  el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+  parent.appendChild(el);
+  return el;
+}
+function tunnel(parent,count,scale,side){
+  for(let i=0;i<count;i++){
+    const size=100*Math.pow(scale,i);
+    piece(parent,'frame',(100-size)*side,(100-size)*.52,size,size);
+  }
+}
+tunnel(document.querySelector('#fourth .portal'),9,.77,.49);
+for(const border of all('.leaves')){
+  for(let i=0;i<18;i++){
+    const tile=document.createElement('i');
+    tile.style.cssText='top:'+((i*7)%4*7)+'%;left:'+(i*5.8)+'%;transform:rotate('+(i*48)+'deg)';
+    tile.innerHTML=i%6===2?icon('notepad icon'):'✿';
+    border.appendChild(tile);
+  }
+}
+function tear(parent,n,x,y,w,h){
+  for(let i=0;i<n;i++){
+    const sliver=piece(parent,'shred',x+((i*11)%13)*w/30,y+((i*23)%31)*h/31,w*(.16+(i*17%25)/40),.22+(.21*(i%4)));
+    sliver.style.backgroundPosition=(i*7)+'cqw 0';
+  }
+}
+tear(document.querySelector('.second .tear'),15,0,15,99,49);
+tear(byId('third').querySelector('.onlyAttack'),11,60,20,13,10);
+const bits=byId('fourth').querySelector('.bits');
+for(let i=0;i<22;i++){
+  const stripe=piece(bits,'band',(i*17)%82,(i*33)%89,7+(i*5)%34,.25+(i*1.9)%2.6);
+  stripe.style.backgroundPosition=(-i*1.11)+'cqw '+(-i*5.77)+'cqw';
+}
+const fracture=byId('fourth').querySelector('.fracture');
+tear(fracture,18,27,23,25,17);tear(fracture,23,56,69,23,13);
+tear(fracture,10,51,6,40,8);tear(fracture,20,0,78,38,10);
+for(let i=0;i<4;i++){
+  const spot=piece(bits,'',76+i*4,16+i*9,6,6);spot.style.position='absolute';
+  spot.innerHTML=icon(['red notebook','recycle bin','hans icon','notepad icon'][i],'dropped');
+}
+for(let i=0;i<340;i++){
+  const u=(i*43%347)/347;
+  const x=31+u*45+Math.sin(i*11)*3;
+  const y=(i%3===0?73:19)+Math.cos(i*7)*(i%21)*.8;
+  const d=piece(fracture,'staticDot',x,y,(i%8===0?1.7:.24),.32);
+  d.style.background=['#20e0fc','#eee8ff','#1515c9','#100b39','#fa12bd'][i%5];
+}
+const variants={
+ no:['Fotoğraf tek. Gölge, Sıraç’ın avatarına geçmiş.','Avcı tek başına saldırır.','İzin vermesen de kilitleri açtıkça gölge dışarı çıkar.'],
+ copy:['İkinci baskı geldi. Gölge sohbet penceresinde.','Avcı gölgeye dönüşüp aynı çizgide geri atılır.','Çift köşe, avcının aynı çizgiden döneceğini gösterir. Dosya yolunu dene.'],
+ safe:['İkinci baskı geldi. Gölge sohbet penceresinde.','Dosyayı kurtardın. Avcının ikinci hamlesi silindi.','Gücünü korudun. Bu bölümde avcının taklidini susturdun.']
+};
+function choose(path){
+  document.body.dataset.path=path;
+  for(const b of all('nav button')) b.setAttribute('aria-pressed',b.dataset.choice===path);
+  document.querySelector('.num').textContent=path==='no'?'1':'2';
+  ['c2','c3','note'].forEach((id,i)=>byId(id).textContent=variants[path][i]);
+}
+for(const b of all('nav button')) b.addEventListener('click',()=>choose(b.dataset.choice));
+choose('copy');
+</script>
+</body>
+</html>

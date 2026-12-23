@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [Serializable]
 public class RoomInfo
@@ -30,24 +31,17 @@ public class DungeonController : MonoBehaviour
         }
         set
         {
-            // First Room
-            if (!_currentRoom)
+            if (!value || value == _currentRoom || RunProgress.Choosing) return;
+            if (_currentRoom)
             {
-                _currentRoom = value;
-                _currentRoom.Status = RoomStatus.cleared;
-                StartCoroutine(MoveCameraToRoom(_currentRoom));
+                if (InTransition || _currentRoom.Status != RoomStatus.cleared ||
+                    !_currentRoom.DoorList.Exists(d => d.IsOpen && d.ConnectedRoom == value)) return;
+                _currentRoom.CloseDoors();
             }
-            else
-            {
-                if (_currentRoom != value)
-                {
-                    _currentRoom.Status = RoomStatus.cleared;
-                    _currentRoom.CloseDoors();
-
-                    _currentRoom = value;
-                    StartCoroutine(MoveCameraToRoom(_currentRoom));
-                }
-            }
+            _currentRoom = value;
+            InTransition = true;
+            RunProgress.EnterRoom();
+            StartCoroutine(MoveCameraToRoom(value));
         }
     }
 
@@ -59,27 +53,18 @@ public class DungeonController : MonoBehaviour
     private bool _isUnconnectedDoorsRemoved = false;
 
     private DungeonGenerationData _dungeonData;
-    private Queue<Encounter> _encounters;
-
-    private int _currentEnemyCount;
+    private Encounter[] _encounters;
+    private int _completedEncounters;
+    private Room _fileRoom;
+    // Reclaiming a known file silences the shadow for this level too.
+    internal bool ShadowActive => RunProgress.Copy && SceneManager.GetActiveScene().buildIndex == 2 &&
+        _fileRoom && _fileRoom.Status != RoomStatus.cleared;
+    public bool HasKey { get; private set; }
+    public bool InTransition { get; private set; } = true;
 
     public int TotalEnemyCount = 0;
 
-    public int CurrentEnemyCount
-    {
-        get { return _currentEnemyCount; }
-        set
-        {
-            _currentEnemyCount = value;
-
-            if (_currentEnemyCount == 0)
-            {
-                // Something Something
-
-                GameManager.Instance.ChangeState(GameState.LevelEnd);
-            }
-        }
-    }
+    public int CurrentEnemyCount { get; set; }
 
     public static DungeonController Instance;
 
@@ -103,7 +88,7 @@ public class DungeonController : MonoBehaviour
     public void SetEncounters(DungeonGenerationData dungeonData, Encounter[] encounters)
     {
         _dungeonData = dungeonData;
-        _encounters = new Queue<Encounter>(encounters);
+        _encounters = encounters;
     }
 
     #region Map Generation
@@ -121,7 +106,7 @@ public class DungeonController : MonoBehaviour
                 _isUnconnectedDoorsRemoved = true;
                 RemoveUnconnectedDoors();
                 ConnectDoors();
-                CalculateEnemyCount();
+                AssignEncounters();
                 CurrentRoom = LoadedRooms.Find(room => room.X == 0 && room.Y == 0);
             }
 
@@ -216,13 +201,15 @@ public class DungeonController : MonoBehaviour
     {
         virtualCamera.Follow = room.transform;
 
-        // wait for camera's blend
-        yield return new WaitForSeconds(brain.m_DefaultBlend.m_Time/4);   
-
-        if (room.Status.Equals(RoomStatus.undiscovered))
+        // Allow damping to finish before accepting an attack in the new room.
+        yield return null;
+        float deadline = Time.time + Mathf.Max(0.5f, brain.m_DefaultBlend.m_Time);
+        while (Time.time < deadline && Vector2.Distance(brain.transform.position, room.transform.position) > 0.25f)
+            yield return null;
+        InTransition = false;
+        if (room.Status == RoomStatus.undiscovered)
         {
-            // Encounters follow the order of entering, so difficulty does not depend on the chosen path
-            room.SpawnEnemies(_dungeonData, _encounters.Dequeue());
+            room.SpawnEnemies(_dungeonData, room.Encounter);
         }
         else if (room.Status.Equals(RoomStatus.cleared))
         {
@@ -230,11 +217,63 @@ public class DungeonController : MonoBehaviour
         }
     }
 
-    private void CalculateEnemyCount()
+    private void AssignEncounters()
     {
+        int count = LoadedRooms.Count;
+        bool tutorial = _encounters[0].IsPassive;
+        for (int i = 0; i < count; i++)
+        {
+            Room room = LoadedRooms[i];
+            room.Role = i == 0 ? RoomRole.Start :
+                i == count - 4 ? RoomRole.Junction :
+                i == count - 3 ? RoomRole.Key :
+                i == count - 2 ? RoomRole.File :
+                i == count - 1 ? RoomRole.Guardian : RoomRole.Passage;
+            if (room.Role == RoomRole.File) _fileRoom = room;
+            room.Encounter = _encounters[tutorial && i > 0 ? i + 1 : i];
+        }
         TotalEnemyCount = _encounters.Sum(encounter => encounter.EnemyCount);
         CurrentEnemyCount = TotalEnemyCount;
 
+        IngameUIManager.Instance.SetTotalEnemy(TotalEnemyCount);
+        IngameUIManager.Instance.SetCurrentEnemy(CurrentEnemyCount);
+    }
+
+    internal void CompleteEncounter(Room room)
+    {
+        if (room != CurrentRoom || room.Status == RoomStatus.cleared) return;
+        _completedEncounters++;
+        if (room.IsStartingRoom && room.Encounter.IsPassive && _completedEncounters == 1)
+        {
+            room.Encounter = _encounters[1];
+            room.SpawnEnemies(_dungeonData, room.Encounter);
+            return;
+        }
+
+        bool mutedShadow = room == _fileRoom && ShadowActive;
+        room.Status = RoomStatus.cleared;
+        if (room.Role == RoomRole.Key) HasKey = true;
+        if (room.Role == RoomRole.File)
+        {
+            int previousFiles = RunProgress.Files;
+            RunProgress.RecoverFile();
+            // Keep the shield and card unlock messages on their first recovery.
+            bool unlockedReward = RunProgress.Files > previousFiles && RunProgress.Files <= 2;
+            if (mutedShadow && !unlockedReward) PermissionPanel.Notify("run.shadowMuted");
+        }
+        if (room.Role == RoomRole.Guardian && HasKey)
+        {
+            GameManager.Instance.ChangeState(GameState.LevelEnd);
+            return;
+        }
+        if (_completedEncounters == 2) RunProgress.OfferCards(room.OpenDoors);
+        else room.OpenDoors();
+    }
+
+    internal void RemoveMissingEnemies(int missing)
+    {
+        TotalEnemyCount -= missing;
+        CurrentEnemyCount -= missing;
         IngameUIManager.Instance.SetTotalEnemy(TotalEnemyCount);
         IngameUIManager.Instance.SetCurrentEnemy(CurrentEnemyCount);
     }

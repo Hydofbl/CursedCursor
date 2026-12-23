@@ -22,6 +22,16 @@ public class CursorManager : MonoBehaviour
     private SpriteRenderer _spriteRenderer;
     private float _invulnerableTimer;
     private int _maxHealth;
+    private Camera _camera;
+    private Vector2 _previousMouse;
+    private bool _hasSample;
+    private Room _sampleRoom;
+    private int _screenWidth, _screenHeight;
+    private float _swipeRadius;
+
+    internal static bool CombatActive => GameManager.Instance &&
+        GameManager.Instance.CurrentState == GameState.Gameplay && !GameManager.Instance.IsFrozen &&
+        !RunProgress.Choosing && DungeonController.Instance && !DungeonController.Instance.InTransition;
 
     private void Awake()
     {
@@ -33,7 +43,8 @@ public class CursorManager : MonoBehaviour
 
         Instance = this;
         _spriteRenderer = GetComponent<SpriteRenderer>();
-
+        _camera = Camera.main;
+        _swipeRadius = GetComponent<CapsuleCollider2D>().bounds.extents.x;
     }
 
     private void Start()
@@ -46,22 +57,43 @@ public class CursorManager : MonoBehaviour
         IngameUIManager.Instance.SetHealth(CursorHealth, _maxHealth);
     }
 
+    private void OnApplicationFocus(bool focused) => _hasSample = false;
+
     private void Update()
     {
-        Vector2 cursorPos = (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition) - GameFeel.Instance.ShakeOffset;
-        Vector2 movement = cursorPos - (Vector2)transform.position;
-        transform.position = cursorPos;
-
-        if (movement.sqrMagnitude > 0.0001f)
-        {
-            MoveDirection = movement.normalized;
-        }
+        SampleMouse(Input.mousePosition);
 
         if (_invulnerableTimer > 0f)
         {
             _invulnerableTimer -= Time.deltaTime;
             _spriteRenderer.enabled = _invulnerableTimer <= 0f || Mathf.Repeat(_invulnerableTimer, blinkInterval * 2f) < blinkInterval;
         }
+    }
+
+    private void SampleMouse(Vector2 pixel)
+    {
+        if (!Application.isFocused || !_camera.pixelRect.Contains(pixel) || !CombatActive)
+        {
+            _hasSample = false;
+            return;
+        }
+
+        var room = DungeonController.Instance.CurrentRoom;
+        Vector2 end = (Vector2)_camera.ScreenToWorldPoint(pixel) - GameFeel.Instance.ShakeOffset;
+        transform.position = end;
+        // Project both endpoints through this frame's camera. A pan or shake isn't a swipe.
+        if (_hasSample && room && room == _sampleRoom && pixel != _previousMouse &&
+            Screen.width == _screenWidth && Screen.height == _screenHeight)
+        {
+            Vector2 start = (Vector2)_camera.ScreenToWorldPoint(_previousMouse) - GameFeel.Instance.ShakeOffset;
+            MoveDirection = (end - start).normalized;
+            BaseEnemyManager.Sweep(room, start, end, _swipeRadius, CursorDamage + (RunProgress.Fork ? 5 : 0));
+        }
+        _sampleRoom = room;
+        _previousMouse = pixel;
+        _screenWidth = Screen.width;
+        _screenHeight = Screen.height;
+        _hasSample = true;
     }
 
     public int ApplyCoinGain(int coin)
@@ -72,12 +104,17 @@ public class CursorManager : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
-        if (_invulnerableTimer > 0f || GameManager.Instance.CurrentState != GameState.Gameplay)
+        if (_invulnerableTimer > 0f || !CombatActive || damage <= 0)
         {
             return;
         }
 
         _invulnerableTimer = invulnerableTime;
+        if (RunProgress.TryShield())
+        {
+            GameFeel.Instance.PlayCursorHit();
+            return;
+        }
         CursorHealth = Mathf.Max(0, CursorHealth - damage);
         IngameUIManager.Instance.SetHealth(CursorHealth, _maxHealth);
         IngameUIManager.Instance.ShowDamage();

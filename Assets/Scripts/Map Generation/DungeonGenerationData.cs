@@ -19,7 +19,7 @@ public class DungeonGenerationData : ScriptableObject
     public GameObject MeleePref;
     public GameObject RangedPref;
 
-    [Tooltip("One room for each encounter, in the order the player enters them. A room has 10 spawn points.")]
+    [Tooltip("An opening passive wave shares its room with the first hunter. Last three encounters: key, file, guardian.")]
     [SerializeField] private Encounter[] encounters;
 
     public Encounter[] GetEncounters()
@@ -29,8 +29,9 @@ public class DungeonGenerationData : ScriptableObject
             return encounters;
         }
 
-        // First and last encounter with one enemy of each type
-        return new[] { encounters.First(), encounters.Last() }.Select(encounter => new Encounter
+        // Keep the fork and the same victory rules even on a short test run.
+        return encounters.Take(encounters[0].IsPassive ? 3 : 2)
+            .Concat(encounters.Skip(encounters.Length - 3)).Select(encounter => new Encounter
         {
             MeleeCount = Mathf.Min(1, encounter.MeleeCount),
             RangedCount = Mathf.Min(1, encounter.RangedCount),

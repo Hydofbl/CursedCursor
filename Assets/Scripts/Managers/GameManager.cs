@@ -69,6 +69,8 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         SetInGameDatas();
+        RunProgress.BeginLevel();
+        PermissionPanel.Attach();
     }
 
     private void Update()
@@ -91,9 +93,6 @@ public class GameManager : MonoBehaviour
                     IsLevelEnd = true;
                     Debug.Log("Level Done");
 
-                    // Save gained coins etc. could be shown
-                    GameDataManager.Instance.SaveCoinAmount();
-
                     // Build index of a level scene is its level number
                     int nextLevel = SceneManager.GetActiveScene().buildIndex + 1;
                     GameDataManager.Instance.SaveNextLevel(Mathf.Max(GameDataManager.Instance.GetLevel(), nextLevel));
@@ -109,8 +108,7 @@ public class GameManager : MonoBehaviour
                     FreezeTime();
                     Debug.Log("Game is Over");
 
-                    // Save gained coins etc. could be shown
-                    GameDataManager.Instance.SaveCoinAmount();
+                    RunProgress.Lose();
 
                     StartCoroutine(ShowScreen(GameOverScreen));
                 }
@@ -128,7 +126,7 @@ public class GameManager : MonoBehaviour
 
     public void PauseGame()
     {
-        if (CurrentState != GameState.Paused)
+        if (!RunProgress.Choosing && CurrentState == GameState.Gameplay)
         {
             PreviousState = CurrentState;
             ChangeState(GameState.Paused);
@@ -163,6 +161,7 @@ public class GameManager : MonoBehaviour
 
     void CheckForPauseAndResume()
     {
+        if (RunProgress.Choosing) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
         // The browser keeps the Escape key for leaving full screen, so the size change pauses the game
         bool isResized = _screenWidth != 0 && _screenWidth != Screen.width;
@@ -192,6 +191,17 @@ public class GameManager : MonoBehaviour
     {
         IsFrozen = true;
         Time.timeScale = 0f;
+    }
+
+    internal void ChoosePermission(bool choosing)
+    {
+        if (choosing) FreezeTime();
+        else if (CurrentState == GameState.Gameplay)
+        {
+            IsFrozen = false;
+            Time.timeScale = 1f;
+        }
+        Cursor.visible = choosing;
     }
 
     // Lets the last effect finish before covering the screen

@@ -19,9 +19,6 @@ public class ScreensManager : MonoBehaviour
         thirdScene.SetActive(level == 3 || level == 4);
         fourthScene.SetActive(level > 4);
 
-        if (level > 1 || PlayerPrefs.HasKey("isIntroPlayed"))
-        {
-            intro.SetActive(false);
-        }
+        intro.SetActive(false);
     }
 }

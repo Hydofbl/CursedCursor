@@ -13,26 +13,44 @@ public class SpriteEffect : MonoBehaviour
 
     private SpriteRenderer _spriteRenderer;
     private Vector3 _scale;
-    private float _timer;
+    private double _startTime;
 
     private void Awake()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
         _scale = transform.localScale;
+        _startTime = Time.unscaledTimeAsDouble;
+        Show(0f);
+    }
+
+    internal void Delay(float seconds)
+    {
+        if (seconds <= 0f) return;
+        _startTime += seconds;
+        _spriteRenderer.enabled = false;
+    }
+
+    internal void AsEcho()
+    {
+        duration = .11f;
+        _scale *= .76f;
+        _spriteRenderer.color = new Color32(96, 245, 255, 255);
         Show(0f);
     }
 
     private void Update()
     {
-        _timer += Time.unscaledDeltaTime;
+        float elapsed = (float)(Time.unscaledTimeAsDouble - _startTime);
+        if (elapsed < 0f) return;
 
-        if (_timer >= duration)
+        if (elapsed >= duration)
         {
             Destroy(gameObject);
             return;
         }
 
-        Show(_timer / duration);
+        if (!_spriteRenderer.enabled) _spriteRenderer.enabled = true;
+        Show(elapsed / duration);
     }
 
     private void Show(float progress)

@@ -22,6 +22,8 @@ public class GameFeel : MonoBehaviour
     [SerializeField] private SpriteEffect puffPrefab;
     [Tooltip("Direction of the slash sprite in degrees")]
     [SerializeField] private float slashAngle = 135f;
+    [Tooltip("Seconds to leave the slash visible before enemy death smoke appears")]
+    [SerializeField, Min(0f)] private float enemyPuffDelay = 0.04f;
 
     [Header("Impacts, from small to big")]
     [SerializeField] private Impact enemyDeath;
@@ -41,6 +43,7 @@ public class GameFeel : MonoBehaviour
     public Vector2 ShakeOffset { get; private set; }
 
     private Camera _camera;
+    private int _viewWidth, _viewHeight;
     private Coroutine _hitStop;
     private float _shakeAmount;
     private float _shakeTime;
@@ -50,18 +53,45 @@ public class GameFeel : MonoBehaviour
     {
         Instance = this;
         _camera = Camera.main;
+        FitRoom();
+    }
+
+    private void FitRoom()
+    {
+        if (Screen.width == _viewWidth && Screen.height == _viewHeight) return;
+        _viewWidth = Screen.width;
+        _viewHeight = Screen.height;
+        if (_viewWidth == 0 || _viewHeight == 0) return;
+
+        // Keep side doors reachable on narrow displays and adjacent rooms off widescreens.
+        const float roomAspect = 16f / 9f;
+        float ratio = (float)_viewWidth / _viewHeight / roomAspect;
+        float width = Mathf.Min(1f, 1f / ratio);
+        float height = Mathf.Min(1f, ratio);
+        _camera.rect = new Rect((1f - width) * .5f, (1f - height) * .5f, width, height);
     }
 
     public void PlayEnemyHit(Vector2 position, Vector2 direction)
     {
-        float angle = Vector2.SignedAngle(Vector2.right, direction) - slashAngle;
-        Instantiate(slashPrefab, position, Quaternion.Euler(0f, 0f, angle));
+        Slash(position, direction);
         LevelAudio.Instance.PlayCursorAttack();
+    }
+
+    public void PlayCopyHit(Vector2 position, Vector2 direction)
+    {
+        Slash(position, direction).AsEcho();
+        LevelAudio.Instance.PlayCopyAttack();
+    }
+
+    private SpriteEffect Slash(Vector2 position, Vector2 direction)
+    {
+        float angle = Vector2.SignedAngle(Vector2.right, direction) - slashAngle;
+        return Instantiate(slashPrefab, position, Quaternion.Euler(0f, 0f, angle));
     }
 
     public void PlayEnemyDeath(Vector2 position, bool isLast)
     {
-        Instantiate(puffPrefab, position, Quaternion.identity);
+        Instantiate(puffPrefab, position, Quaternion.identity).Delay(enemyPuffDelay);
         Play(isLast ? lastEnemyDeath : enemyDeath);
         LevelAudio.Instance.PlayEnemyDeath();
     }
@@ -127,6 +157,7 @@ public class GameFeel : MonoBehaviour
 
     private void LateUpdate()
     {
+        FitRoom();
         float amount = IsScreenShakeOn ? CurrentShake() : 0f;
         _shakeTimer += Time.unscaledDeltaTime;
 

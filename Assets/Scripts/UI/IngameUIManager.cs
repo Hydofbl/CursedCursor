@@ -26,6 +26,7 @@ public class IngameUIManager : MonoBehaviour
     private int _currentEnemy;
 
     public static IngameUIManager Instance;
+    internal TMP_FontAsset HudFont => enemyText.font;
 
     private void Awake()
     {

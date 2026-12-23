@@ -13,9 +13,13 @@ public static class ReleaseBuild
     [MenuItem("Cursed Cursor/Build for Web")]
     public static void BuildWeb()
     {
+#if UNITY_WEBGL
         UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSizeLTO;
 
         Build(BuildTarget.WebGL, "Web", "");
+#else
+        Debug.LogError("Install Web Build Support in Unity Hub and switch to Web in File > Build Profiles before building for Web.");
+#endif
     }
 
     [MenuItem("Cursed Cursor/Build for Windows")]

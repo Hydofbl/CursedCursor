@@ -41,11 +41,19 @@ public class ScenesManager : MonoBehaviour
 
     public void ReloadScene()
     {
+        if (RunProgress.LastLoss)
+        {
+            LoadMainMenu();
+            return;
+        }
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void LoadMainMenu()
     {
+        var manager = GameManager.Instance;
+        if (manager && manager.CurrentState == GameState.Paused)
+            GameDataManager.Instance.SetCoin(GameDataManager.Instance.GetCoin() - manager.EarnedCoin);
         SceneManager.LoadScene(Scene.MainMenuScene.ToString());
     }
 }

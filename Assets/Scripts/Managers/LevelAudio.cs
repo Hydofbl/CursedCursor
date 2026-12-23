@@ -48,6 +48,7 @@ public class LevelAudio : MonoBehaviour
     // The music makes room for the result and game over sounds
     private float GetMusicVolume()
     {
+        if (RunProgress.Choosing) return pausedMusicVolume;
         switch (GameManager.Instance.CurrentState)
         {
             case GameState.Gameplay:
@@ -64,6 +65,12 @@ public class LevelAudio : MonoBehaviour
     {
         _lastAttack = (_lastAttack + Random.Range(1, cursorAttacks.Length)) % cursorAttacks.Length;
         effectsSource.PlayOneShot(cursorAttacks[_lastAttack]);
+    }
+
+    // Reuse the swipe without changing the main attack sequence or other effects' volume.
+    public void PlayCopyAttack()
+    {
+        effectsSource.PlayOneShot(cursorAttacks[_lastAttack], .3f);
     }
 
     public void PlayEnemyDeath()

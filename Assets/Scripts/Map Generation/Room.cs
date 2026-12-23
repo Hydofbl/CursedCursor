@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 [Serializable]
@@ -10,6 +8,11 @@ public class SpawnPoint
     public Transform SpawnPointTransform;
     [HideInInspector]
     public bool IsUsed = false;
+}
+
+public enum RoomRole
+{
+    Start, Passage, Junction, Key, File, Guardian
 }
 
 public enum RoomStatus
@@ -23,6 +26,8 @@ public class Room : MonoBehaviour
     [Header("Room Info")]
     public bool IsStartingRoom;
     public RoomStatus Status;
+    public RoomRole Role { get; internal set; }
+    internal Encounter Encounter { get; set; }
 
     public int Width;
     public int Height;
@@ -36,6 +41,17 @@ public class Room : MonoBehaviour
     [SerializeField] private List<SpawnPoint> spawnPoints;
 
     private int _spawnedEnemyCount;
+    private bool _shadowSpent;
+    private SpriteRenderer _junctionFlower;
+
+    // Spend on launch, not on landing. Killing this hunter cannot pass the dash to another.
+    internal bool TryClaimShadowDash()
+    {
+        if (Role != RoomRole.Guardian || _shadowSpent || !DungeonController.Instance.ShadowActive)
+            return false;
+        _shadowSpent = true;
+        return true;
+    }
 
     public int SpawnedEnemyCount
     {
@@ -45,34 +61,22 @@ public class Room : MonoBehaviour
         }
         set 
         {
-            // Means setting enemyCount
-            if (_spawnedEnemyCount == 0)
-            {
-                _spawnedEnemyCount = value;
-            }
-            // Means enemy dying
-            else
-            {
-                _spawnedEnemyCount = value;
-
-                if(_spawnedEnemyCount <= 0)
-                {
-                    OpenDoors();
-                    EnterTouchedDoor();
-                }
-            }
+            int previous = _spawnedEnemyCount;
+            _spawnedEnemyCount = Mathf.Max(0, value);
+            if (previous > 0 && _spawnedEnemyCount == 0)
+                DungeonController.Instance.CompleteEncounter(this);
         }
+    }
+
+    private void Awake()
+    {
+        DoorList.Clear();
+        DoorList.AddRange(GetComponentsInChildren<Door>());
     }
 
     private void Start()
     {
-        if(DungeonController.Instance == null)
-        {
-            return;
-        }
-
-        DoorList.AddRange(GetComponentsInChildren<Door>().Where(door => door.GetComponent<Door>() != null));
-        RemoveUnconnectedDoors();
+        RoomAtmosphere.Dress(this);
     }
 
     public void RemoveUnconnectedDoors()
@@ -139,33 +143,32 @@ public class Room : MonoBehaviour
 
     public void OpenDoors()
     {
-        DoorList.Where(door => door.gameObject.activeSelf).ToList()
-            .ForEach(door => door.SetDoorStatus(true));
-    }
-
-    // A door that opens under the cursor gets no trigger event
-    private void EnterTouchedDoor()
-    {
-        Door touchedDoor = DoorList.Find(door => door.IsOpen && door.HasNextRoom
-            && door.ConnectedRoom.Status == RoomStatus.undiscovered && door.IsTouchingCursor());
-
-        if (touchedDoor != null)
+        if (Role == RoomRole.Junction)
         {
-            DungeonController.Instance.CurrentRoom = touchedDoor.ConnectedRoom;
+            if (!_junctionFlower) _junctionFlower = RoomAtmosphere.AddFlower(this);
+            if (DungeonController.Instance.HasKey) _junctionFlower.sprite = RoomAtmosphere.File;
         }
+
+        foreach (Door door in DoorList)
+            if (door.gameObject.activeSelf) door.SetDoorStatus(true);
     }
 
     public void CloseDoors()
     {
-        DoorList.Where(door => door.gameObject.activeSelf).ToList()
-            .ForEach(door => door.SetDoorStatus(false));
+        foreach (Door door in DoorList)
+            if (door.gameObject.activeSelf) door.SetDoorStatus(false);
     }
 
     public void SpawnEnemies(DungeonGenerationData dungeonData, Encounter encounter)
     {
-        EnemySpawner.Instance.SpawnEnemies(dungeonData.MeleePref, encounter.MeleeCount, spawnPoints, this, encounter.IsPassive);
-        EnemySpawner.Instance.SpawnEnemies(dungeonData.RangedPref, encounter.RangedCount, spawnPoints, this, encounter.IsPassive);
-
-        _spawnedEnemyCount = encounter.EnemyCount;
+        foreach (var point in spawnPoints) point.IsUsed = false;
+        _spawnedEnemyCount = EnemySpawner.Instance.SpawnEnemies(dungeonData.MeleePref, encounter.MeleeCount, spawnPoints, this, encounter.IsPassive);
+        _spawnedEnemyCount += EnemySpawner.Instance.SpawnEnemies(dungeonData.RangedPref, encounter.RangedCount, spawnPoints, this, encounter.IsPassive);
+        if (_spawnedEnemyCount < encounter.EnemyCount)
+        {
+            Debug.LogWarning($"Only {_spawnedEnemyCount} spawn points available in room {X},{Y}.");
+            DungeonController.Instance.RemoveMissingEnemies(encounter.EnemyCount - _spawnedEnemyCount);
+        }
+        if (_spawnedEnemyCount == 0) DungeonController.Instance.CompleteEncounter(this);
     }
 }

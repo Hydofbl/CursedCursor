@@ -1,13 +1,8 @@
-using System.Collections;
-using System.Collections.Generic;
 using System;
 using UnityEngine;
 
 public class GameEventsManager : MonoBehaviour
 {
-    [SerializeField] float msnEventTimer;
-    [SerializeField] GameObject msnObject;
-
     public static GameEventsManager instance { get; private set; }
 
     private void Awake()
@@ -31,17 +26,6 @@ public class GameEventsManager : MonoBehaviour
             onReadMeOpened();
         }
 
-    }
-
-    IEnumerator EventActivator()
-    {
-        yield return new WaitForSeconds(msnEventTimer);
-        msnObject.SetActive(true);
-    }
-
-    public void Start()
-    {
-        StartCoroutine(EventActivator());
     }
 
     public void Quit()

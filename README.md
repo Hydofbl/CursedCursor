@@ -13,9 +13,10 @@ Made in 72 hours at [MağaraJam 2023](https://magarajam.com/jam/dashboard?filter
 
 ## Features
 
-* Four levels with randomly connected rooms
-* Enemies that dash at you and enemies that throw at you
-* An upgrade shop that opens on the desktop between levels
+* Four levels with a key, an optional file and a locked guardian room in each
+* Hunters that track your cursor before dashing and ranged enemies that circle you
+* Permission cards that change combat and give the virus more control over the in-game desktop
+* Recovered files that unlock a starter shield and an extra card for future runs
 * A desktop, art and music that get more corrupted with every level
 * English and Turkish
 
@@ -24,10 +25,13 @@ Made in 72 hours at [MağaraJam 2023](https://magarajam.com/jam/dashboard?filter
 | Input | Action |
 |---|---|
 | Move the mouse | Move and attack |
+| Click | Launch a level, choose a card or decline access |
 | Double-click | Open things on the desktop |
 | Esc | Pause |
 
 ## Development
+
+For the current work, open decisions and session notes, start with the [project board](Docs/production/BOARD.md).
 
 Unity 6000.3.27f2, Universal Render Pipeline (2D).
 

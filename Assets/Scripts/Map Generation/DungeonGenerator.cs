@@ -10,7 +10,8 @@ public class DungeonGenerator : MonoBehaviour
         Encounter[] encounters = DungeonGenerationData.GetEncounters();
 
         DungeonController.Instance.SetEncounters(DungeonGenerationData, encounters);
-        SpawnRooms(DungeonCrawlerController.GenerateDungeon(encounters.Length));
+        int rooms = encounters.Length - (encounters[0].IsPassive ? 1 : 0);
+        SpawnRooms(DungeonCrawlerController.GenerateDungeon(rooms));
     }
 
     private void SpawnRooms(IEnumerable<Vector2Int> rooms)

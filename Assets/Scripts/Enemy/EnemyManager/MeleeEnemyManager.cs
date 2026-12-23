@@ -3,70 +3,133 @@ using UnityEngine;
 // Turns red, then dashes to where the cursor was. Hurts the cursor only while dashing.
 public class MeleeEnemyManager : BaseEnemyManager
 {
+    [Header("Hunt")]
+    [SerializeField] private float chaseSpeed = 3.4f;
+    [SerializeField] private float windup = .45f;
+    [SerializeField] private float recovery = .6f;
+    [SerializeField] private float strikeRange = 2.7f;
     [Header("Dash")]
     [SerializeField] private float dashSpeed = 12f;
     [SerializeField] private float dashOvershoot = 1.5f;
     [SerializeField] private Color warningColor = new Color(1f, 0.25f, 0.25f);
 
-    // Keeps the enemy inside the walls of its room
-    private static readonly Vector2 RoomHalfSize = new Vector2(6f, 2.4f);
-
-    private Rigidbody2D _body;
     private Vector2 _dashTarget;
+    private Vector2 _dashOrigin;
+    private enum ShadowPhase { None, Outbound, Returning }
+    private ShadowPhase _phase;
+    private ShadowEffects _shadow;
+    private LineRenderer _telegraph;
+    private Vector2 ToCursor => (Vector2)CursorManager.Instance.transform.position - Body.position;
 
+    protected override float ChaseTime => recovery;
+    protected override float WarningTime => Mathf.Max(.1f, windup);
+    protected override bool IsChasing => base.IsChasing && _phase != ShadowPhase.Returning;
+    protected override bool InRange => _phase == ShadowPhase.Returning ||
+        (InBounds(CursorManager.Instance.transform.position) - Body.position).sqrMagnitude <= strikeRange * strikeRange;
     protected override bool IsDangerous => CurrentState == EnemyState.Attack;
 
     protected override void Awake()
     {
         base.Awake();
-        _body = GetComponent<Rigidbody2D>();
+        var sprite = Visual.GetComponent<SpriteRenderer>();
+        _telegraph = gameObject.AddComponent<LineRenderer>();
+        _telegraph.enabled = false;
+        _telegraph.sharedMaterial = sprite.sharedMaterial;
+        _telegraph.sortingLayerID = sprite.sortingLayerID;
+        _telegraph.sortingOrder = sprite.sortingOrder - 1;
+        _telegraph.useWorldSpace = true;
+        _telegraph.positionCount = 2;
+        _telegraph.endWidth = .025f;
+        _telegraph.startColor = warningColor;
+        _telegraph.endColor = new Color(1f, .88f, .4f);
     }
 
     protected override void StartPreAttack()
     {
+        Visual.Warning = .25f;
+        if (_phase == ShadowPhase.Returning)
+        {
+            _shadow.Telegraph(Body.position, _dashTarget);
+            return;
+        }
+
+        // Commit before the warning so dodging the telegraph is reliable.
+        Vector2 aim = ToCursor;
+        // Chase inside the flower border, but allow a committed attack to reach the edge.
+        Vector2 center = Room.transform.position;
+        Vector2 offset = Body.position + aim + aim.normalized * dashOvershoot - center;
+        _dashTarget = center + new Vector2(Mathf.Clamp(offset.x, -8.55f, 8.55f), Mathf.Clamp(offset.y, -4.65f, 4.65f));
+        _telegraph.SetPosition(0, Body.position);
+        _telegraph.SetPosition(1, _dashTarget);
+        _telegraph.startWidth = .07f;
+        _telegraph.enabled = true;
     }
 
     protected override void UpdatePreAttack(float progress)
     {
         Visual.Tint = Color.Lerp(Color.white, warningColor, progress);
-        Visual.Warning = progress;
+        Visual.Warning = .25f + .75f * progress;
+        if (_phase == ShadowPhase.Returning) _shadow.Charge(progress);
+        else _telegraph.startWidth = .07f + .14f * progress;
     }
 
     protected override void StartAttack()
     {
-        Visual.Tint = warningColor;
         Visual.Warning = 0f;
+        _telegraph.enabled = false;
+        if (_phase == ShadowPhase.Returning)
+        {
+            Visual.Tint = Color.white;
+            _shadow.Return();
+        }
+        else
+        {
+            Visual.Tint = warningColor;
+            if (Body.position != _dashTarget && Room.TryClaimShadowDash())
+            {
+                _dashOrigin = Body.position;
+                _phase = ShadowPhase.Outbound;
+                _shadow = ShadowEffects.Attach(Visual);
+            }
+        }
         LevelAudio.Instance.PlayEnemyDash();
-
-        Vector2 cursorPosition = CursorManager.Instance.transform.position;
-        Vector2 direction = (cursorPosition - _body.position).normalized;
-        Vector2 roomCenter = Room.transform.position;
-        Vector2 target = cursorPosition + direction * dashOvershoot - roomCenter;
-
-        target.x = Mathf.Clamp(target.x, -RoomHalfSize.x, RoomHalfSize.x);
-        target.y = Mathf.Clamp(target.y, -RoomHalfSize.y, RoomHalfSize.y);
-        _dashTarget = roomCenter + target;
     }
 
     private void FixedUpdate()
     {
-        if (CurrentState != EnemyState.Attack)
+        if (IsPassive || !Room || !CursorManager.CombatActive) return;
+        if (IsChasing)
         {
+            Vector2 gap = ToCursor;
+            Steer(gap.normalized * Mathf.Clamp(gap.magnitude - 1.35f, -1f, 1f), chaseSpeed);
             return;
         }
-
-        if (_body.position == _dashTarget)
+        if (CurrentState != EnemyState.Attack) return;
+        if (Body.position == _dashTarget)
         {
             EndAttack();
             return;
         }
 
-        _body.MovePosition(Vector2.MoveTowards(_body.position, _dashTarget, dashSpeed * Time.fixedDeltaTime));
+        Body.MovePosition(Vector2.MoveTowards(Body.position, _dashTarget, dashSpeed * Time.fixedDeltaTime));
     }
 
     protected override void EndAttack()
     {
         Visual.Tint = Color.white;
         base.EndAttack();
+        if (_phase == ShadowPhase.Outbound)
+        {
+            // Hold the actual landing point through recovery. Never sample the cursor on the return.
+            _phase = ShadowPhase.Returning;
+            _dashTarget = _dashOrigin;
+            _shadow.Recover();
+        }
+        else if (_phase == ShadowPhase.Returning)
+        {
+            _phase = ShadowPhase.None;
+            _shadow.Clear();
+            _shadow = null;
+        }
     }
 }
