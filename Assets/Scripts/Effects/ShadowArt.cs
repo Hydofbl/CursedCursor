@@ -22,8 +22,8 @@ public static class ShadowArt
         int eye = y - 61 + (x - 27) / 5;
         if (x >= 27 && x < 66 && eye >= -2 && eye < 8)
         {
-            if (eye < 0) return new Color32(255, 0, 135, 255);
-            if (eye >= 6) return new Color32(0, 239, 255, 255);
+            if (eye < 0) return new Color32(162, 74, 244, 255);
+            if (eye >= 6) return new Color32(149, 232, 230, 255);
             return new Color32(241, 255, 255, 255);
         }
 
@@ -59,7 +59,7 @@ public static class ShadowArt
         int edge = Mathf.Min(y, 31 - y);
         if (edge < 2 || edge > 11) return default;
         if (edge < 4 || edge > 9) return Ink;
-        return y < 16 ? Color32.Lerp(new Color32(255, 57, 55, 255), Light, x / 31f) : Light;
+        return y < 16 ? Color32.Lerp(new Color32(162, 74, 244, 255), Light, x / 31f) : Light;
     }
 
     private static Sprite Draw(string name, int size, System.Func<int, int, Color32> sample)

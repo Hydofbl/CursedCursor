@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "unityMCP": {
+      "type": "stdio",
+      "command": "mcp-for-unity",
+      "args": ["--transport", "stdio"]
+    }
+  }
+}

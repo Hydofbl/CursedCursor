@@ -1,0 +1,8 @@
+#!/bin/sh
+# Panpoko Studio Kit — post-commit (Git LFS yardimcisi, istege bagli)
+# core.hooksPath .githooks kullanildigi icin .git/hooks devre disi kalir.
+# git-lfs kuruluysa LFS'in kendi kancasini cagir; degilse hicbir sey yapma.
+if command -v git-lfs >/dev/null 2>&1; then
+  git lfs post-commit "$@"
+fi
+exit 0

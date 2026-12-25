@@ -13,13 +13,15 @@ public class Door : MonoBehaviour
 
     public bool HasNextRoom;
 
+    // A door that opens under the pointer waits until the pointer has left it once.
+    internal bool Armed { get; private set; }
+    private float _openedAt;
+
     private BoxCollider2D _collider;
     private SpriteRenderer _spriteRenderer;
     private Vector2 _closedSize;
     private Vector2 _closedOffset;
     private SpriteRenderer _marker;
-    private Sprite _icon;
-    private Texture2D _pixels;
 
     private void Awake()
     {
@@ -30,14 +32,80 @@ public class Door : MonoBehaviour
 
         HasNextRoom = true;
         SetDoorStatus(false);
+        _ready = true;
+    }
+
+    // The hedge itself keeps its size, because the collider shares its transform. A copy plays the movement.
+    private bool _ready;
+    private SpriteRenderer _leaf;
+    private float _leafAge = 9f;
+    private bool _leafOpens;
+    private const float Rustle = .119f, Shrink = .18f;
+
+    private void Move(bool opens)
+    {
+        if (!_leaf)
+        {
+            _leaf = new GameObject("Leaf").AddComponent<SpriteRenderer>();
+            _leaf.transform.SetParent(transform, false);
+            _leaf.sprite = _spriteRenderer.sprite;
+            _leaf.sharedMaterial = _spriteRenderer.sharedMaterial;
+            _leaf.sortingLayerID = _spriteRenderer.sortingLayerID;
+            _leaf.sortingOrder = _spriteRenderer.sortingOrder;
+            _leaf.flipX = _spriteRenderer.flipX;
+            _leaf.flipY = _spriteRenderer.flipY;
+            var block = new MaterialPropertyBlock();
+            _spriteRenderer.GetPropertyBlock(block);
+            _leaf.SetPropertyBlock(block);
+        }
+        _leafOpens = opens;
+        _leafAge = 0f;
+        _leaf.enabled = true;
+        _spriteRenderer.enabled = false;
+        Fx.Shards(_spriteRenderer.bounds.center, new Color32(96, 150, 34, 255), opens ? 7 : 3, Vector2.zero, 3.5f);
+        ShowLeaf();
+    }
+
+    private void ShowLeaf()
+    {
+        _leafAge += Time.deltaTime;
+        float t = _leafAge, left, sway = 0f;
+        if (_leafOpens)
+        {
+            sway = t < Rustle ? Mathf.Sin(t / Rustle * Mathf.PI * 4f) * .06f : 0f;
+            float k = Mathf.Clamp01((t - Rustle) / Shrink);
+            left = k < .3f ? 1f + .08f * Mathf.Sin(k / .3f * Mathf.PI * .5f) : 1.08f * (1f - Mathf.Pow((k - .3f) / .7f, 2f));
+        }
+        else
+        {
+            float k = Mathf.Clamp01(t / .16f);
+            left = k < .65f ? 1.1f * (1f - Mathf.Pow(1f - k / .65f, 2f)) : Mathf.Lerp(1.1f, 1f, (k - .65f) / .35f);
+        }
+        bool wide = type == DoorType.top || type == DoorType.bottom;
+        // Shrinks into the wall behind it.
+        Vector2 half = _spriteRenderer.sprite.bounds.extents, middle = _spriteRenderer.sprite.bounds.center;
+        float outward = type == DoorType.left || type == DoorType.bottom ? -1f : 1f;
+        Vector2 local = transform.InverseTransformVector(wide ? Vector2.up * outward : Vector2.right * outward);
+        bool alongY = Mathf.Abs(local.y) > Mathf.Abs(local.x);
+        float side = Mathf.Sign(alongY ? local.y : local.x);
+        Vector3 size = alongY ? new Vector3(1f, left, 1f) : new Vector3(left, 1f, 1f);
+        Vector2 edge = alongY ? new Vector2(0f, middle.y + half.y * side) : new Vector2(middle.x + half.x * side, 0f);
+        _leaf.transform.localScale = size;
+        _leaf.transform.localPosition = edge * (1f - left) + (alongY ? Vector2.right : Vector2.up) * sway;
+        if (t < (_leafOpens ? Rustle + Shrink : .16f)) return;
+        _leaf.enabled = false;
+        _spriteRenderer.enabled = !IsOpen;
     }
 
     public void SetDoorStatus(bool status)
     {
         bool showMarker = status && HasNextRoom && ConnectedRoom;
         bool locked = showMarker && ConnectedRoom.Role == RoomRole.Guardian && !DungeonController.Instance.HasKey;
+        bool was = IsOpen;
         IsOpen = showMarker && !locked;
         _spriteRenderer.enabled = !IsOpen;
+        if (_leaf) { _leaf.enabled = false; _leafAge = 9f; }
+        if (_ready && was != IsOpen && Juice.Motion > 0f && HasNextRoom && gameObject.activeInHierarchy) Move(IsOpen);
         _collider.isTrigger = IsOpen;
 
         // The visible badge is also a valid mouse target, including on the lower HUD edge.
@@ -46,84 +114,106 @@ public class Door : MonoBehaviour
         Vector2 extension = IsOpen ? inward * 1.2f : Vector2.zero;
         _collider.offset = _closedOffset + extension * 0.5f;
         _collider.size = _closedSize + new Vector2(Mathf.Abs(extension.x), Mathf.Abs(extension.y));
-        if (_marker) _marker.enabled = showMarker;
+        Armed = false;
+        _openedAt = Time.time;
+        if (_marker) _marker.gameObject.SetActive(showMarker);
         if (showMarker) DrawMarker(inward, locked);
         else if (_marker) ShadowEffects.MarkDoor(_marker, false);
+        // One sign after the other: the door beside the pointer first.
+        _signAt = 0f;
+        if (!showMarker || Juice.Motion <= 0f || !CursorManager.Instance || Vector2.Distance(CursorManager.Instance.transform.position, transform.position) < 5f) return;
+        _signAt = Time.time + .119f;
+        _marker.gameObject.SetActive(false);
     }
 
-    // Small bitmap badges match the desktop icons and stay legible on the corrupted levels.
+    private float _signAt;
+
+    private void Update()
+    {
+        if (_leaf && _leaf.enabled) ShowLeaf();
+        if (_signAt > 0f && Time.time >= _signAt)
+        {
+            _signAt = 0f;
+            _marker.gameObject.SetActive(true);
+            _item.Punch(6f);
+        }
+        if (!IsOpen || !CursorManager.Instance) return;
+        if (Armed || DungeonController.Instance.InTransition || Time.time - _openedAt < .1f) return;
+        // Physics must have let go of the pointer as well, or coming back is no new entry and the door stays dead.
+        var cursor = CursorManager.Instance;
+        Armed = !_collider.OverlapPoint(cursor.transform.position) && !_collider.IsTouching(cursor.Body);
+    }
+
+    private static readonly Color32 Night = new(15, 20, 54, 255), BeenRim = new(172, 219, 255, 255);
+    private SpriteRenderer _rim, _glyph, _plate;
+    private TMPro.TextMeshPro _label;
+    private Juice.Item _item;
+
+    // A hand-drawn badge and one word: what waits behind this door.
     private void DrawMarker(Vector2 inward, bool locked)
     {
         if (!_marker)
         {
-            _marker = new GameObject("Route badge").AddComponent<SpriteRenderer>();
-            _marker.transform.SetParent(transform, false);
-            _marker.transform.localPosition = inward * 0.65f;
-            _marker.sortingLayerID = _spriteRenderer.sortingLayerID;
-            // Above the flower border (4), below the cursor (10).
-            _marker.sortingOrder = 7;
-            _pixels = new Texture2D(17, 17, TextureFormat.RGBA32, false);
-            _pixels.filterMode = FilterMode.Point;
-            _pixels.wrapMode = TextureWrapMode.Clamp;
-            _icon = Sprite.Create(_pixels, new Rect(0, 0, 17, 17), Vector2.one * 0.5f, 16f, 0, SpriteMeshType.FullRect);
-            _marker.sprite = _icon;
+            _marker = Piece("Route badge", transform, "badge_plate", 7, inward * .65f);
+            _rim = Piece("Rim", _marker.transform, "badge_rim", 8, Vector2.zero);
+            _glyph = Piece("Icon", _marker.transform, "", 9, Vector2.zero);
+            _glyph.transform.localScale = Vector3.one * .7f;
+            // Beside the badge on top and bottom doors, under it on side doors.
+            bool side = type == DoorType.left || type == DoorType.right;
+            _plate = Piece("Word plate", _marker.transform, "", 7, side ? new Vector2(0f, -.74f) : new Vector2(1.32f, 0f));
+            _plate.sprite = UiKit.Sliced("badge_plate", Vector4.one * 70f, .18f);
+            _plate.drawMode = SpriteDrawMode.Sliced;
+            _plate.size = new Vector2(1.55f, .4f);
+            _label = VirusDirector.Text(_plate.transform, "", Color.white, "", 9, Vector2.zero, new Vector2(1.45f, .38f), 2.6f, TMPro.TextAlignmentOptions.Center);
+            _label.sortingLayerID = _spriteRenderer.sortingLayerID;
+            _label.enableAutoSizing = true;
+            _label.fontSizeMin = 1.8f;
+            _label.fontSizeMax = 2.6f;
+            _item = Juice.Add(_marker.transform, 2f, .03f);
         }
 
-        string[] glyph = Arrow;
-        Color32 accent = new Color32(255, 255, 255, 255);
-        if (ConnectedRoom.Status == RoomStatus.cleared)
+        bool been = ConnectedRoom.Status == RoomStatus.cleared;
+        string icon = been ? "badge_back" : RoomMap.RoleIcon(ConnectedRoom, !locked) ?? "badge_fight";
+        // With the key in hand one of the "back" doors is the way on. It says so.
+        bool way = been && DungeonController.Instance.HasKey && ToGuardian();
+        _rim.color = way ? RoomMap.RoleColor(RoomRole.Guardian) : been ? BeenRim : RoomMap.RoleColor(ConnectedRoom.Role);
+        _glyph.sprite = VirusArt.Get(icon);
+        _glyph.transform.localRotation = Quaternion.Euler(0f, 0f, been ? Vector2.SignedAngle(Vector2.up, -inward) : 0f);
+        _label.text = "<b>" + Localization.Get(way ? "door.guardian" : been ? "door.back" : ConnectedRoom.Role switch
         {
-            accent = new Color32(172, 219, 255, 255);
-        }
-        else if (ConnectedRoom.Role == RoomRole.Key)
-        {
-            glyph = Key;
-            accent = new Color32(255, 221, 64, 255);
-        }
-        else if (ConnectedRoom.Role == RoomRole.File)
-        {
-            glyph = File;
-            accent = new Color32(77, 255, 212, 255);
-        }
-        else if (ConnectedRoom.Role == RoomRole.Guardian)
-        {
-            glyph = locked ? Lock : Skull;
-            accent = new Color32(255, 135, 122, 255);
-        }
-        float angle = glyph == Arrow ? Vector2.SignedAngle(Vector2.up, -inward) : 0f;
-        _marker.transform.localRotation = Quaternion.Euler(0, 0, angle);
-        Color32 backing = new Color32(15, 20, 54, 255);
-        for (int y = 0; y < 17; y++)
-        for (int x = 0; x < 17; x++)
-        {
-            int edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(16 - x, 16 - y));
-            bool ink = edge >= 3 && glyph[13 - y][x - 3] == '#';
-            _pixels.SetPixel(x, y, edge == 1 || ink ? accent : backing);
-        }
-        _pixels.Apply(false);
+            RoomRole.Key => "door.key", RoomRole.File => "door.file", RoomRole.Card => "door.card", RoomRole.Risk => "door.coins",
+            RoomRole.Guardian => locked ? "door.locked" : "door.guardian", _ => "door.fight"
+        }) + "</b>";
+        _item.Punch(4f);
         bool shadowRoute = ConnectedRoom.Role == RoomRole.File || ConnectedRoom.Role == RoomRole.Guardian;
         ShadowEffects.MarkDoor(_marker, shadowRoute && DungeonController.Instance.ShadowActive);
     }
 
-    private static readonly string[] Arrow = {
-        ".....#.....","....###....","...#####...","..#######..",".###.#.###.","###.###.###",
-        ".#..###..#.","....###....","....###....","....###....","....###...." };
-    private static readonly string[] Key = {
-        "......####.",".....######",".....##..##",".....##..##",".....######","....######.",
-        "...###.....","..###......",".#####.....","#####......","##........." };
-    private static readonly string[] File = {
-        ".######....",".##..###...",".##..####..",".##..#####.",".##.....##.",".##.###.##.",
-        ".##.....##.",".##.###.##.",".##.....##.",".#########.",".#########." };
-    private static readonly string[] Lock = {
-        "...#####...","..#######..","..##...##..","..##...##..",".#########.",".#########.",
-        ".###...###.",".####.####.",".####.####.",".#########.",".#########." };
-    private static readonly string[] Skull = {
-        "..#######..",".#########.","###########","###########","##...#...##","##...#...##",
-        "#####.#####",".#########.","...#####...","...#.#.#...","...#.#.#..." };
-
-    private void OnDestroy()
+    private bool ToGuardian()
     {
-        if (_icon) Destroy(_icon);
-        if (_pixels) Destroy(_pixels);
+        var own = GetComponentInParent<Room>();
+        var seen = new System.Collections.Generic.HashSet<Room> { own };
+        var open = new System.Collections.Generic.Queue<Room>();
+        open.Enqueue(ConnectedRoom);
+        while (open.Count > 0)
+        {
+            var room = open.Dequeue();
+            if (!room || !seen.Add(room)) continue;
+            if (room.Role == RoomRole.Guardian) return true;
+            foreach (var door in room.DoorList) if (door.HasNextRoom) open.Enqueue(door.ConnectedRoom);
+        }
+        return false;
+    }
+
+    private SpriteRenderer Piece(string name, Transform parent, string sprite, int order, Vector2 at)
+    {
+        var piece = new GameObject(name).AddComponent<SpriteRenderer>();
+        piece.transform.SetParent(parent, false);
+        piece.transform.localPosition = at;
+        piece.sprite = sprite.Length > 0 ? VirusArt.Get(sprite) : null;
+        // Above the flower border (4), below the cursor (10).
+        piece.sortingLayerID = _spriteRenderer.sortingLayerID;
+        piece.sortingOrder = order;
+        return piece;
     }
 }

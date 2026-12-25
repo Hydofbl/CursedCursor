@@ -34,7 +34,7 @@ public class SpriteEffect : MonoBehaviour
     {
         duration = .11f;
         _scale *= .76f;
-        _spriteRenderer.color = new Color32(96, 245, 255, 255);
+        _spriteRenderer.color = Fx.Mint;
         Show(0f);
     }
 

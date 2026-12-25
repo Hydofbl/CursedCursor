@@ -12,7 +12,7 @@ public class SpawnPoint
 
 public enum RoomRole
 {
-    Start, Passage, Junction, Key, File, Guardian
+    Start, Passage, Junction, Key, File, Guardian, Card, Risk
 }
 
 public enum RoomStatus
@@ -27,7 +27,16 @@ public class Room : MonoBehaviour
     public bool IsStartingRoom;
     public RoomStatus Status;
     public RoomRole Role { get; internal set; }
-    internal Encounter Encounter { get; set; }
+    // Waves in the notation of VirusTuning.LevelPlan.
+    internal string[] Waves = Array.Empty<string>();
+    internal RoomLayout Layout { get; private set; }
+    internal RoomDecay Decay { get; private set; }
+    private int _wave;
+    internal int Wave => _wave;
+    // Half size of the floor that is still safe. Smaller while the virus crops the room.
+    internal static readonly Vector2 FullArena = new Vector2(7.2f, 3.7f);
+    internal Vector2 Kept = FullArena;
+    private bool _orbitClaimed;
 
     public int Width;
     public int Height;
@@ -42,12 +51,12 @@ public class Room : MonoBehaviour
 
     private int _spawnedEnemyCount;
     private bool _shadowSpent;
-    private SpriteRenderer _junctionFlower;
+    private SpriteRenderer _pinned;
 
     // Spend on launch, not on landing. Killing this hunter cannot pass the dash to another.
     internal bool TryClaimShadowDash()
     {
-        if (Role != RoomRole.Guardian || _shadowSpent || !DungeonController.Instance.ShadowActive)
+        if (_shadowSpent || !DungeonController.Instance.ShadowActive)
             return false;
         _shadowSpent = true;
         return true;
@@ -76,7 +85,7 @@ public class Room : MonoBehaviour
 
     private void Start()
     {
-        RoomAtmosphere.Dress(this);
+        Decay = RoomDecay.Attach(this);
     }
 
     public void RemoveUnconnectedDoors()
@@ -145,12 +154,19 @@ public class Room : MonoBehaviour
     {
         if (Role == RoomRole.Junction)
         {
-            if (!_junctionFlower) _junctionFlower = RoomAtmosphere.AddFlower(this);
-            if (DungeonController.Instance.HasKey) _junctionFlower.sprite = RoomAtmosphere.File;
+            if (!_pinned && DungeonController.Instance.HasKey) _pinned = RoomAtmosphere.PinFile(this);
         }
 
+        bool opened = false;
         foreach (Door door in DoorList)
-            if (door.gameObject.activeSelf) door.SetDoorStatus(true);
+        {
+            if (!door.gameObject.activeSelf) continue;
+            bool was = door.IsOpen;
+            door.SetDoorStatus(true);
+            opened |= door.IsOpen && !was;
+        }
+        if (opened) LevelAudio.Instance.PlayDoorOpen();
+        if (opened && _foughtAt > 0f && Time.time - _foughtAt < 7f) RunHud.Say("fast");
     }
 
     public void CloseDoors()
@@ -159,16 +175,96 @@ public class Room : MonoBehaviour
             if (door.gameObject.activeSelf) door.SetDoorStatus(false);
     }
 
-    public void SpawnEnemies(DungeonGenerationData dungeonData, Encounter encounter)
+    internal int EnemyTotal
     {
-        foreach (var point in spawnPoints) point.IsUsed = false;
-        _spawnedEnemyCount = EnemySpawner.Instance.SpawnEnemies(dungeonData.MeleePref, encounter.MeleeCount, spawnPoints, this, encounter.IsPassive);
-        _spawnedEnemyCount += EnemySpawner.Instance.SpawnEnemies(dungeonData.RangedPref, encounter.RangedCount, spawnPoints, this, encounter.IsPassive);
-        if (_spawnedEnemyCount < encounter.EnemyCount)
+        get
         {
-            Debug.LogWarning($"Only {_spawnedEnemyCount} spawn points available in room {X},{Y}.");
-            DungeonController.Instance.RemoveMissingEnemies(encounter.EnemyCount - _spawnedEnemyCount);
+            int sum = 0;
+            foreach (string wave in Waves) sum += wave.Length;
+            return sum;
         }
-        if (_spawnedEnemyCount == 0) DungeonController.Instance.CompleteEncounter(this);
+    }
+
+    // Enemies still to beat before the doors open, waves to come included.
+    internal int EnemiesLeft
+    {
+        get
+        {
+            int sum = Status == RoomStatus.cleared ? 0 : _spawnedEnemyCount;
+            if (Status != RoomStatus.cleared) for (int i = _wave; i < Waves.Length; i++) sum += Waves[i].Length;
+            return sum;
+        }
+    }
+
+    // Starts the next wave. Returns false when there is none left.
+    internal bool NextWave()
+    {
+        if (_wave >= Waves.Length) return false;
+        if (_wave == 0) Layout = RoomLayout.Build(this, VirusDirector.PlanRoom(this));
+        string wave = Waves[_wave];
+        _spawnedEnemyCount = wave.Length;
+        StartCoroutine(Spawn(wave, _wave++ > 0));
+        return true;
+    }
+
+    private float _foughtAt;
+    // Where the last enemy fell.
+    internal Vector2 LastFell;
+
+    private System.Collections.IEnumerator Spawn(string wave, bool pause)
+    {
+        var t = VirusTuning.I;
+        if (_foughtAt == 0f) _foughtAt = Time.time;
+        if (pause) yield return new WaitForSeconds(Mathf.Max(0f, t.WaveBreath - Fx.Leap));
+        foreach (var point in spawnPoints) point.IsUsed = false;
+        var spots = new List<Vector2>();
+        foreach (char letter in wave)
+        {
+            Vector2 at = letter == 'B' ? (Vector2)transform.position : FindSpot();
+            spots.Add(at);
+            if (pause) Fx.Hop(LastFell, at);
+        }
+        if (pause) yield return new WaitForSeconds(Mathf.Min(Fx.Leap, t.WaveBreath));
+        for (int i = 0; i < spots.Count; i++) Fx.Marker(spots[i], wave[i] == 'B' ? 3f : 1.2f, t.SpawnMarker + (i + 1) * t.SpawnStagger, false);
+        if (wave.Contains('B')) GameFeel.Instance.BossShot(VirusTuning.LevelIndex, transform.position, t.SpawnMarker + t.SpawnStagger);
+        else Sfx.Play(Sound.Pop, .3f, .7f, t.SpawnMarker + t.SpawnStagger);
+        yield return new WaitForSeconds(t.SpawnMarker);
+        for (int i = 0; i < wave.Length; i++)
+        {
+            yield return new WaitForSeconds(t.SpawnStagger);
+            EnemySpawner.Instance.Spawn(EnemySpawner.Read(wave[i]), spots[i], this);
+        }
+    }
+
+    // A free point away from the pointer and outside the furniture.
+    private Vector2 FindSpot()
+    {
+        SpawnPoint best = null;
+        float score = float.MinValue;
+        foreach (var point in spawnPoints)
+        {
+            if (point.IsUsed || !point.SpawnPointTransform) continue;
+            Vector2 at = point.SpawnPointTransform.position;
+            if (Layout && Layout.Solid(at, .7f)) continue;
+            Vector2 local = at - (Vector2)transform.position;
+            if (Mathf.Abs(local.x) > Kept.x - .4f || Mathf.Abs(local.y) > Kept.y - .4f) continue;
+            float distance = Vector2.Distance(at, CursorManager.Instance.transform.position);
+            float value = Mathf.Min(distance, VirusTuning.I.SpawnClearance) * 3f + UnityEngine.Random.value * 2f;
+            if (value <= score) continue;
+            score = value;
+            best = point;
+        }
+        if (best == null) return (Vector2)transform.position + UnityEngine.Random.insideUnitCircle * 2f;
+        best.IsUsed = true;
+        return best.SpawnPointTransform.position;
+    }
+
+    internal bool ClaimOrbit() => !_orbitClaimed && (_orbitClaimed = true);
+
+    internal void Reinforce(EnemyKind kind, Vector2 at)
+    {
+        _spawnedEnemyCount++;
+        DungeonController.Instance.AddEnemy();
+        EnemySpawner.Instance.Spawn(kind, at, this);
     }
 }

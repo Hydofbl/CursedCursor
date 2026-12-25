@@ -1,0 +1,337 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d193907b6f428de46847d361923b55ca, type: 3}
+  m_Name: VirusTuning
+  m_EditorClassIdentifier: Assembly-CSharp::VirusTuning
+  Levels:
+  - Rooms: 7
+    Start: p|H
+    Fights:
+    - T|H
+    - HH|S
+    AltFights:
+    - H|T
+    - HS|H
+    Key: S|HT
+    File: TT
+    Risk: HH|S
+    Boss: B
+  - Rooms: 9
+    Start: HH
+    Fights:
+    - E|HH
+    - HHS|E
+    - TT|G
+    AltFights:
+    - HE|H
+    - HE|HS
+    - T|TG
+    Key: GE|HH
+    File: HT|E
+    Risk: SS|HHH
+    Boss: B
+  - Rooms: 11
+    Start: TE
+    Fights:
+    - HM|E
+    - SG|H
+    - HHH|ET
+    - MM|S
+    - GE|HH
+    AltFights:
+    - ME|H
+    - HG|S
+    - HHE|HT
+    - MS|M
+    - HG|HE
+    Key: LS|HH
+    File: EE|M
+    Risk: GS|HHE
+    Boss: B
+  - Rooms: 12
+    Start: HS
+    Fights:
+    - HHE|M
+    - LG|H
+    - SSE|HH
+    - MMG|E
+    - HHHH|S
+    - LE|GH
+    AltFights:
+    - HM|HE
+    - HL|G
+    - HSE|HS
+    - ME|MG
+    - HHS|HH
+    - LH|GE
+    Key: LG|SEH
+    File: HH|LM
+    Risk: LS|GEHH
+    Boss: B
+  ShuffleFights: 1
+  AltWaveChance: 0.5
+  FirstFightMax: 4
+  RetreatCopies: 6
+  DeskTimes:
+  - 0
+  - 0.6
+  - 1
+  - 1.2
+  DeskHeadEvery: 6
+  DeskClockEvery: 12
+  DeskClockTime: 3
+  LabelEvery:
+  - 0
+  - 18
+  - 14
+  - 10
+  LabelPerRoom: 00000000010000000200000003000000
+  LabelTime: 0.8
+  ShiverEvery:
+  - 9
+  - 7.5
+  - 6
+  - 5
+  ShiverRing: 0.05
+  PresenceGap: 2
+  ClearSilence: 3
+  DoorHandAfter: 4
+  DoorHandTime: 1.6
+  StillTime:
+  - 3
+  - 2.5
+  - 2
+  - 1.5
+  Events:
+    Quiet:
+    - 8
+    - 7
+    - 5.5
+    - 4.5
+    BeatsPerRoom: 01000000020000000300000004000000
+    LongRooms: 01000000020000000300000004000000
+    LongChance: 0.7
+    SelectSmall: {x: 4.5, y: 3}
+    SelectLarge: {x: 6, y: 3.6}
+    SelectEnemyShare: 0.5
+    SwarmCount: 8
+    SwarmRadius: 3
+    SwarmSpeed: 9
+    CardSpeed: 5.8
+    CardCopyEvery: 0.14
+    CardCopyLife: 1.6
+    CardCoins: 15
+    InstallStart: 40
+    InstallFill: 4.2
+    InstallCut: 8
+    InstallHold: 3
+    InstallCoins: 40
+    CropSizes:
+    - {x: 7.2, y: 3.7}
+    - {x: 6.1, y: 3.1}
+    - {x: 5, y: 2.6}
+    - {x: 4.4, y: 2.4}
+    CropEvery: 7
+    LaneEvery: 3
+    LaneWarn: 0.9
+    LaneOn: 0.5
+  Ads:
+    PerRoom: 01000000020000000300000003000000
+    Gap: 12
+    Copy: 6
+    Chain: 3
+    Size: 3.6
+    Bullets: 40
+    Health: 25
+  Popups:
+    First: 2.5
+    FirstAfterLoss: 4
+    Patience: 9
+    Lonely: 3
+    Answer: 01000000020000000200000003000000
+    Stock: 0e00000012000000160000001a000000
+    StockAfterLoss: 7
+    Most: 07000000090000000a0000000c000000
+    MostAfterLoss: 4
+    Spread: 8
+    Dodge: 5
+    CutSpeed: 2200
+    Deaf: 0.25
+  LevelHealth: 1e00000028000000320000004b000000
+  LevelDamage: 0a0000000e0000001000000014000000
+  BossHealth: e0010000bc020000b603000078050000
+  CoinPerEnemy: 25
+  CoinPerBoss: 250
+  RiskCoinMultiplier: 3
+  Kinds:
+  - Kind: 3
+    Health: 1.5
+    Rest: 1.7
+    Warning: 0.6
+    Speed: 1.2
+    Distance: 4
+    Radius: 0.6
+  - Kind: 4
+    Health: 1.3
+    Rest: 1.6
+    Warning: 0.45
+    Speed: 2.1
+    Distance: 5
+    Radius: 0.6
+  - Kind: 5
+    Health: 1.7
+    Rest: 2.4
+    Warning: 0.9
+    Speed: 1.4
+    Distance: 5.5
+    Radius: 0.6
+  - Kind: 6
+    Health: 1.4
+    Rest: 2.2
+    Warning: 0.6
+    Speed: 1.9
+    Distance: 4.5
+    Radius: 0.6
+  - Kind: 7
+    Health: 2
+    Rest: 1.8
+    Warning: 0.7
+    Speed: 0.9
+    Distance: 4
+    Radius: 0.6
+  - Kind: 8
+    Health: 1
+    Rest: 1
+    Warning: 0.7
+    Speed: 1.8
+    Distance: 3.5
+    Radius: 1.15
+  HitCooldown: 0.1
+  BossHitCooldown: 0.22
+  WaveBreath: 0.7
+  SpawnMarker: 0.55
+  SpawnStagger: 0.06
+  SpawnClearance: 3
+  BulletCap: 110
+  BulletRadius: 0.11
+  BigBulletRadius: 0.17
+  CursorRadius: 0.12
+  FlickLength: 3
+  FlickWindow: 0.15
+  FlickMultiplier: 2
+  DragBulletSpeed: 1.15
+  ForkRange: 3
+  ForkShare: 0.5
+  QuarantineBonus: 1.5
+  ZoneSize: 1.8
+  ZoneSpeed: 0.9
+  GrazeRange: 0.5
+  ClipboardMax: 6
+  ClipboardDamage: 5
+  OrbitRadius: 1.2
+  OrbitTick: 0.5
+  OrbitDamage: 8
+  AutosaveEvery: 4
+  AutosaveMultiplier: 3
+  AutosaveVolley: 8
+  TrackLife: 0.6
+  TrackMineEvery: 6
+  TrackDamage: 5
+  RecycleHeal: 2
+  RecyclePerRoom: 3
+  RecycleLife: 4
+  ZipDamage: 15
+  ZipRadius: 1.8
+  WorstStage: 01000000010000000200000003000000
+  FloorShare:
+  - 0.05
+  - 0.65
+  - 1.1
+  - 1.1
+  HedgeShare:
+  - 0.08
+  - 0.82
+  - 0.86
+  - 0.88
+  FloorLight:
+  - 0.65
+  - 0.65
+  - 0.42
+  - 0.6
+  FloorColour:
+  - 0.6
+  - 0.6
+  - 0.7
+  - 0.22
+  FloorGrain:
+  - 0.35
+  - 0.35
+  - 0.3
+  - 0.3
+  HedgeLight:
+  - 0.8
+  - 0.8
+  - 0.55
+  - 0.92
+  HedgeColour:
+  - 0.75
+  - 0.75
+  - 1
+  - 1
+  RiseMax:
+  - 0.08
+  - 0.08
+  - 0.06
+  - 0.06
+  CleanShare:
+  - 1
+  - 0.9
+  - 0.7
+  - 0.45
+  HealFade:
+  - 0
+  - 0.0005
+  - 0.001
+  - 0.0015
+  CleanWaveSpeed: 14
+  BossCleanScale: 2
+  RotPerCard: 0.035
+  CreepPerSecond: 0.006
+  CreepMax: 0.16
+  KillHealRadius: 1.4
+  HurtRotRadius: 1.6
+  RotStep: 0.125
+  RestoreHealth: 30
+  BluntTime: 0.35
+  PulseOff: 1.5
+  PulseWarn: 0.5
+  PulseOn: 1
+  TrailTime: 0.09
+  TrailWidth: 0.28
+  HitStop: 0.025
+  HitShake: 0.03
+  HitShakeTime: 0.08
+  DeathFly: 0.9
+  DeathTime: 0.22
+  Sway: 0.035
+  Wake: 0.09
+  RingPower: 0.07
+  RingPowerLast: 0.14
+  RingSpeed: 14
+  Look: 0.07
+  Boil: 0.9
+  HopHeight: 0.09
+  HopRate: 2.6
+  Breath: 0.03
+  BreathRate: 0.8
+  Lean: 9
+  GateSlide: 0.15

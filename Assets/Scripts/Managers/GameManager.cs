@@ -71,6 +71,11 @@ public class GameManager : MonoBehaviour
         SetInGameDatas();
         RunProgress.BeginLevel();
         PermissionPanel.Attach();
+        RunHud.Attach();
+        RunWindow.Attach();
+        VirusDirector.Attach();
+        ArenaAds.Attach();
+        WallAnswer.Attach();
     }
 
     private void Update()
@@ -108,7 +113,7 @@ public class GameManager : MonoBehaviour
                     FreezeTime();
                     Debug.Log("Game is Over");
 
-                    RunProgress.Lose();
+                    RunProgress.Lose(EarnedCoin);
 
                     StartCoroutine(ShowScreen(GameOverScreen));
                 }
@@ -153,7 +158,7 @@ public class GameManager : MonoBehaviour
     // Runs in the background as well, because a browser would show a black picture after a size change otherwise
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (!hasFocus && CurrentState == GameState.Gameplay)
+        if (!hasFocus && !QuickTest.Driven && CurrentState == GameState.Gameplay)
         {
             PauseGame();
         }

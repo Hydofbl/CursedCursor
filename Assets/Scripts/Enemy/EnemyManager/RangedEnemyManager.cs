@@ -44,8 +44,12 @@ public class RangedEnemyManager : BaseEnemyManager
         Visual.Warning = 0f;
 
         Vector2 direction = CursorManager.Instance.transform.position - _projectile.transform.position;
-        _projectile.Launch(Room, direction.normalized * Stats.CurrentProjectileSpeed, Stats.CurrentDamage);
+        Destroy(_projectile.gameObject);
         _projectile = null;
+        // The clipboard permission teaches every thrower a second shot.
+        int count = RunProgress.Has(RunProgress.Permission.Clipboard) ? 2 : 1;
+        Bullets.I.Fan((Vector2)transform.position + chargeOffset, direction, count, 12f, Stats.CurrentProjectileSpeed, Stats.CurrentDamage);
+        Visual.Kick();
         LevelAudio.Instance.PlayProjectileThrow();
 
         EndAttack();

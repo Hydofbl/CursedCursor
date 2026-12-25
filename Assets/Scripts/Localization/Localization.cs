@@ -31,6 +31,12 @@ public static class Localization
         }
     }
 
+    public static bool Has(string key)
+    {
+        _entries ??= LoadEntries();
+        return _entries.ContainsKey(key);
+    }
+
     public static string Get(string key)
     {
         _entries ??= LoadEntries();

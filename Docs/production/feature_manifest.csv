@@ -1,0 +1,22 @@
+﻿id,name,system,depends_on,gdd_ref,gd_ref,priority,demo,status,owner,scene,tests,feel,notes
+F-C01,Süpürerek vurma,Cursor,,,AVK §4,P0,yes,proto,,Level1-4,,bekliyor,Vuruş hissi D005; insan testi açık
+F-C02,Avcı: uyar ve atıl,Enemy,F-C01,,AVK §3,P0,yes,proto,,Level1-4,,bekliyor,CC-005; denge açık
+F-C03,Diğer düşman türleri (T S E G M L),Enemy,F-C02,,GAMEPLAY_RULES §3,P0,yes,proto,,Level1-4,,bekliyor,Yeni çizimlerin oyundaki kontrolü sürüyor (P01)
+F-C04,Dört patron,Enemy,F-C02,,GAMEPLAY_RULES §3,P0,yes,proto,,Level1-4,,bekliyor,His çalışması sürüyor (P08)
+F-C05,Mermi sistemi,Virus,F-C01,,CONTRACTS §0,P0,yes,proto,,Level1-4,,—,Tavan geçici ayar
+F-R01,Oda planı ve kapılar,Map Generation,,,AVK §6,P0,yes,proto,,Level1-4,GameChecks (sürüyor),—,
+F-R02,Engel ve tehlikeli zemin,Virus,F-R01,,GAMEPLAY_RULES §2,P1,yes,proto,,Level1-4,,—,Okunurluk sürüyor (P02)
+F-R03,Bölüm bozulması,Map Generation,F-R01,,palette §2,P1,yes,proto,,Level1-4,,—,Kademe sınırı sürüyor (P03)
+F-P01,İzin kartları (11),Upgrades,F-C01;F-R01,,AVK §5,P0,yes,proto,,Level1-4,GameChecks (sürüyor),bekliyor,Night çıkarıldı D016
+F-P02,Dosya kurtarma ve açılımlar,Upgrades,F-R01,,D007,P0,yes,proto,,Level1-4,,—,
+F-P03,Coin ve kalıcı mağaza,Upgrades,,,D014,P1,open,blocked,,MainMenuScene,GameChecks (sürüyor),—,D007 ile çelişiyor
+F-P04,Fotoğraftaki gölge (Copy),Enemy,F-P01;F-P02,,GLG; D009,P0,yes,proto,,Level2,,bekliyor,CC-006; oyuncu testi açık
+F-V01,Virüs olayları,Virus,F-C01;F-R01,,D012; D015,P1,open,proto,,Level1-4,,bekliyor,Doz geçici; Swarm oyunda görülecek (P01)
+F-V02,Hansette'nin eli,UI,F-D01,,D012,P1,open,proto,,MainMenuScene,,bekliyor,"Sürüyor (P06, P07)"
+F-D01,Değişen masaüstü,UI,F-P01,,AVK §8; D007,P0,yes,proto,,MainMenuScene,,bekliyor,Koşu izi sürüyor (P05)
+F-D02,Portal: masaüstü ile arena geçişi,UI,F-D01,,,P1,open,proto,,MainMenuScene; Level1-4,,bekliyor,Sürüyor (P04)
+F-U01,"HUD, harita, duraklat ve sonuç",UI,,,UI_RULES,P0,yes,proto,,Level1-4,,bekliyor,"Kontrol sürüyor (P01, P09, P10)"
+F-U02,TR/EN metin,Localization,,,UI_RULES §3,P0,yes,proto,,hepsi,GameChecks (sürüyor),—,
+F-S01,Kayıt,Managers,,,D017,P1,yes,blocked,,hepsi,,—,Biçim ve yarım koşu kararı açık
+F-S02,Erişilebilirlik ayarları,UI,F-U01,,D026,P1,open,blocked,,hepsi,,—,Aç/kapa var; kapsam açık
+F-S03,WebGL ve Windows paketi,Editor,,,PROJECT §4,P0,yes,proto,,hepsi,,—,WebGL denemesi sürüyor (P15); Windows denenmedi

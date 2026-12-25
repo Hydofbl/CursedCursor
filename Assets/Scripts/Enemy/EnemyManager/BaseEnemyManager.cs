@@ -43,7 +43,16 @@ public abstract class BaseEnemyManager : MonoBehaviour
     private static void ResetEnemies() => Active.Clear();
 
     private void OnEnable() => Active.Add(this);
-    private void OnDisable() => Active.Remove(this);
+    protected virtual void OnDisable() => Active.Remove(this);
+
+    // A locked target bounces the cut back.
+    protected virtual bool Vulnerable => true;
+    protected virtual float HitCooldown => VirusTuning.I.HitCooldown;
+    protected virtual void OnHurt() { }
+    internal float HitRadius => _radius;
+    internal int Damage => Stats.CurrentDamage;
+    private float _nextHit;
+    private Vector2 _lastCut;
 
     protected virtual bool IsDangerous => false;
 
@@ -110,7 +119,47 @@ public abstract class BaseEnemyManager : MonoBehaviour
     {
         Vector2 center = Room.transform.position;
         Vector2 offset = position - center;
-        return center + new Vector2(Mathf.Clamp(offset.x, -6f, 6f), Mathf.Clamp(offset.y, -2.4f, 2.4f));
+        float x = Mathf.Min(6f, Room.Kept.x - .7f), y = Mathf.Min(2.4f, Room.Kept.y - .7f);
+        return center + new Vector2(Mathf.Clamp(offset.x, -x, x), Mathf.Clamp(offset.y, -y, y));
+    }
+
+    // Closest living enemy of a room. When touching is set, the edge of its body counts.
+    internal static BaseEnemyManager Nearest(Room room, Vector2 at, float range, BaseEnemyManager except, bool touching = false)
+    {
+        BaseEnemyManager best = null;
+        float closest = float.MaxValue;
+        foreach (var enemy in Active)
+        {
+            if (enemy == except || enemy.Room != room || enemy.CurrentState == EnemyState.Die) continue;
+            float distance = Vector2.Distance(enemy.Body.position, at);
+            if (distance > range + (touching ? enemy._radius : 0f) || distance >= closest) continue;
+            closest = distance;
+            best = enemy;
+        }
+        return best;
+    }
+
+    internal static void Around(Room room, Vector2 at, float range, BaseEnemyManager except, System.Action<BaseEnemyManager> act)
+    {
+        for (int i = Active.Count - 1; i >= 0; i--)
+        {
+            var enemy = Active[i];
+            if (enemy == except || enemy.Room != room || enemy.CurrentState == EnemyState.Die) continue;
+            if (Vector2.Distance(enemy.Body.position, at) <= range + enemy._radius) act(enemy);
+        }
+    }
+
+    // Everyone between two lines twitches once.
+    internal static void Shiver(Room room, float from, float to)
+    {
+        foreach (var enemy in Active)
+            if (enemy.Room == room && enemy.CurrentState == EnemyState.Idle && enemy.Body.position.x >= from && enemy.Body.position.x < to) enemy.Visual.Kick();
+    }
+
+    // Damage from a card, not from the pointer. Never triggers other cards.
+    internal void TakePower(int damage, Vector2 direction)
+    {
+        if (CurrentState != EnemyState.Die && Vulnerable) ApplyHit(damage, direction, echo: true);
     }
 
     // Kinematic bodies don't push each other out of the way.
@@ -130,7 +179,9 @@ public abstract class BaseEnemyManager : MonoBehaviour
         Vector2 step = Vector2.ClampMagnitude(velocity + separation * 3f, 1f);
         float pace = _slowRemaining > 0f ? .4f : 1f;
         float distance = speed * pace * Time.fixedDeltaTime;
-        Body.MovePosition(Vector2.MoveTowards(Body.position, InBounds(Body.position + step * distance), distance));
+        Vector2 next = Vector2.MoveTowards(Body.position, InBounds(Body.position + step * distance), distance);
+        if (Room.Layout) next = Room.Layout.Slide(Body.position, next, _radius * .7f);
+        Body.MovePosition(next);
     }
 
     // A segment catches fast strokes even when neither endpoint touches the target.
@@ -167,11 +218,24 @@ public abstract class BaseEnemyManager : MonoBehaviour
         CurrentState = EnemyState.Idle;
     }
 
+    internal static float LastHit { get; private set; }
+
     public void GetHit(int hitDamage)
     {
-        if (CurrentState == EnemyState.Die) return;
+        if (CurrentState == EnemyState.Die || Time.time < _nextHit) return;
+        _nextHit = Time.time + HitCooldown;
+        LastHit = Time.time;
+        if (!Vulnerable)
+        {
+            Visual.Kick(30f);
+            GameFeel.Instance.PlayBlocked(transform.position, CursorManager.Instance.MoveDirection);
+            return;
+        }
+        if (RunPowers.I) hitDamage = RunPowers.I.ModifyHit(hitDamage);
+        if (_slowRemaining > 0f) hitDamage = Mathf.RoundToInt(hitDamage * VirusTuning.I.QuarantineBonus);
         Vector2 direction = CursorManager.Instance.MoveDirection;
         ApplyHit(hitDamage, direction);
+        if (RunPowers.I) RunPowers.I.AfterHit(this, hitDamage);
         if (_hitOnce || CurrentState == EnemyState.Die) return;
         _hitOnce = true;
         if (RunProgress.Quarantine) _slowRemaining = 1.2f;
@@ -186,6 +250,8 @@ public abstract class BaseEnemyManager : MonoBehaviour
     private void ApplyHit(int hitDamage, Vector2 direction, bool echo = false)
     {
         Stats.CurrentHealth -= hitDamage;
+        _lastCut = direction;
+        Visual.ShowHealth((float)Stats.CurrentHealth / Stats.MaxHealth);
         Visual.PlayHit(direction);
         if (echo) GameFeel.Instance.PlayCopyHit(transform.position, direction);
         else GameFeel.Instance.PlayEnemyHit(transform.position, direction);
@@ -194,24 +260,28 @@ public abstract class BaseEnemyManager : MonoBehaviour
         {
             CurrentState = EnemyState.Die;
         }
+        OnHurt();
     }
 
     private void Die()
     {
+        if (RunPowers.I) RunPowers.I.Killed(this);
+        Visual.LeaveBody(_lastCut);
+        Room.Decay.Heal(transform.position, VirusTuning.I.KillHealRadius);
+        Room.LastFell = Body.position;
         Room.SpawnedEnemyCount--;
 
         DungeonController.Instance.CurrentEnemyCount--;
-        GameDataManager.Instance.AddCoin(CursorManager.Instance.ApplyCoinGain(Stats.CurrentCoinAward));
-        IngameUIManager.Instance.SetCoinAmount(GameDataManager.Instance.GetCoin());
+        int coins = CursorManager.Instance.ApplyCoinGain(Mathf.RoundToInt(
+            Stats.CurrentCoinAward * (Room.Role == RoomRole.Risk ? VirusTuning.I.RiskCoinMultiplier : 1f)));
+        GameDataManager.Instance.AddCoin(coins);
+        Fx.Coin(transform.position, coins);
         IngameUIManager.Instance.SetCurrentEnemy(DungeonController.Instance.CurrentEnemyCount);
 
         bool guardianDefeated = Room.Role == RoomRole.Guardian && Room.SpawnedEnemyCount == 0;
-        GameFeel.Instance.PlayEnemyDeath(transform.position, guardianDefeated);
-
-        if (!guardianDefeated && Room.SpawnedEnemyCount <= 0)
-        {
-            LevelAudio.Instance.PlayDoorOpen();
-        }
+        GameFeel.Instance.PlayEnemyDeath(transform.position, guardianDefeated,
+            Room.SpawnedEnemyCount <= 0 && Room.Status == RoomStatus.cleared);
+        if (!guardianDefeated && Room.SpawnedEnemyCount <= 0 && Room.Status == RoomStatus.cleared) CleanTruck.Send(Room);
 
         Destroy(gameObject);
     }

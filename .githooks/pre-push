@@ -1,0 +1,16 @@
+#!/bin/sh
+# Panpoko Studio Kit — pre-push
+# 1) Claude asla push atmaz.  2) Repo Git LFS kullanirsa LFS calismaya devam eder.
+# Degiskenlerin anlami: pre-commit dosyasindaki aciklama.
+if [ -n "$STUDIO_CLAUDE" ] || [ -n "$CLAUDECODE" ] || [ -n "$CLAUDE_CODE_CHILD_SESSION" ]; then
+  echo "" 1>&2
+  echo "  [BLOKLANDI] Claude bu projede push atamaz." 1>&2
+  echo "  Push'u GitHub Desktop'tan at (Push origin)." 1>&2
+  echo "" 1>&2
+  exit 1
+fi
+# Insan push'u: git-lfs kuruluysa LFS kancasini calistir; kurulu degilse sessizce gec
+# (LFS'siz ekip arkadasinin push'u engellenmemeli).
+if command -v git-lfs >/dev/null 2>&1; then
+  git lfs pre-push "$@"
+fi

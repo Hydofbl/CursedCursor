@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public class DungeonGenerator : MonoBehaviour
@@ -7,22 +6,10 @@ public class DungeonGenerator : MonoBehaviour
 
     private void Start()
     {
-        Encounter[] encounters = DungeonGenerationData.GetEncounters();
-
-        DungeonController.Instance.SetEncounters(DungeonGenerationData, encounters);
-        int rooms = encounters.Length - (encounters[0].IsPassive ? 1 : 0);
-        SpawnRooms(DungeonCrawlerController.GenerateDungeon(rooms));
-    }
-
-    private void SpawnRooms(IEnumerable<Vector2Int> rooms)
-    {
-        foreach(Vector2Int room in rooms)
-        {
-            RoomInfo roomInfo = new RoomInfo();
-            roomInfo.X = room.x;
-            roomInfo.Y = room.y;
-
-            DungeonController.Instance.AddRoom(roomInfo);
-        }
+        EnemySpawner.Instance.Data = DungeonGenerationData;
+        // The seed is logged, so a strange map can be looked at again.
+        int seed = System.Environment.TickCount;
+        Debug.Log("Map seed " + seed);
+        DungeonController.Instance.Build(DungeonPlanner.Create(VirusTuning.LevelIndex, VirusTuning.I.Plan, new System.Random(seed)));
     }
 }

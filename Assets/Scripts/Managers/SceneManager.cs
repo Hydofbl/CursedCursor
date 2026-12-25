@@ -36,7 +36,9 @@ public class ScenesManager : MonoBehaviour
     public void LoadSavedLevel()
     {
         int level = Mathf.Clamp(GameDataManager.Instance.GetLevel(), 1, LevelCount);
-        LoadScene("Level" + level);
+        var desktop = FindFirstObjectByType<RecoveryDesktop>();
+        if (desktop) desktop.Enter(level);
+        else Portal.Enter(level);
     }
 
     public void ReloadScene()
@@ -51,9 +53,8 @@ public class ScenesManager : MonoBehaviour
 
     public void LoadMainMenu()
     {
-        var manager = GameManager.Instance;
-        if (manager && manager.CurrentState == GameState.Paused)
-            GameDataManager.Instance.SetCoin(GameDataManager.Instance.GetCoin() - manager.EarnedCoin);
-        SceneManager.LoadScene(Scene.MainMenuScene.ToString());
+        // Coins earned so far are kept, exactly like after a loss.
+        GameDataManager.Instance.Save();
+        Portal.Return();
     }
 }

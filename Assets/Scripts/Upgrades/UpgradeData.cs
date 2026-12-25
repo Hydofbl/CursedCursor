@@ -5,7 +5,10 @@ public enum UpgradeType
 {
     Damage,
     Health,
-    CoinGain
+    CoinGain,
+    Reroll,
+    Restore,
+    Admin
 }
 
 [Serializable]
@@ -31,6 +34,6 @@ public class UpgradeData : ScriptableObject
 
     public int GetBonus(UpgradeType type)
     {
-        return Array.Find(Upgrades, upgrade => upgrade.Type == type).CurrentBonus;
+        return Array.Find(Upgrades, upgrade => upgrade.Type == type)?.CurrentBonus ?? 0;
     }
 }

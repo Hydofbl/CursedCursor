@@ -1,0 +1,13 @@
+#!/bin/sh
+# Panpoko Studio Kit — pre-commit
+# Claude commit atmaz; commit'i insan ekip GitHub Desktop'tan atar.
+# Claude Code'un acdigi kabuklarda CLAUDECODE (ve cogu zaman CLAUDE_CODE_CHILD_SESSION) bulunur;
+# kitin .claude/settings.json dosyasi ayrica STUDIO_CLAUDE=1 verir. GitHub Desktop'ta bunlarin hicbiri yoktur.
+if [ -n "$STUDIO_CLAUDE" ] || [ -n "$CLAUDECODE" ] || [ -n "$CLAUDE_CODE_CHILD_SESSION" ]; then
+  echo "" 1>&2
+  echo "  [BLOKLANDI] Claude bu projede commit atamaz." 1>&2
+  echo "  Commit'i GitHub Desktop'tan at (metni /wrap-up hazirlar)." 1>&2
+  echo "" 1>&2
+  exit 1
+fi
+exit 0

@@ -30,6 +30,8 @@ public class LevelAudio : MonoBehaviour
     public static LevelAudio Instance;
 
     private int _lastAttack;
+    // Position in the music, or 0 while it does not play
+    internal float MusicTime => musicSource && musicSource.isPlaying ? musicSource.time : 0f;
 
     private void Awake()
     {
@@ -42,7 +44,17 @@ public class LevelAudio : MonoBehaviour
 
     private void Update()
     {
-        musicSource.volume = Mathf.MoveTowards(musicSource.volume, GetMusicVolume(), musicFadeSpeed * Time.unscaledDeltaTime);
+        bool ducked = Time.unscaledTime < _duckUntil;
+        float goal = ducked ? Mathf.Min(_duck, GetMusicVolume()) : GetMusicVolume();
+        musicSource.volume = Mathf.MoveTowards(musicSource.volume, goal, (ducked ? 4f : musicFadeSpeed) * Time.unscaledDeltaTime);
+    }
+
+    private float _duck, _duckUntil;
+
+    internal void Duck(float volume, float seconds)
+    {
+        _duck = volume;
+        _duckUntil = Time.unscaledTime + seconds;
     }
 
     // The music makes room for the result and game over sounds
@@ -60,11 +72,32 @@ public class LevelAudio : MonoBehaviour
         }
     }
 
+    private readonly AudioSource[] _voices = new AudioSource[8];
+    private int _voice, _streak, _deaths;
+    private float _lastCut, _deathWindow, _lastThrow;
+
+    private void Varied(AudioClip clip, float volume, float pitch)
+    {
+        _voice = (_voice + 1) % _voices.Length;
+        var source = _voices[_voice];
+        if (!source)
+        {
+            source = _voices[_voice] = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+        }
+        source.pitch = pitch * Random.Range(.94f, 1.06f);
+        source.volume = effectsSource.volume;
+        source.PlayOneShot(clip, volume);
+    }
+
     // Never plays the same recording twice in a row
     public void PlayCursorAttack()
     {
         _lastAttack = (_lastAttack + Random.Range(1, cursorAttacks.Length)) % cursorAttacks.Length;
-        effectsSource.PlayOneShot(cursorAttacks[_lastAttack]);
+        // Quick cuts climb in pitch, so a good streak is audible.
+        _streak = Time.unscaledTime - _lastCut < .9f ? Mathf.Min(_streak + 1, 5) : 0;
+        _lastCut = Time.unscaledTime;
+        Varied(cursorAttacks[_lastAttack], 1f, 1f + _streak * .04f);
     }
 
     // Reuse the swipe without changing the main attack sequence or other effects' volume.
@@ -75,7 +108,12 @@ public class LevelAudio : MonoBehaviour
 
     public void PlayEnemyDeath()
     {
-        effectsSource.PlayOneShot(enemyDeath);
+        if (Time.unscaledTime - _deathWindow > .08f)
+        {
+            _deathWindow = Time.unscaledTime;
+            _deaths = 0;
+        }
+        if (_deaths++ < 3) Varied(enemyDeath, 1f, 1f);
     }
 
     public void PlayCursorHit()
@@ -85,12 +123,14 @@ public class LevelAudio : MonoBehaviour
 
     public void PlayEnemyDash()
     {
-        effectsSource.PlayOneShot(enemyDash);
+        Varied(enemyDash, 1f, 1f);
     }
 
     public void PlayProjectileThrow()
     {
-        effectsSource.PlayOneShot(projectileThrow);
+        if (Time.unscaledTime - _lastThrow < .07f) return;
+        _lastThrow = Time.unscaledTime;
+        Varied(projectileThrow, .8f, 1f);
     }
 
     public void PlayDoorOpen()
@@ -105,7 +145,7 @@ public class LevelAudio : MonoBehaviour
 
     private IEnumerator PlayDelayed(AudioClip clip, float delay)
     {
-        yield return new WaitForSecondsRealtime(delay);
+        yield return new WaitForSeconds(delay);
         effectsSource.PlayOneShot(clip);
     }
 }

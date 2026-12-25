@@ -11,7 +11,9 @@ public class MeleeEnemyManager : BaseEnemyManager
     [Header("Dash")]
     [SerializeField] private float dashSpeed = 12f;
     [SerializeField] private float dashOvershoot = 1.5f;
-    [SerializeField] private Color warningColor = new Color(1f, 0.25f, 0.25f);
+    [Tooltip("How red the head itself gets. The line and the shaking carry the warning")]
+    [SerializeField, Range(0f, 1f)] private float blush = .35f;
+    private Color Blush => Color.Lerp(Color.white, Fx.Danger, blush);
 
     private Vector2 _dashTarget;
     private Vector2 _dashOrigin;
@@ -40,8 +42,8 @@ public class MeleeEnemyManager : BaseEnemyManager
         _telegraph.useWorldSpace = true;
         _telegraph.positionCount = 2;
         _telegraph.endWidth = .025f;
-        _telegraph.startColor = warningColor;
-        _telegraph.endColor = new Color(1f, .88f, .4f);
+        _telegraph.startColor = Fx.Danger;
+        _telegraph.endColor = Color.white;
     }
 
     protected override void StartPreAttack()
@@ -67,15 +69,19 @@ public class MeleeEnemyManager : BaseEnemyManager
 
     protected override void UpdatePreAttack(float progress)
     {
-        Visual.Tint = Color.Lerp(Color.white, warningColor, progress);
+        Visual.Tint = Color.Lerp(Color.white, Blush, progress);
         Visual.Warning = .25f + .75f * progress;
         if (_phase == ShadowPhase.Returning) _shadow.Charge(progress);
         else _telegraph.startWidth = .07f + .14f * progress;
     }
 
+    private float _pace;
+
     protected override void StartAttack()
     {
+        _pace = dashSpeed * .5f;
         Visual.Warning = 0f;
+        Visual.Kick();
         _telegraph.enabled = false;
         if (_phase == ShadowPhase.Returning)
         {
@@ -84,7 +90,7 @@ public class MeleeEnemyManager : BaseEnemyManager
         }
         else
         {
-            Visual.Tint = warningColor;
+            Visual.Tint = Blush;
             if (Body.position != _dashTarget && Room.TryClaimShadowDash())
             {
                 _dashOrigin = Body.position;
@@ -111,7 +117,16 @@ public class MeleeEnemyManager : BaseEnemyManager
             return;
         }
 
-        Body.MovePosition(Vector2.MoveTowards(Body.position, _dashTarget, dashSpeed * Time.fixedDeltaTime));
+        // Starts slow and snaps forward. A window in the way ends the dash.
+        _pace = Mathf.MoveTowards(_pace, dashSpeed * 1.3f, dashSpeed * 7f * Time.fixedDeltaTime);
+        Vector2 next = Vector2.MoveTowards(Body.position, _dashTarget, _pace * Time.fixedDeltaTime);
+        if (Room.Layout && Room.Layout.Solid(next, .35f) && !Room.Layout.Solid(Body.position, .35f))
+        {
+            Visual.Kick();
+            _dashTarget = Body.position;
+            return;
+        }
+        Body.MovePosition(next);
     }
 
     protected override void EndAttack()

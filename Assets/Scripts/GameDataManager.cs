@@ -6,7 +6,17 @@ public class GameDataManager : MonoBehaviour
 {
     private int _level = 1;
     private int _coin;
-    // Legacy shop values are scoped to this session, never imported as permanent unlocks.
+    // Coins and upgrades outlive a run. The level and the cards do not.
+    private const string BankKey = "CursedCursor.Bank.v1";
+
+    [System.Serializable]
+    private class Bank
+    {
+        public int saveVersion = 1;
+        public int coins;
+        public int[] upgrades;
+    }
+
     private readonly Dictionary<UpgradeType, int> _upgrades = new Dictionary<UpgradeType, int>();
 
     public static GameDataManager Instance;
@@ -22,8 +32,35 @@ public class GameDataManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            Load();
         }
     }
+
+    private void Load()
+    {
+        string json = PlayerPrefs.GetString(BankKey, "");
+        if (json.Length == 0) return;
+        try
+        {
+            var bank = JsonUtility.FromJson<Bank>(json);
+            _coin = Mathf.Max(0, bank.coins);
+            for (int i = 0; bank.upgrades != null && i < bank.upgrades.Length; i++) _upgrades[(UpgradeType)i] = bank.upgrades[i];
+        }
+        catch (System.ArgumentException)
+        {
+            Debug.LogWarning("The saved coins could not be read. Starting with an empty bank.");
+        }
+    }
+
+    public void Save()
+    {
+        var bank = new Bank { coins = _coin, upgrades = new int[System.Enum.GetValues(typeof(UpgradeType)).Length] };
+        for (int i = 0; i < bank.upgrades.Length; i++) bank.upgrades[i] = GetUpgradeLevel((UpgradeType)i);
+        PlayerPrefs.SetString(BankKey, JsonUtility.ToJson(bank));
+        PlayerPrefs.Save();
+    }
+
+    private void OnApplicationQuit() => Save();
 
     public int GetLevel()
     {
@@ -58,6 +95,7 @@ public class GameDataManager : MonoBehaviour
         }
 
         _coin -= amount;
+        Save();
         return true;
     }
 
@@ -69,16 +107,18 @@ public class GameDataManager : MonoBehaviour
     public void SaveUpgradeLevel(UpgradeType type, int level)
     {
         _upgrades[type] = level;
+        Save();
     }
 
     public void SaveNextLevel(int level)
     {
         _level = level;
+        Save();
     }
     
     public void LoadDatas()
     {
-        // This object survives desktop visits. Only recovered files outlive a run.
+        // This object survives desktop visits. Coins, upgrades and recovered files outlive a run.
         _level = Mathf.Max(1, _level);
     }
 
@@ -86,7 +126,6 @@ public class GameDataManager : MonoBehaviour
     {
         if (!Instance) return;
         Instance.SetLevel(1);
-        Instance.SetCoin(0);
-        Instance._upgrades.Clear();
+        Instance.Save();
     }
 }

@@ -8,6 +8,9 @@ public class TimeController : MonoBehaviour
 {
     [SerializeField] TMP_Text currentTime;
 
+    // White on the taskbar blue is too faint.
+    private void Start() => currentTime.color = new Color32(10, 0, 20, 255);
+
     private void Update()
     {
         DateTime time = DateTime.Now;

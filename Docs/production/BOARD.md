@@ -1,5 +1,25 @@
 # Cursed Cursor | Oturum devri
 
+## Şu an kim neyi tutuyor
+> Herkes yalnız kendi bölümünü düzenler. `Üzerinde:` satırı kilittir; o iş, sistem ya da sahne başkasına verilmez.
+
+### Ada
+- Üzerinde: —. [Sabah kartı](jobs/2026-12-25-sabah.md) Ada'nın incelemesini bekliyor: [gör ve karar ver](../design/raporlar/gor_ve_karar_ver.md).
+- Takılan: 64-bit Windows derlemesi. Unity 6000.3.27f2 kurulumu eksik ([sorun 10](../qa/KNOWN_ISSUES.md)).
+- Ada'yı bekleyen kararlar: D011–D013, D015, D016, D019, D031–D035 onayı · D014 kalıcı coin ve yükseltme · D017 kayıt ve yarım koşu · D018 YZ notu · D023 gerçek markalar ve sesler ([DECISIONS](DECISIONS.md)). Kalan açıklar: D020–D030.
+- İnsan adımı: `git config core.hooksPath .githooks` (GitHub Desktop → **Repository** → **Open in Command Prompt**).
+
+### Oğuzhan Hüseyin Kayalı
+- Üzerinde: —
+- Bekleyen: [PILLARS](../design/PILLARS.md) taslağının onayı.
+
+### Hidayet Furkan Birel
+- Üzerinde: —
+
+Kimlik kartı: [PROJECT](../project/PROJECT.md) · hazırlık: [READINESS](READINESS.md) · mekanikler: [feature_manifest](feature_manifest.csv)
+
+---
+
 ## 24 Aralık 2026 · Devir
 
 **Codex · Üzerinde iş yok.** [Son oturum](log/Codex.md) · [Kararlar](DECISIONS.md). CC-001–CC-004 tamamlandı. CC-005 ve CC-006'nın ilk uygulaması hazır. Her iki iş de oyuncu testinden devralınabilir.
@@ -19,7 +39,7 @@
 
 [README](../../README.md) dört bölümü, izin kartlarını, dosya açılımlarını ve Türkçe ile İngilizce desteğini anlatıyor. Unity 6000.3.27f2 ile [MainMenuScene](../../Assets/Scenes/MainMenuScene.unity) sahnesinden başla. Hızlı kontrol için Unity menüsünde `Cursed Cursor > Quick Test` var.
 
-CC-001–CC-006 değişikliklerinin başlangıç noktası `main` dalında `e6acd33`. Diğer bilgisayarda Unity paketleri yüklendikten sonra temiz açılışı doğrula. Gerçek oynanış testi için Quick Test kapalı olmalı. İkinci bölümün bekçi odasında beş avcı bekleniyor.
+CC-001–CC-006 değişikliklerinin başlangıç noktası `main` dalında `e6acd33`; bu işler `b484af0` ile commit'lendi. Gece işi henüz commit'lenmedi. Diğer bilgisayarda Unity paketleri yüklendikten sonra temiz açılışı doğrula. Gerçek oynanış testi için Quick Test kapalı olmalı. Bekçi odalarında artık patron var (eski beş avcı düzeni değişti).
 
 **Kalan kontroller** · Gerçek fareyle zorluk ve tempo, ses dengesi, farklı kare hızları, Windows ve WebGL paketleri. Dosya kolunu anahtara bağlayan alternatif rota ve diğer kartların taklitleri sonraki tasarım denemeleri. D009 uyarınca haritaya iç içe pencere ekleme.
 

@@ -1,0 +1,25 @@
+{
+  "measured": false,
+  "note": "ŞABLON. Oyuncu karakterinin ve dünyanın ölçüleri. measured=false iken araçlar 'önce ölç' uyarısı verir; sayılar sanat kitabındaki örneklerdir, ölçüm değil. Gerçek değerler tuning + mesh'ten ölçülünce measured=true yapılır.",
+  "unit": "meter",
+  "player": {
+    "body_length": null,
+    "jump_height": null,
+    "climb_reach": null,
+    "leap_distance": null,
+    "shoulder_height": null,
+    "crawl_height": null
+  },
+  "world": {
+    "door_height": null,
+    "step_up_max": null,
+    "gap_cross_max": null,
+    "ledge_grab_min": null,
+    "ledge_grab_max": null
+  },
+  "derivations": {
+    "small_item_longest_edge_max": null,
+    "pushable_height_max": null,
+    "hide_spot_opening_min": null
+  }
+}

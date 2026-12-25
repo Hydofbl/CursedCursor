@@ -70,3 +70,45 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# --- Panpoko Studio Kit ---
+# Unity: generated, machine-specific or rebuilt on import
+# Builds (output of the project build menu; see docs/project/PROJECT.md section 4)
+# Written by every build (BuildStampWriter: which commit it was built from)
+/[Aa]ssets/_Project/Generated/
+/[Aa]ssets/_Project/Generated.meta
+# Addressables output of each player build (tables ship inside the build; no remote content updates)
+/[Aa]ssets/AddressableAssetsData/Windows/
+/[Aa]ssets/AddressableAssetsData/Windows.meta
+/[Aa]ssets/AddressableAssetsData/link.xml*
+# Scene-backup Unity leaves after a crash (see CLAUDE.md before deleting one)
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
+# IDE files Unity regenerates
+.vscode/
+.idea/
+*.slnx
+# Crash reports and OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+# Claude Code: personal settings stay local (agents and CLAUDE.md are shared)
+.claude/settings.local.json
+.claude/worktrees/
+# Claude Code: kisisel proje notlari (CLAUDE.local.example.md paylasilir)
+CLAUDE.local.md
+# /git-fix yedekleri (yerel guvenlik kopyalari)
+/_ConflictBackup/
+# Asset hattinda ham ciktilar repoya girmez (kaynaklar BLENDER_ROOT'ta)
+/Art/assets/*/raw/
+/Art/assets/*/concept/options/
+# His ve UI test kareleri git'e girmez; kanit metin olarak tutulur (kit 1.2.0)
+/Art/review/
+# Asset inceleme gorselleri yerel kalir, kanit metindir
+/Art/assets/*/review/
+# Kit guncellemesi yedekleri (studio-kit/GUNCELLEME.md)
+/_KitBackup/
+_ToDelete
+# Python bytecode (Blender rewrites it on every import; ponytail audit #15)
+__pycache__/
+*.pyc

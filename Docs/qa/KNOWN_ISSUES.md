@@ -1,0 +1,17 @@
+# KNOWN_ISSUES — bilinen sorunlar
+
+qa-tester ve diğer yardımcıların bulduğu, henüz düzeltilmemiş sorunlar. Düzelen satır silinmez, **Çözüldü** olarak işaretlenir.
+Ayrıntılı raporlar: `docs/qa/reports/` (qa, asset, perf).
+
+| No | Önem | Sorun (tek cümle) | Yeniden üretme | İlgili | Durum |
+|----|------|-------------------|----------------|--------|-------|
+| 1 | Yüksek | L4 patron girişinden sonra ekran gri kalabiliyordu. | Yavaş kare hızında L4 bekçi odasına gir | `BossActs.cs` Drag | Çözüldü (2026-12-25) |
+| 2 | Yüksek | Bölümden masaüstüne dönünce Hansette'nin eli görünmüyordu. | Kaybet, masaüstüne dön | `DesktopHand.cs` Update | Çözüldü (2026-12-25) |
+| 3 | Düşük | Yara almamış bir düşman öldürünce kayıp fotoğrafında kafa çıkmıyordu. | Düşmana vurmadan öl | `EnemyVisual.cs` Head | Çözüldü (2026-12-25) |
+| 4 | Düşük | L2 gölgesi, oyuncu durmadan keserken hareketi taklit etmiyordu. | L2 patronunu durmadan kes | `BossEnemy.cs` | Çözüldü (2026-12-25) |
+| 5 | Orta | WebGL derlemesi ve performansı denenmedi; bu bilgisayarda Unity Web modülü yok. | — | `ReleaseBuild.cs` | Açık |
+| 6 | Orta | Zorluk, tempo ve ses dengesi gerçek bir oyuncuyla denenmedi; testleri bot oynadı. | — | — | Açık |
+| 7 | Düşük | L4'te bir düşman kafası piksel kenarlı duruyor. Sanatçının kendi dosyası olduğu için dokunulmadı. | L4'e gir | `sv4_pixelated_enemy_export.png` | Açık, Ada'nın kararı |
+| 8 | Orta | 16:9 dışındaki ekranlarda odanın yanında eski karelerden kırmızı şeritler kalıyordu. | 21:9 ekranda L2 oyna | `GameFeel.cs` | Çözüldü (2026-12-25); 21:9'da görüldü, 4:3 yeniden çekilmedi |
+| 9 | Düşük | 21:9 ekranda masaüstü çalısı solda dik kesiliyordu. | 21:9 ekranda 2. seviye masaüstü | `DesktopSwarm.cs` | Çözüldü (2026-12-25) |
+| 10 | Yüksek | Bu bilgisayarda yayınlanacak 64-bit Windows sürümü derlenemiyor: Unity 6000.3.27f2 kurulumunda 64-bit oynatıcı dosyaları eksik. | **Cursed Cursor > Build for Windows** | `win64_player_nondevelopment_mono` | Açık; Unity Hub'dan 6000.3.27f2 yeniden kurulmalı |

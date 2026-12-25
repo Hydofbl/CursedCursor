@@ -1,3 +1,4 @@
+using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
 #elif DEVELOPMENT_BUILD
@@ -13,6 +14,10 @@ public static class QuickTest
 {
     // Fewer enemies still earn enough to try the shop
     public const int CoinMultiplier = 6;
+
+    // Set by the editor's Auto Play. Returns the pointer in pixels in place of the mouse.
+    internal static System.Func<Vector2> Pointer;
+    internal static bool Driven => Application.isEditor && Pointer != null;
 
 #if UNITY_EDITOR
     private const string MenuPath = "Cursed Cursor/Quick Test";

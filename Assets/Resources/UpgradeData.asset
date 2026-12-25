@@ -16,12 +16,24 @@ MonoBehaviour:
   - Type: 0
     TitleKey: shop.damage
     AmountPerLevel: 5
-    Prices: 9001000020030000b0040000
+    Prices: 96000000900100002003000078050000
   - Type: 1
     TitleKey: shop.health
     AmountPerLevel: 25
-    Prices: 5e010000bc0200004c040000
+    Prices: 960000005e010000bc020000b0040000
   - Type: 2
     TitleKey: shop.coin_gain
     AmountPerLevel: 20
-    Prices: 2c010000f4010000bc020000
+    Prices: c8000000c201000084030000
+  - Type: 3
+    TitleKey: shop.reroll
+    AmountPerLevel: 1
+    Prices: fa00000058020000
+  - Type: 4
+    TitleKey: shop.restore
+    AmountPerLevel: 1
+    Prices: 84030000
+  - Type: 5
+    TitleKey: shop.admin
+    AmountPerLevel: 1
+    Prices: b0040000

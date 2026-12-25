@@ -65,10 +65,8 @@ public class UpgradeShop : MonoBehaviour
         }
     }
 
-    // Coins collected in the last level can not be spent
     private static bool IsUseful(Upgrade upgrade)
     {
-        bool isLastLevel = GameDataManager.Instance.GetLevel() >= ScenesManager.LevelCount;
-        return upgrade.CurrentLevel < upgrade.MaxLevel && !(upgrade.Type == UpgradeType.CoinGain && isLastLevel);
+        return upgrade.CurrentLevel < upgrade.MaxLevel;
     }
 }
