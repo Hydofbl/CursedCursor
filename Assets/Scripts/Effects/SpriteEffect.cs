@@ -23,11 +23,10 @@ public class SpriteEffect : MonoBehaviour
         Show(0f);
     }
 
-    internal void Delay(float seconds)
+    internal void Resize(float size)
     {
-        if (seconds <= 0f) return;
-        _startTime += seconds;
-        _spriteRenderer.enabled = false;
+        _scale *= size;
+        Show(0f);
     }
 
     internal void AsEcho()
@@ -41,15 +40,12 @@ public class SpriteEffect : MonoBehaviour
     private void Update()
     {
         float elapsed = (float)(Time.unscaledTimeAsDouble - _startTime);
-        if (elapsed < 0f) return;
-
         if (elapsed >= duration)
         {
             Destroy(gameObject);
             return;
         }
 
-        if (!_spriteRenderer.enabled) _spriteRenderer.enabled = true;
         Show(elapsed / duration);
     }
 

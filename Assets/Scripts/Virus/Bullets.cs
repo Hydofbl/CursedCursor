@@ -1,6 +1,27 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// What an enemy throws. Each one is a red piece of the computer.
+public enum ShotShape { Cross, Arrow, Star, Warn, Error }
+
+// Who shoots, with what, and the text key of the end window. Left out: a plain cross from nobody.
+public readonly struct Shooter
+{
+    internal readonly ShotShape Shape;
+    internal readonly Transform From;
+    internal readonly string By;
+    // Already grown over a head: flies at once, in full size.
+    internal readonly bool Ready;
+
+    internal Shooter(ShotShape shape, Transform from, string by = null, bool ready = false)
+    {
+        Shape = shape;
+        From = from;
+        By = by;
+        Ready = ready;
+    }
+}
+
 // All bullets of the level in one loop. Tested against the whole mouse stroke, so a fast flick cannot skip them.
 public sealed class Bullets : MonoBehaviour
 {
@@ -8,10 +29,15 @@ public sealed class Bullets : MonoBehaviour
     {
         public SpriteRenderer View;
         public Vector2 Position, Velocity;
-        public float Wait, Life, Radius, Angle, Orbit, Age;
+        public float Wait, Life, Radius, Angle, Orbit, Age, Grow, Size = 1f;
         public int Damage;
-        public bool Friend, Grazed, Mine;
+        public bool Friend, Grazed, Mine, Turns, Drawn, Held;
+        // Where an orbit runs right now
+        public float Far;
         public BaseEnemyManager Anchor;
+        public Transform From;
+        public string By;
+        public BaseEnemyManager.Culprit? Who;
     }
 
     private static Bullets _instance;
@@ -20,6 +46,21 @@ public sealed class Bullets : MonoBehaviour
     private readonly List<Shot> _live = new(128);
     private readonly Stack<SpriteRenderer> _pool = new(128);
     private static Room Current => DungeonController.Instance ? DungeonController.Instance.CurrentRoom : null;
+
+    private static readonly string[] Shapes = { "shot_x", "shot_arrow", "shot_star", "shot_warn", "shot_error" };
+
+    // Drawn at 256 pixels to the unit, whatever the import says.
+    internal static float Native(Sprite sprite) => sprite.rect.width / 256f / sprite.bounds.size.x;
+
+    // The cross rocks from one side to the other on every half beat, quick and then still.
+    internal static float Turn
+    {
+        get
+        {
+            float half = Juice.Beat * 2f, side = Mathf.Repeat(Mathf.Floor(half), 2f) * 2f - 1f;
+            return side * (Mathf.SmoothStep(0f, 1f, Mathf.Repeat(half, 1f) / .55f) * 2f - 1f) * VirusTuning.I.Fight.ShotRock * Juice.Motion;
+        }
+    }
 
     private Shot Add(string sprite, Vector2 at, Vector2 velocity, int damage, float radius)
     {
@@ -31,7 +72,8 @@ public sealed class Bullets : MonoBehaviour
             view = new GameObject("Shot").AddComponent<SpriteRenderer>();
             view.transform.SetParent(transform, false);
             view.sortingLayerName = "Foreground";
-            view.sortingOrder = 8;
+            // Above every enemy, effect and window (20 to 28), below the sword (38 to 41) and the numbers.
+            view.sortingOrder = 30;
         }
         view.gameObject.SetActive(true);
         view.sprite = VirusArt.Get(sprite);
@@ -44,38 +86,142 @@ public sealed class Bullets : MonoBehaviour
         return shot;
     }
 
-    public void Fire(Vector2 at, Vector2 velocity, int damage, bool big = false, float wait = 0f)
+    // Shots of enemies that the player has to read. Rooms of the last level hold only so many, a guardian as many as it likes.
+    private int Free()
+    {
+        var limits = VirusTuning.I.Fight.RoomShots;
+        int limit = limits.Length == 0 ? 0 : limits[Mathf.Min(VirusTuning.LevelIndex, limits.Length - 1)];
+        var room = Current;
+        if (limit <= 0 || !room || room.Role == RoomRole.Guardian) return int.MaxValue;
+        foreach (var shot in _live) if (Counted(shot)) limit--;
+        return Mathf.Max(0, limit);
+    }
+
+    private static bool Counted(Shot shot) => !shot.Friend && !shot.Mine && shot.Orbit <= 0f;
+
+    // The oldest leave first.
+    private void MakeRoom(int count)
+    {
+        for (int free = Free(); free < count; free++)
+        {
+            int oldest = _live.FindIndex(Oldest);
+            if (oldest < 0) return;
+            Remove(oldest, true);
+        }
+    }
+
+    private static readonly System.Predicate<Shot> Oldest = Counted;
+
+    // A pattern that does not fit comes with half of its shots, spread over the same angle.
+    private int Thin(int count)
+    {
+        int free = Free();
+        if (free >= count) return count;
+        if (count < 3) return free;
+        int kept = Mathf.Clamp(count / 2, 3, Mathf.Max(3, free));
+        MakeRoom(kept);
+        return kept;
+    }
+
+    public void Fire(Vector2 at, Vector2 velocity, int damage, bool big = false, float wait = 0f, Shooter by = default)
+    {
+        if (RunProgress.Has(RunProgress.Permission.Drag))
+        {
+            velocity *= VirusTuning.I.DragBulletSpeed;
+            GameFeel.Instance.Curse(RunProgress.Permission.Drag, at);
+        }
+        if (Free() > 0) Launch(at, velocity, damage, big, wait, by);
+    }
+
+    private Shot Launch(Vector2 at, Vector2 velocity, int damage, bool big, float wait, Shooter by)
     {
         var t = VirusTuning.I;
-        if (RunProgress.Has(RunProgress.Permission.Drag)) velocity *= t.DragBulletSpeed;
+        var shape = big && by.Shape == ShotShape.Cross ? ShotShape.Error : by.Shape;
         var shot = Add(big ? "bullet_big" : "bullet", at, velocity, damage, big ? t.BigBulletRadius : t.BulletRadius);
-        if (shot != null) shot.Wait = wait;
+        if (shot == null) return null;
+        shot.Wait = wait;
+        shot.From = by.From;
+        shot.By = by.By ?? "by.bullet";
+        shot.Who = BaseEnemyManager.Of(by.From);
+        if (by.Ready) shot.Age = .15f;
+        Wear(shot, Shapes[(int)shape]);
+        shot.Turns = shape == ShotShape.Cross;
+        if (shape == ShotShape.Arrow) shot.View.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg);
+        return shot;
     }
 
-    public void Ring(Vector2 at, int count, float speed, int damage, float offset = 0f, bool big = false)
+    // Keeps the old ball when there is no drawing.
+    private static void Wear(Shot shot, string name)
     {
-        for (int i = 0; i < count; i++) Fire(at, Aim((i + offset) * 360f / count) * speed, damage, big);
+        var picture = VirusArt.Get(name);
+        if (!picture) return;
+        shot.View.sprite = picture;
+        shot.Drawn = true;
+        shot.Size = Native(picture) * VirusTuning.I.Fight.ShotScale;
     }
 
-    public void Fan(Vector2 at, Vector2 toward, int count, float spacing, float speed, int damage)
+    public void Ring(Vector2 at, int count, float speed, int damage, float offset = 0f, bool big = false, Shooter by = default)
+    {
+        count = Thin(count);
+        for (int i = 0; i < count; i++) Fire(at, Aim((i + offset) * 360f / count) * speed, damage, big, 0f, by);
+    }
+
+    // The ring of a guardian lines up along the outer edge of its body, small and pale, and grows before it flies.
+    internal void Circle(BossEnemy body, Vector2 at, int count, float speed, int damage, float offset, bool big, Shooter by)
+    {
+        var t = VirusTuning.I;
+        bool fast = RunProgress.Has(RunProgress.Permission.Drag);
+        if (fast) GameFeel.Instance.Curse(RunProgress.Permission.Drag, at);
+        for (int i = 0; i < count; i++)
+        {
+            float angle = (i + offset) * 360f / count;
+            Vector2 way = Aim(angle);
+            var shot = Launch(at + way * Outside(body, angle, t.Fight.RingFrom), way * (fast ? speed * t.DragBulletSpeed : speed), damage, big, t.Fight.RingGrow, by);
+            if (shot != null) shot.Grow = t.Fight.RingGrow;
+        }
+    }
+
+    private static float Outside(BossEnemy body, float angle, float least) =>
+        Mathf.Max(least, body.EdgeAt(angle) + VirusTuning.I.Fight.RingGap);
+
+    public void Fan(Vector2 at, Vector2 toward, int count, float spacing, float speed, int damage, Shooter by = default)
     {
         float centre = Mathf.Atan2(toward.y, toward.x) * Mathf.Rad2Deg;
-        for (int i = 0; i < count; i++) Fire(at, Aim(centre + (i - (count - 1) * .5f) * spacing) * speed, damage);
+        int wanted = count;
+        count = Thin(count);
+        if (count > 1) spacing *= (wanted - 1f) / (count - 1f);
+        for (int i = 0; i < count; i++) Fire(at, Aim(centre + (i - (count - 1) * .5f) * spacing) * speed, damage, false, 0f, by);
     }
 
     // A moving wall with one gap. side: -1 starts at the left hedge, 1 at the right one.
-    public void Wall(Room room, int side, float gapY, float gap, float speed, int damage)
+    // Close enough together that what looks shut is shut.
+    public void Wall(Room room, int side, float gapY, float gap, float speed, int damage, Shooter by = default)
     {
-        for (float y = -3.6f; y <= 3.6f; y += .72f)
-            if (Mathf.Abs(y - gapY) > gap * .5f)
-                Fire((Vector2)room.transform.position + new Vector2(side * 7.2f, y), Vector2.right * (-side * speed), damage);
+        var t = VirusTuning.I;
+        bool fast = RunProgress.Has(RunProgress.Permission.Drag);
+        if (fast) speed *= t.DragBulletSpeed;
+        // A wall with holes would lie about its gap, so it comes whole and the shots before it go.
+        int arrows = 0;
+        for (float y = -3.6f; y <= 3.6f; y += Mathf.Max(.2f, t.Fight.WallStep)) if (Mathf.Abs(y - gapY) > gap * .5f) arrows++;
+        MakeRoom(arrows);
+        for (float y = -3.6f; y <= 3.6f; y += Mathf.Max(.2f, t.Fight.WallStep))
+        {
+            if (Mathf.Abs(y - gapY) <= gap * .5f) continue;
+            Vector2 at = (Vector2)room.transform.position + new Vector2(side * 7.2f, y);
+            var shot = Launch(at, Vector2.right * (-side * speed), damage, false, 0f, by);
+            if (shot != null) shot.Radius = t.Fight.WallRadius;
+            if (fast) GameFeel.Instance.Curse(RunProgress.Permission.Drag, at);
+        }
     }
 
-    public void Mine(Vector2 at, int damage)
+    public void Mine(Vector2 at, int damage, Transform from = null)
     {
         var shot = Add("mine", at, Vector2.zero, damage, .22f);
         if (shot == null) return;
         shot.Mine = true;
+        shot.From = from;
+        shot.By = "by.mine";
+        shot.Who = BaseEnemyManager.Of(from);
         shot.Life = 1.5f;
     }
 
@@ -83,7 +229,24 @@ public sealed class Bullets : MonoBehaviour
     {
         var shot = Add("bullet", anchor.transform.position, Vector2.zero, damage, VirusTuning.I.BulletRadius);
         if (shot == null) return;
+        Wear(shot, Shapes[0]);
+        shot.Turns = true;
+        shot.From = anchor.transform;
+        shot.Who = BaseEnemyManager.Of(anchor.transform);
+        shot.By = "by.enemy";
         shot.Anchor = anchor; shot.Angle = angle; shot.Orbit = radius; shot.Life = float.MaxValue;
+        // A new guardian is looked at first. Its ring comes afterwards.
+        shot.Held = GameFeel.BossAlone;
+        if (!shot.Held) Appear(shot);
+    }
+
+    private static void Appear(Shot shot)
+    {
+        shot.Held = false;
+        shot.Age = 0f;
+        Vector2 at = shot.Anchor.transform.position;
+        if (shot.Anchor is BossEnemy body) at += Vector2.up * body.EdgeAt(90f);
+        GameFeel.Instance.Curse(RunProgress.Permission.Defrag, at);
     }
 
     public void Friendly(Vector2 at, Vector2 velocity, int damage)
@@ -91,6 +254,7 @@ public sealed class Bullets : MonoBehaviour
         var shot = Add("bullet_friend", at, velocity, damage, .16f);
         if (shot == null) return;
         shot.Friend = true;
+        Wear(shot, "shot_ok");
         shot.Life = 2.5f;
     }
 
@@ -114,7 +278,7 @@ public sealed class Bullets : MonoBehaviour
         var shot = _live[index];
         _live.RemoveAt(index);
         if (!shot.View) return;
-        if (burst) Fx.Shards(shot.Position, shot.Friend ? Fx.Mint : Fx.Danger, 3, Vector2.zero, 3f);
+        if (burst) Fx.Shards(shot.Position, shot.Friend ? Fx.Mint : Fx.Paper, 3, Vector2.zero, 3f);
         shot.View.gameObject.SetActive(false);
         _pool.Push(shot.View);
     }
@@ -127,16 +291,24 @@ public sealed class Bullets : MonoBehaviour
         if (!room) return;
         var t = VirusTuning.I;
         Vector2 centre = room.transform.position;
+        var turn = Quaternion.Euler(0f, 0f, Turn);
         for (int i = _live.Count - 1; i >= 0 && i < _live.Count; i--)
         {
             var shot = _live[i];
+            if (shot.Held && shot.Anchor)
+            {
+                if (GameFeel.BossAlone) continue;
+                Appear(shot);
+            }
             shot.Age += Time.deltaTime;
             shot.Life -= Time.deltaTime;
             if (shot.Orbit > 0f)
             {
                 if (!shot.Anchor) { Remove(i, true); continue; }
                 shot.Angle += 140f * Time.deltaTime;
-                shot.Position = (Vector2)shot.Anchor.transform.position + Aim(shot.Angle) * shot.Orbit;
+                float far = shot.Anchor is BossEnemy body ? Outside(body, shot.Angle, shot.Orbit) : shot.Orbit;
+                shot.Far = shot.Far <= 0f ? far : Mathf.MoveTowards(shot.Far, far, 4f * Time.deltaTime);
+                shot.Position = (Vector2)shot.Anchor.transform.position + Aim(shot.Angle) * shot.Far;
             }
             else if (shot.Wait > 0f) shot.Wait -= Time.deltaTime;
             else
@@ -147,7 +319,8 @@ public sealed class Bullets : MonoBehaviour
                     if (prey) shot.Velocity = Vector2.MoveTowards(shot.Velocity, ((Vector2)prey.transform.position - shot.Position).normalized * 11f, 40f * Time.deltaTime);
                 }
                 shot.Position += shot.Velocity * Time.deltaTime;
-                if (shot.Friend) shot.View.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(shot.Velocity.y, shot.Velocity.x) * Mathf.Rad2Deg);
+                // The old drop points along its way, the green check stays upright.
+                if (shot.Friend && !shot.Drawn) shot.View.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(shot.Velocity.y, shot.Velocity.x) * Mathf.Rad2Deg);
             }
 
             // Grows past its size on the first frames, so a new bullet is never a surprise pixel.
@@ -155,19 +328,28 @@ public sealed class Bullets : MonoBehaviour
             float size = born + Mathf.Sin(born * Mathf.PI) * .45f;
             if (shot.Mine) shot.View.sprite = VirusArt.Get(Mathf.Repeat(shot.Age * 3f, 1f) < .5f || shot.Life < .3f ? "mine_hot" : "mine");
             if (shot.Mine) size *= 1f + .22f * Mathf.Round(Mathf.Repeat(shot.Age * 3f, 1f));
+            bool lining = shot.Grow > 0f && shot.Wait > 0f;
+            if (shot.Grow > 0f)
+            {
+                float grown = 1f - Mathf.Clamp01(shot.Wait / shot.Grow);
+                // Small for the first half, then quickly past its size.
+                size = Mathf.Lerp(.35f, 1f, grown * grown) + (lining ? Mathf.Sin(grown * grown * Mathf.PI) * .15f : 0f);
+                shot.View.color = new Color(1f, 1f, 1f, lining ? .4f + .4f * grown : 1f);
+            }
             shot.View.transform.position = shot.Position;
-            shot.View.transform.localScale = Vector3.one * size;
+            shot.View.transform.localScale = Vector3.one * (size * shot.Size);
+            if (shot.Turns) shot.View.transform.rotation = turn;
 
             Vector2 local = shot.Position - centre;
             bool outside = Mathf.Abs(local.x) > 7.6f || Mathf.Abs(local.y) > 4.1f;
             if (shot.Mine && shot.Life <= 0f)
             {
                 Remove(i, true);
-                Ring(shot.Position, 8, 2.5f, shot.Damage);
+                Ring(shot.Position, 8, 2.5f, shot.Damage, 0f, false, new Shooter(ShotShape.Warn, shot.From, shot.By));
                 continue;
             }
-            if (shot.Life <= 0f || (outside && shot.Orbit <= 0f)) { Remove(i, false); continue; }
-            if (shot.Orbit <= 0f && !shot.Mine && room.Layout && room.Layout.Solid(shot.Position, shot.Radius * .5f)) { Remove(i, true); continue; }
+            if (shot.Life <= 0f || (outside && shot.Orbit <= 0f && !lining)) { Remove(i, false); continue; }
+            if (shot.Orbit <= 0f && !shot.Mine && Stopped(room, shot.Position, shot.Radius * .5f)) { Remove(i, true); continue; }
 
             if (shot.Friend)
             {
@@ -179,13 +361,15 @@ public sealed class Bullets : MonoBehaviour
                 continue;
             }
 
-            if (born < 1f) continue;
+            if (born < 1f || lining) continue;
             float distance = Distance(shot.Position, cursor.StrokeStart, cursor.StrokeEnd);
             if (distance <= shot.Radius + t.CursorRadius)
             {
-                int damage = shot.Damage;
                 Remove(i, true);
-                cursor.TakeDamage(damage);
+                // Who it was stays known after the thrower has died.
+                BaseEnemyManager.Striker = shot.Who;
+                cursor.TakeDamage(shot.Damage, shot.By, shot.From ? shot.From : null);
+                BaseEnemyManager.Striker = null;
                 if (!CursorManager.CombatActive) return;
             }
             else if (!shot.Grazed && distance <= t.GrazeRange && RunPowers.I)
@@ -195,6 +379,10 @@ public sealed class Bullets : MonoBehaviour
             }
         }
     }
+
+    // The layout asks her windows too. A room without furniture can still have a window.
+    private static bool Stopped(Room room, Vector2 at, float radius) =>
+        room.Layout ? room.Layout.Solid(at, radius) : ArenaAds.BlocksBullet(at, radius);
 
     internal static float Distance(Vector2 point, Vector2 a, Vector2 b)
     {

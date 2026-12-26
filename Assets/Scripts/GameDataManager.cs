@@ -15,6 +15,8 @@ public class GameDataManager : MonoBehaviour
         public int saveVersion = 1;
         public int coins;
         public int[] upgrades;
+        // Missing in older saves, which reads as 0.
+        public int deepest;
     }
 
     private readonly Dictionary<UpgradeType, int> _upgrades = new Dictionary<UpgradeType, int>();
@@ -44,6 +46,7 @@ public class GameDataManager : MonoBehaviour
         {
             var bank = JsonUtility.FromJson<Bank>(json);
             _coin = Mathf.Max(0, bank.coins);
+            Deepest = Mathf.Clamp(bank.deepest, 0, ScenesManager.LevelCount - 1);
             for (int i = 0; bank.upgrades != null && i < bank.upgrades.Length; i++) _upgrades[(UpgradeType)i] = bank.upgrades[i];
         }
         catch (System.ArgumentException)
@@ -54,13 +57,24 @@ public class GameDataManager : MonoBehaviour
 
     public void Save()
     {
-        var bank = new Bank { coins = _coin, upgrades = new int[System.Enum.GetValues(typeof(UpgradeType)).Length] };
+        // A boss test never touches the real bank.
+        if (BossTest.On) return;
+        var bank = new Bank { coins = _coin, deepest = Deepest, upgrades = new int[System.Enum.GetValues(typeof(UpgradeType)).Length] };
         for (int i = 0; i < bank.upgrades.Length; i++) bank.upgrades[i] = GetUpgradeLevel((UpgradeType)i);
         PlayerPrefs.SetString(BankKey, JsonUtility.ToJson(bank));
         PlayerPrefs.Save();
     }
 
     private void OnApplicationQuit() => Save();
+
+    internal int Deepest { get; private set; }
+
+    internal void Reach(int level)
+    {
+        if (level <= Deepest) return;
+        Deepest = level;
+        Save();
+    }
 
     public int GetLevel()
     {

@@ -1,0 +1,32 @@
+1=b
+2=a
+3=b
+4=a
+5=a
+6=a
+7=a
+8=a
+9=a
+10=a
+11=d
+12=a
+13=a
+14=a
+15=c
+16=c
+17=b
+18=a
+19=b
+20=a
+21=a
+22=a
+23=a
+24=a
+25=a
+YENI=N8,N1,N5
+ITIRAZ K7: Dosya odasının klasörleri bugün kapalı bir halka (RoomLayout şekil 6); klasör de duvar olacaksa halkada en az 110 px'lik bir açıklık bırakılmalı ya da "yalnız kırılabilenler halka olabilir" diye yazılmalı.
+GEREKCE 1: Arenanın kenarındaki çit zaten geçilmiyor, o yüzden yeni kural öğretmiyor; Ada'nın çizimi olduğu için zemine de oturuyor.
+GEREKCE 3: Dövüşün ortasında köşeden kurtulan kılıç düşmanın içinden kesmeden geçerse vuruş bozuk sanılır.
+GEREKCE 6: Kendi kopya önerimden vazgeçiyorum; pencere duvar olunca yer kaplaması zaten yeterli sonuç, kopya yalnız kalabalık yapar.
+GEREKCE 7: Ada "bakmam gerekiyor" dedi; bloklar baktığı yerden dökülüyor, can çubuğuna bağlanıyor ve kimin vurduğunu gösteriyor.
+GEREKCE 24: Ada'nın "okuyamadan gitti" şikâyetine doğrudan cevap: kaçan espri geri açılıyor.

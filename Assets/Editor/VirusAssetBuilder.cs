@@ -12,8 +12,9 @@ public static class VirusAssetBuilder
 
     // Left, bottom, right, top in pixels.
     private static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4>
-    {
-        ["block_frame"] = new Vector4(64, 64, 96, 92), ["block_folder"] = new Vector4(100, 90, 112, 216), ["play_plate"] = new Vector4(100, 60, 100, 60)
+    { ["fx_select"] = new Vector4(12, 12, 12, 12),
+        ["block_frame"] = new Vector4(64, 64, 96, 92), ["block_folder"] = new Vector4(100, 90, 112, 216), ["play_plate"] = new Vector4(100, 60, 100, 60),
+        ["ad_frame_dash"] = new Vector4(64, 64, 64, 64)
     };
 
     [MenuItem("Cursed Cursor/Rebuild Virus Assets")]
@@ -21,16 +22,17 @@ public static class VirusAssetBuilder
     {
         foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Drawings })) Import(AssetDatabase.GUIDToAssetPath(guid));
 
-        // Tick, Pop, Cut, Bought, Swoosh, Door, Thud, Death
+        // Tick, Pop, Cut, Bought, Swoosh, Door, Thud, Death, Message, Curse, Hurt
         var bank = Asset<SoundBank>(Home + "/SoundBank.asset");
-        bank.Clips = new[] { "Cursor Attack 4", "Projectile Throw", "Cursor Attack 2", "Upgrade Bought", "Enemy Dash", "Door Open", "Cursor Hit", "Enemy Death" }
-            .Select(n => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/Effects/" + n + ".wav")).ToArray();
+        bank.Clips = new[] { "Windows Navigation Start.wav", "Effects/Projectile Throw.wav", "Effects/Cursor Attack 2.wav", "Effects/Upgrade Bought.wav", "Effects/Enemy Dash.wav",
+            "Effects/Door Open.wav", "Effects/Door Open.wav", "Effects/Enemy Death.wav", "msn-sound_1.mp3", "Windows XP Shutdown.mp3", "Effects/Cursor Hit.wav" }
+            .Select(n => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/" + n)).ToArray();
         EditorUtility.SetDirty(bank);
 
         var art = Asset<VirusArt>(Home + "/VirusArt.asset");
         // The artist's own window parts are looked up by name as well. The originals are not changed.
         var shell = new[] { "mini frame", "literally bos frame", "msn notification", "msn icon", "uyari icon", "xp button", "xp button hover", "xp button pressed",
-            "xp button disabled", "hans icon", "upgrade hans", "uwu hans anime", "X BUT" }.Select(n => "Assets/Sprites/Windows/" + n + ".png")
+            "xp button disabled", "hans icon", "upgrade hans", "uwu hans anime", "X BUT", "checkbox", "checkbox check" }.Select(n => "Assets/Sprites/Windows/" + n + ".png")
             .Concat(new[] { "ds_mini frame", "ds_literally bos frame", "ds_menu frame" }.Select(n => "Assets/Sprites/Windows/distorted windows/" + n + ".png"));
         art.Sprites = AssetDatabase.FindAssets("t:Sprite", new[] { Drawings }).Select(AssetDatabase.GUIDToAssetPath).Concat(shell)
             .Select(AssetDatabase.LoadAssetAtPath<Sprite>).Where(x => x).ToArray();
@@ -44,6 +46,9 @@ public static class VirusAssetBuilder
             "left_left_up_wall", "left_left_down_wall", "right_right_up_wall", "right_right_down_wall" };
         art.Surfaces = walls.Select(n => Stage(named, n)).ToArray();
         art.Heads = new[] { "ataberk_enemy", "batuhan_enemy", "enemydora", "tunca_enemy" }.Select(n => Stage(named, n)).ToArray();
+        // Level 4 has its own small heads, four on one sheet, in another order.
+        var last = LastHeads();
+        for (int i = 0; i < 4; i++) art.Heads[i].Four = last[new[] { 0, 3, 2, 1 }[i]];
         art.HansetteBroken = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Windows/ds_uwu hans anime.png");
         art.Pointer = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/ingame/cursor.png");
         art.Serif = Serif();
@@ -57,6 +62,26 @@ public static class VirusAssetBuilder
         AssetDatabase.SaveAssets();
         Debug.Log($"Virus assets: {art.Sprites.Length} sprites, {art.Surfaces.Count(Full)}/{walls.Length} surfaces, {art.Heads.Count(h => h.Clean && h.Two && h.Three)}/4 heads, " +
             $"pointer {(bool)art.Pointer}, broken Hansette {(bool)art.HansetteBroken}, shaders {(bool)art.Rot} {(bool)art.ScreenRot}");
+    }
+
+    // Only the cutting changes: a stray spot left of the first head stays out. The picture is not touched.
+    private static Sprite[] LastHeads()
+    {
+        const string path = Ingame + "/sv4/distorted enemies/sv4_pixelated_enemy_export.png", first = "sv4_pixelated_enemy_export_0";
+        var factory = new UnityEditor.U2D.Sprites.SpriteDataProviderFactories();
+        factory.Init();
+        var data = factory.GetSpriteEditorDataProviderFromObject(AssetImporter.GetAtPath(path));
+        data.InitSpriteEditorDataProvider();
+        var rects = data.GetSpriteRects();
+        var head = System.Array.Find(rects, r => r.name == first);
+        if (head.rect.x < 14f)
+        {
+            head.rect = new Rect(14, 80, 36, 40);
+            data.SetSpriteRects(rects);
+            data.Apply();
+            ((AssetImporter)data.targetObject).SaveAndReimport();
+        }
+        return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(x => x.name, System.StringComparer.Ordinal).ToArray();
     }
 
     private static bool Full(VirusArt.Stages s) => s.Clean && s.Two && s.Three && s.Four;
@@ -102,14 +127,19 @@ public static class VirusAssetBuilder
         bool flat = path.Contains("/Interface/");
         // The lines around the heads share the canvas of the heads.
         bool line = path.Contains("/Heads/");
-        importer.spritePixelsPerUnit = line ? 1250 : flat ? 100 : name == "solid" ? 32 : 256;
+        importer.spritePixelsPerUnit = line ? 1250 : flat || name == "cursor_rim" ? 100 : name == "solid" ? 32 : 256;
         if (line) importer.maxTextureSize = 512;
-        importer.filterMode = FilterMode.Bilinear;
-        importer.mipmapEnabled = true;
-        importer.alphaIsTransparency = true;
-        importer.textureCompression = TextureImporterCompression.CompressedHQ;
+        // Parts of level 4 stand in hard blocks like the heads they belong to.
+        bool blocks = name.Contains("_px", System.StringComparison.Ordinal);
+        importer.filterMode = blocks ? FilterMode.Point : FilterMode.Bilinear;
+        importer.mipmapEnabled = !blocks;
+        // Masks are numbers, not colours.
+        bool mask = name.StartsWith("wear_mask", System.StringComparison.Ordinal);
+        importer.sRGBTexture = !mask;
+        importer.alphaIsTransparency = !mask;
+        importer.textureCompression = mask || blocks ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
         importer.npotScale = TextureImporterNPOTScale.None;
-        importer.wrapMode = name.StartsWith("hazard", System.StringComparison.Ordinal) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+        importer.wrapMode = mask || name.StartsWith("hazard", System.StringComparison.Ordinal) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
         importer.spriteBorder = Borders.TryGetValue(name, out var border) ? border : Vector4.zero;
         var settings = new TextureImporterSettings();
         importer.ReadTextureSettings(settings);

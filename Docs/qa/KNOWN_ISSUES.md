@@ -15,3 +15,7 @@ Ayrıntılı raporlar: `docs/qa/reports/` (qa, asset, perf).
 | 8 | Orta | 16:9 dışındaki ekranlarda odanın yanında eski karelerden kırmızı şeritler kalıyordu. | 21:9 ekranda L2 oyna | `GameFeel.cs` | Çözüldü (2026-12-25); 21:9'da görüldü, 4:3 yeniden çekilmedi |
 | 9 | Düşük | 21:9 ekranda masaüstü çalısı solda dik kesiliyordu. | 21:9 ekranda 2. seviye masaüstü | `DesktopSwarm.cs` | Çözüldü (2026-12-25) |
 | 10 | Yüksek | Bu bilgisayarda yayınlanacak 64-bit Windows sürümü derlenemiyor: Unity 6000.3.27f2 kurulumunda 64-bit oynatıcı dosyaları eksik. | **Cursed Cursor > Build for Windows** | `win64_player_nondevelopment_mono` | Açık; Unity Hub'dan 6000.3.27f2 yeniden kurulmalı |
+| 11 | Yüksek | Görüntü alma aracı projenin vSync ayarını kapalı bırakıyordu; oyun öyle derlenecekti. | Eski `Filmstrip.Record` | `Filmstrip.cs` | Çözüldü (2026-12-26) |
+| 12 | Orta | Can çubuğunun boş kısmı beyazdı, az önce kaybedilen can görünmüyordu. | Hasar al | `IngameUIManager.cs` | Çözüldü (2026-12-26) |
+| 13 | Düşük | İlk kart Geri Al olunca altta "Henüz kartın yok" kalıyordu. | Tek kart olarak Geri Al'ı seç | `RunHud.cs` | Çözüldü (2026-12-26); koddan bakıldı, oyunda yeniden çekilmedi |
+| 14 | Orta | Kare hızı hiç ölçülmedi. Geniş ekranda odanın yanlarını ikinci bir kamera çiziyor. | 21:9 ekranda oyna | [devir listesi](../production/jobs/2026-12-26-devir-hidayet.md) | Açık, Hidayet |

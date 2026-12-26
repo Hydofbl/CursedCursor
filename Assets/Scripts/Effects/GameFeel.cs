@@ -19,14 +19,10 @@ public class GameFeel : MonoBehaviour
 
     [Header("Effects")]
     [SerializeField] private SpriteEffect slashPrefab;
-    [SerializeField] private SpriteEffect puffPrefab;
     [Tooltip("Direction of the slash sprite in degrees")]
     [SerializeField] private float slashAngle = 135f;
-    [Tooltip("Seconds to leave the slash visible before enemy death smoke appears")]
-    [SerializeField, Min(0f)] private float enemyPuffDelay = 0.04f;
 
     [Header("Impacts, from small to big")]
-    [SerializeField] private Impact enemyDeath;
     [SerializeField] private Impact cursorHit;
     [SerializeField] private Impact lastEnemyDeath;
     [SerializeField] private Impact cursorDeath;
@@ -43,7 +39,7 @@ public class GameFeel : MonoBehaviour
     private static int _shakeSetting = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Forget() => _shakeSetting = -1;
+    private static void Forget() { _shakeSetting = -1; _named = 0; }
 
     // The cursor removes this from its position, so a shake never moves it into an enemy
     public Vector2 ShakeOffset { get; private set; }
@@ -59,6 +55,8 @@ public class GameFeel : MonoBehaviour
     {
         Instance = this;
         _camera = Camera.main;
+        // A new run starts without cards, so every curse may say its name again.
+        _named &= RunProgress.CardMask;
         FitRoom();
     }
 
@@ -92,35 +90,73 @@ public class GameFeel : MonoBehaviour
 
     public void PlayEnemyHit(Vector2 position, Vector2 direction)
     {
-        Slash(position, direction);
+        var t = VirusTuning.I.Fight;
+        Slash(position, direction).Resize(t.SlashSize);
         LevelAudio.Instance.PlayCursorAttack();
-        var t = VirusTuning.I;
-        Play(new Impact { HitStop = t.HitStop, ShakeAmount = t.HitShake, ShakeTime = t.HitShakeTime });
-        Fx.Shards(position, Color.white, 3, direction, 4f);
+        // Only a death shakes the room.
+        Play(new Impact { HitStop = VirusTuning.I.HitStop });
+        Fx.Chips(position, direction, t.HitPieces, 35f, 9f, new Vector2(.18f, .3f), new Vector2(.5f, .9f));
     }
 
-    // The cut bounced off something locked.
-    // A short remark beside the sword: jumps up, waits, is gone.
-    internal void Word(Vector2 at, string text) => StartCoroutine(WordAt(at, text));
+    // ------------------------------------------------ numbers and curses
 
-    private IEnumerator WordAt(Vector2 at, string text)
+    private static readonly string[] CurseIcons =
     {
-        Vector2 room = DungeonController.Instance.CurrentRoom.transform.position;
-        var label = VirusDirector.Text(null, "<b>" + text + "</b>", Color.white, "Foreground", 42, Vector2.zero, new Vector2(3.6f, .44f), 3f, TMPro.TextAlignmentOptions.Center);
-        // As wide as the words are in this language.
-        float wide = label.GetPreferredValues().x + .5f;
-        at = new Vector2(Mathf.Clamp(at.x, room.x - 7f + wide * .5f, room.x + 7f - wide * .5f), room.y + 2.9f);
-        var plate = VirusDirector.Plate(null, "badge_plate", Vector4.one * 70f, .18f, "Foreground", 41, at, new Vector2(wide, .52f));
-        label.transform.SetParent(plate.transform, false);
-        var rise = new Spring { Speed = 14f * Juice.Motion };
-        for (float t = 0f; t < 1.3f && plate; t += Time.unscaledDeltaTime)
-        {
-            float squash = Mathf.Clamp(rise.Step(0f, 4f, .4f, Time.unscaledDeltaTime), -.4f, .4f);
-            plate.transform.position = at + Vector2.up * squash;
-            plate.transform.localScale = new Vector3(1f - squash * .3f, t > 1.2f ? .1f : 1f + squash * .5f, 1f);
-            yield return null;
-        }
-        if (plate) Destroy(plate.gameObject);
+        "curse_copy", "curse_quarantine", "curse_shield", "curse_fork", "curse_drag", "curse_clipboard",
+        "curse_defrag", "curse_autosave", "curse_track", "curse_recycle", "curse_zip"
+    };
+    // Cards whose curse has been named in this run
+    private static int _named;
+    private readonly float[] _curseAt = new float[CurseIcons.Length];
+    private FightNumbers _numbers;
+    private FightNumbers Numbers => _numbers ? _numbers : _numbers = new GameObject("Numbers").AddComponent<FightNumbers>();
+
+    internal void Number(Vector2 at, string text, NumberKind kind, object owner = null)
+    {
+        // The pointer writes its number after it has lost the health and before the restore point is asked.
+        if (kind == NumberKind.Hurt) _fatal = CursorManager.Instance.CursorHealth <= 0;
+        Numbers.Show(at, text, kind, owner);
+    }
+    private bool _fatal;
+    internal bool NumberNear(Rect box, float distance) => _numbers && _numbers.Near(box, distance);
+    // The same without making a string.
+    internal void Number(Vector2 at, int amount, NumberKind kind, object owner = null) => Numbers.Show(at, amount, kind, owner);
+
+    // ------------------------------------------------ a guardian is brought in: only it and its name
+
+    private float _aloneUntil, _nextCurse;
+    private int _waiting;
+    internal static bool BossAlone => Instance && Time.time < Instance._aloneUntil;
+    internal void LeaveAlone(float seconds) => _aloneUntil = Time.time + seconds;
+
+    // What the cards did in that time is shown afterwards, one after the other.
+    private void ShowWaiting()
+    {
+        if (_waiting == 0 || BossAlone || Time.time < _nextCurse) return;
+        int i = 0;
+        while ((_waiting & 1 << i) == 0) i++;
+        _waiting &= ~(1 << i);
+        _nextCurse = Time.time + VirusTuning.I.Fight.CurseGap;
+        RunHud.CurseHit((RunProgress.Permission)i);
+    }
+
+    // The name of a curse stands above its card in the bar. In the room only its small picture comes.
+    internal void Curse(RunProgress.Permission card, Vector2 at)
+    {
+        int i = (int)card;
+        if (BossAlone) { _waiting |= 1 << i; return; }
+        // Has its own pause between two jumps.
+        RunHud.CurseHit(card);
+        if (Time.unscaledTime < _curseAt[i]) return;
+        var t = VirusTuning.I.Fight;
+        _curseAt[i] = Time.unscaledTime + t.CurseEvery;
+        var icon = VirusArt.Get(CurseIcons[i]);
+        if (icon) Numbers.Show(at + Vector2.up * .5f, "", NumberKind.Curse, icon, t.CurseIcon);
+        // Heard only the first time in a run.
+        if ((_named & 1 << i) != 0) return;
+        _named |= 1 << i;
+        Sfx.Play(Sound.Curse, .5f);
+        LevelAudio.Instance.Duck(.14f, .3f);
     }
 
     public void PlayBlocked(Vector2 position, Vector2 direction)
@@ -151,8 +187,10 @@ public class GameFeel : MonoBehaviour
     public void PlayEnemyDeath(Vector2 position, bool isLast, bool roomDone = false)
     {
         var t = VirusTuning.I;
-        Instantiate(puffPrefab, position, Quaternion.identity).Delay(enemyPuffDelay);
-        Play(isLast ? lastEnemyDeath : roomDone ? new Impact { HitStop = .07f, ShakeAmount = .08f, ShakeTime = .2f } : enemyDeath);
+        var f = t.Fight;
+        Play(isLast ? new Impact { HitStop = f.BossStop, ShakeAmount = lastEnemyDeath.ShakeAmount, ShakeTime = lastEnemyDeath.ShakeTime } :
+            roomDone ? new Impact { HitStop = f.RoomShake.x, ShakeAmount = f.RoomShake.y, ShakeTime = f.RoomShake.z } :
+            new Impact { HitStop = f.DeathStop, ShakeAmount = f.DeathShake.x, ShakeTime = f.DeathShake.y });
         Juice.Ring(position, isLast ? t.RingPowerLast : roomDone ? .14f : t.RingPower);
         if (!isLast && !roomDone) { LevelAudio.Instance.PlayEnemyDeath(); return; }
         Sfx.Play(Sound.Death, 1f, isLast ? .6f : .8f);
@@ -160,18 +198,22 @@ public class GameFeel : MonoBehaviour
         if (isLast) Shot(BossEnd(position));
     }
 
+    // The pointer itself brings the sound, the number and the red line.
     public void PlayCursorHit()
     {
-        Play(cursorHit);
-        Glitch.Kick(.6f, .26f);
-        LevelAudio.Instance.PlayCursorHit();
+        Play(new Impact { HitStop = VirusTuning.I.Fight.HurtStop, ShakeAmount = cursorHit.ShakeAmount, ShakeTime = cursorHit.ShakeTime });
+        var dose = VirusTuning.I.Fight.HurtGlitch;
+        Glitch.Kick(dose.x, dose.y);
+        // Only a living pointer comes here. If the blow took everything, the restore point has just been used.
+        if (!_fatal) return;
+        _fatal = false;
+        Vector2 at = CursorManager.Instance.transform.position;
+        BaseEnemyManager.PushAway(DungeonController.Instance.CurrentRoom, at);
+        Numbers.Restored(VirusTuning.I.RestoreHealth);
+        Juice.Ring(at, VirusTuning.I.RingPowerLast);
     }
 
-    public void PlayCursorDeath(Vector2 position)
-    {
-        LevelAudio.Instance.PlayCursorHit();
-        Shot(CursorDeath(position));
-    }
+    public void PlayCursorDeath(Vector2 position) => Shot(CursorDeath(position));
 
     // ------------------------------------------------ the camera: a print held in a hand
 
@@ -220,7 +262,11 @@ public class GameFeel : MonoBehaviour
     }
 
     // Each guardian moves the camera its own way. Runs beside the marker and ends before the first warning.
-    internal void BossShot(int level, Vector2 at, float birth) => Shot(BossIn(level, at, birth));
+    internal void BossShot(int level, Vector2 at, float birth)
+    {
+        LeaveAlone(birth + VirusTuning.I.Fight.BossAlone);
+        Shot(BossIn(level, at, birth));
+    }
 
     private IEnumerator BossIn(int level, Vector2 at, float birth)
     {
@@ -262,7 +308,7 @@ public class GameFeel : MonoBehaviour
                 Frame(Vector2.zero, Wide, 0f, .08f);
                 break;
             default:
-                StartCoroutine(BossActs.Drag(at, birth));
+                StartCoroutine(BossActs.Unmask(at, birth));
                 // She takes the print by the arm. The only time in the game that it tilts.
                 float side = CursorManager.Instance.transform.position.x > room.x ? -1f : 1f;
                 Frame(new Vector2(.3f * side, 0f), Near, 0f, .2f);
@@ -288,24 +334,25 @@ public class GameFeel : MonoBehaviour
         Focus(at, 2.5f, .85f, .12f);
         Frame(off, Near, 0f, .06f);
         yield return Hold(.08f);
+        // The room has its colours back before the guardian falls like a card (Fight.CardsFrom).
         if (level == 0)
             for (int i = 1; i <= 6; i++)
             {
                 Frame(off * (1f - i / 6f), Near + .2f * i / 6f, 0f, .02f);
                 Sfx.Play(Sound.Tick, .35f, 1.2f - .1f * i);
-                yield return Hold(.078f);
+                yield return Hold(.04f);
             }
         else if (level == 1)
         {
-            Frame(((Vector2)CursorManager.Instance.transform.position - room) * .06f, Near, 0f, .4f);
-            yield return Hold(.47f);
+            Frame(((Vector2)CursorManager.Instance.transform.position - room) * .06f, Near, 0f, .2f);
+            yield return Hold(.24f);
         }
         else
         {
-            Frame(new Vector2(0f, .18f), Near, 0f, .12f);
-            yield return Hold(level == 2 ? .16f : .32f);
-            Frame(new Vector2(0f, -.18f), Near, 0f, level == 2 ? .3f : .12f);
-            yield return Hold(level == 2 ? .31f : .15f);
+            Frame(new Vector2(0f, .18f), Near, 0f, .1f);
+            yield return Hold(level == 2 ? .09f : .15f);
+            Frame(new Vector2(0f, -.18f), Near, 0f, level == 2 ? .15f : .09f);
+            yield return Hold(level == 2 ? .15f : .09f);
         }
         Focus(at, 2.5f, 0f, .16f);
         Frame(Vector2.zero, Wide, 0f, .15f);
@@ -318,7 +365,7 @@ public class GameFeel : MonoBehaviour
         StartCoroutine(CursorManager.Instance.Hang());
         yield return Hold(.2f);
         Vector2 room = DungeonController.Instance.CurrentRoom.transform.position;
-        Instantiate(puffPrefab, position, Quaternion.identity);
+        Fx.Puffs(position);
         Fx.Shards(position, Color.white, 16, Vector2.zero, 7f);
         Glitch.Kick(.5f, .2f);
         Play(cursorDeath);
@@ -409,6 +456,7 @@ public class GameFeel : MonoBehaviour
     {
         FitRoom();
         Show();
+        ShowWaiting();
         float amount = IsScreenShakeOn ? CurrentShake() : 0f;
         _shakeTimer += Time.unscaledDeltaTime;
 

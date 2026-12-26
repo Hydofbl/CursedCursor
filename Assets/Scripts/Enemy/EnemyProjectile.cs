@@ -40,7 +40,7 @@ public class EnemyProjectile : MonoBehaviour
     {
         if (other.CompareTag("Cursor"))
         {
-            CursorManager.Instance.TakeDamage(_damage);
+            CursorManager.Instance.TakeDamage(_damage, "by.bullet", transform);
             Destroy(gameObject);
         }
     }

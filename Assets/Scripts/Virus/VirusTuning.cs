@@ -49,7 +49,7 @@ public sealed class VirusTuning : ScriptableObject
         [Header("Pointer swarm")] public int SwarmCount = 8;
         public float SwarmRadius = 3f, SwarmSpeed = 9f;
         [Header("Solitaire")] public float CardSpeed = 5.8f;
-        public float CardCopyEvery = .14f, CardCopyLife = 1.6f;
+        public float CardCopyEvery = .14f, CardCopyLife = .8f;
         public int CardCoins = 15;
         [Header("Stuck at 99 percent")] public float InstallStart = 40f;
         public float InstallFill = 4.2f, InstallCut = 8f, InstallHold = 3f;
@@ -80,8 +80,15 @@ public sealed class VirusTuning : ScriptableObject
 
     [Header("What the virus itself does")]
     public EventTuning Events = new EventTuning();
-    [Tooltip("Her adverts in a fight. They only cover the floor")] public ArenaAds.Tuning Ads = new();
+    [Tooltip("Her windows in a fight. A wall for everybody until three cuts open it")] public ArenaAds.Tuning Ads = new();
     [Tooltip("Her windows on the desktop")] public PopupStorm.Tuning Popups = new();
+    [Tooltip("The windows with the cards")] public PermissionPanel.Tuning Cards = new();
+
+    [Header("The fake desktop: first visit, windows, her pointer, rotting wallpaper")] public RecoveryDesktop.Tuning Desktop = new();
+
+    [Header("Numbers, shots, waves and her pointer")] public FightNumbers.Tuning Fight = new();
+
+    [Header("The bar at the bottom, the boss bar, pause and result windows")] public RunHud.Tuning Hud = new();
 
     [Header("Enemies")]
     public int[] LevelHealth = { 30, 40, 50, 75 };
@@ -138,13 +145,25 @@ public sealed class VirusTuning : ScriptableObject
     [Tooltip("Health after the restore point is used")] public int RestoreHealth = 30;
 
     [Header("Rooms")]
-    public float BluntTime = .35f;
     public float PulseOff = 1.5f, PulseWarn = .5f, PulseOn = 1f;
 
+    [Header("Sword and walls")]
+    [Tooltip("Units: the sword against a wall, and how far the hand may leave it before a plain arrow shows the hand")] public float SwordRadius = .2f;
+    public float SwordApart = .22f;
+    [Tooltip("Units per second of the way back to the hand. It neither cuts nor gets hurt on it")] public float SwordReturn = 60f;
+    [Tooltip("Folders and her windows: speed of the hand, seconds between two cuts, how close the sword has to be")] public float CutSpeed = 8f;
+    public float CutGap = .15f, CutReach = .45f;
+    public int FolderHits = 3, FolderCoins = 5;
+    [Tooltip("Missing patches on a folder per level, 0 to 3")] public float[] FolderPatches = { 0f, 0f, 1f, 2f };
+    [Tooltip("Degrees the tip turns toward a fast swing, the speed for all of it, and the spring it settles with")] public float SwingTilt = 40f;
+    public float SwingSpeed = 26f, SwingHertz = 3.5f, SwingDamping = .35f;
+    [Tooltip("Degrees and share of the size while the hand presses the sword against a wall")] public float PressTilt = 14f;
+    public float PressSquash = .12f;
+    [Tooltip("Hit: height of the number, seconds of the red line and of the quiet music")] public float NumberHeight = .55f;
+    public float HurtLine = .3f, HurtMute = .25f, HealRadius = 1.1f;
+
     [Header("Feel")]
-    public float TrailTime = .09f, TrailWidth = .28f;
-    public float HitStop = .025f, HitShake = .03f, HitShakeTime = .08f;
-    public float DeathFly = .9f, DeathTime = .22f;
+    public float HitStop = .025f;
     [Tooltip("Units: hedge sway, bend behind the pointer, ring of a normal and of the last kill; ring speed per second")]
     public float Sway = .035f;
     public float Wake = .09f, RingPower = .07f, RingPowerLast = .14f, RingSpeed = 14f;

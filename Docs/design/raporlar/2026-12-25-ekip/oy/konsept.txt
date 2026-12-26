@@ -1,0 +1,32 @@
+1=b
+2=a
+3=a
+4=a
+5=b
+6=a
+7=a
+8=a
+9=c
+10=a
+11=b
+12=a
+13=a
+14=a
+15=c
+16=c
+17=b
+18=a
+19=b
+20=b
+21=a
+22=b
+23=a
+24=a
+25=a
+YENI=N8,N5,N1
+ITIRAZ K9: 20=b seçilirse kaydırma çubuğu duvarında "yarıçap aynı" kalamaz; parçalar bitişik görünür, aralarından geçilmesin diye çarpma alanı kapsül olmalı.
+GEREKCE 1: Kendi çerçeve önerimi bırakıyorum; Ada'nın çiti zaten geçilmez okunuyor, onun çizimi olduğu için zemine de oturur (21) ve bölümle bozulur.
+GEREKCE 7: Kaç can gittiğini ve kimin vurduğunu, gözün olduğu yerde birlikte gösteren tek seçenek.
+GEREKCE 11: Kendi iskambil önerimi bırakıyorum; X'i olmayan mor pencere laneti başına gelen bir olay gibi gösterir ve bu oyunun kendi dilidir.
+GEREKCE 13: Ters renkli ok, Gölge patronunun ters renkli imleciyle karışır; yeşil çizgi düşman uzuvlarıyla bağ kurar.
+GEREKCE 20: a'daki yuvarlak hata simgesi 40 px'te yine top gibi okunur; Ada'nın şikâyeti tam buydu.

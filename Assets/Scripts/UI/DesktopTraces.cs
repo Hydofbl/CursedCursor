@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,11 +6,13 @@ using UnityEngine.UI;
 // Lives behind the windows and never takes a click. Kept in memory only, gone when the game closes.
 public sealed class DesktopTraces : MonoBehaviour
 {
-    private static readonly float[] SlotX = { 410, 585, 760, 935, 1110 }, SlotTilt = { -6, 4, -3, 6, -5 };
+    private static readonly float[] Wide = { 410, 585, 760, 935, 1110 }, Narrow = { 375, 485, 595, 705, 800 }, SlotTilt = { -6, 4, -3, 6, -5 };
+    // On the most broken wallpaper the prints make room for the square with the message.
+    private static float[] SlotX => RunProgress.Deepest >= 3 ? Narrow : Wide;
     internal const float PrintW = 150f, PrintH = 176f, SlotY = 916f;
     private const int AlbumSize = 10;
     private readonly List<RectTransform> _prints = new();
-    private RectTransform _peek, _wanted;
+    private RectTransform _peek;
     private Spring _rise, _drop, _squash, _tilt;
     private float _peekShown, _hideUntil, _age, _nextLook, _look;
     private bool _landed, _binned;
@@ -45,7 +46,7 @@ public sealed class DesktopTraces : MonoBehaviour
         return card;
     }
 
-    internal void Build(TMP_FontAsset font, bool fresh)
+    internal void Build(bool fresh)
     {
         foreach (Transform child in transform) Destroy(child.gameObject);
         _prints.Clear();
@@ -65,7 +66,6 @@ public sealed class DesktopTraces : MonoBehaviour
             NewestTilt = SlotTilt[(album.Count - 1) % SlotX.Length];
         }
         Bin();
-        Wanted(font);
         Peek();
         _landed = !fresh;
         _age = fresh ? 0f : 9f;
@@ -83,28 +83,6 @@ public sealed class DesktopTraces : MonoBehaviour
         for (int i = 0; i < count; i++)
             UiKit.Picture(transform, "Broken", at[i].x - 960, 540 - at[i].y, 46, 54, VirusArt.Get(i % 2 == 0 ? "cursor_broken_top" : "cursor_broken_bottom"))
                 .rectTransform.localRotation = Quaternion.Euler(0f, 0f, tilt[i]);
-    }
-
-    // The head that beat the player most often. Not a hunt poster: the last place it was seen.
-    private void Wanted(TMP_FontAsset font)
-    {
-        int best = -1;
-        for (int i = 0; i < RunProgress.Blame.Length; i++) if (RunProgress.Blame[i] > 1 && (best < 0 || RunProgress.Blame[i] > RunProgress.Blame[best])) best = i;
-        if (best < 0 || !VirusArt.I || best >= VirusArt.I.Heads.Length) return;
-        int level = 1;
-        foreach (var loss in RunProgress.Album) if (loss.Head == best) level = loss.Level;
-        _wanted = UiKit.Picture(transform, "Last seen", 153 - 960, 540 - 712, 236, 336, VirusArt.Get("wanted_card")).rectTransform;
-        Vector2 In(float x, float y, float w, float h) => new(x + w / 2 - 118, 168 - y - h / 2);
-        var head = UiKit.Picture(_wanted, "Head", 0, 17, 172, 166, VirusArt.I.Heads[best].Clean);
-        Juice.Add(head.transform, 2.5f, .015f);
-        UiKit.Picture(_wanted, "Marks", 0, 17, 192, 178, VirusArt.Get("wanted_marks"));
-        var p = In(16, 4, 172, 28);
-        UiKit.Label(_wanted, font, "<b>" + Localization.Get("desk.lastSeen") + "</b>", p.x, p.y, 172, 30, 24, Color.white, TextAlignmentOptions.Left);
-        p = In(14, 254, 208, 32);
-        UiKit.Label(_wanted, font, "<b>" + Localization.Format("desk.lastSeenLevel", level) + "</b>", p.x, p.y, 208, 34, 26, UiKit.Ink, TextAlignmentOptions.Left);
-        p = In(14, 288, 208, 30);
-        UiKit.Label(_wanted, font, Localization.Format("desk.lastSeenCount", RunProgress.Blame[best]), p.x, p.y, 208, 32, 24, UiKit.Ink, TextAlignmentOptions.Left);
-        _wanted.localRotation = Quaternion.Euler(0f, 0f, 2f);
     }
 
     // The latest winner looks over the taskbar and ducks when the pointer comes close.

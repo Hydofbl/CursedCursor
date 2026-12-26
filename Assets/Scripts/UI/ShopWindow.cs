@@ -24,7 +24,7 @@ public sealed class ShopWindow : MonoBehaviour
         public Vector2 ButtonHome;
     }
 
-    private static readonly Color32 Rim = new(81, 121, 175, 255), Full = new(146, 216, 37, 255), Ice = new(220, 235, 250, 255),
+    private static readonly Color32 Rim = UiKit.Edge, Full = new(146, 216, 37, 255), Ice = new(220, 235, 250, 255),
         Mint = new(186, 255, 226, 255), Grey = new(90, 90, 90, 255), Green = new(20, 111, 66, 255), Sun = new(240, 160, 40, 255);
     private static readonly string[] Icons = { "shop_damage", "shop_health", "shop_coin", "shop_reroll", "shop_restore", "shop_admin" };
     // How far an installer is at each tick. Nobody has ever seen one move evenly.
@@ -57,7 +57,7 @@ public sealed class ShopWindow : MonoBehaviour
         _balanceBody = UiKit.Box(transform, "Balance", at.x, at.y, 300, 66, Color.clear);
         _balanceBack = UiKit.Round(_balanceBody, "Back", 0, 0, 300, 66, 8, Color.clear).GetComponent<Image>();
         UiKit.Picture(_balanceBody, "Coin", -112, 0, 56, 56, VirusArt.Get("shop_coin"));
-        _balance = UiKit.Label(_balanceBody, font, "", 34, 0, 200, 56, 44, UiKit.Ink, TextAlignmentOptions.Left);
+        _balance = UiKit.Title(_balanceBody, font, "", 34, 0, 200, 56, 44, UiKit.Ink, TextAlignmentOptions.Left);
         if (RunProgress.LastLoss)
         {
             at = In(1528, 129, 344, 56);
@@ -94,9 +94,11 @@ public sealed class ShopWindow : MonoBehaviour
         row.Icon = UiKit.Picture(root, "Icon", p.x, p.y, 64, 64, VirusArt.Get(Icons[(int)upgrade.Type])).rectTransform;
         float room = 446f - (upgrade.MaxLevel - 1) * 26f - 96f;
         p = L(88, 8, room, 36);
-        UiKit.Label(root, _font, "<b>" + Localization.Get(upgrade.TitleKey) + "</b>", p.x, p.y, room, 36, 28, UiKit.Ink, TextAlignmentOptions.Left);
+        UiKit.Title(root, _font, Localization.Get(upgrade.TitleKey), p.x, p.y, room, 36, 28, UiKit.Ink, TextAlignmentOptions.Left);
         p = L(88, 44, 384, 32);
         row.About = UiKit.Label(root, _font, "", p.x, p.y, 384, 32, 24, UiKit.Ink, TextAlignmentOptions.Left);
+        row.About.textWrappingMode = TextWrappingModes.NoWrap;
+        UiKit.Fit(row.About, 18f);
         row.Boxes = new Image[upgrade.MaxLevel];
         for (int i = 0; i < upgrade.MaxLevel; i++)
         {
@@ -111,7 +113,7 @@ public sealed class ShopWindow : MonoBehaviour
         row.Face = row.Button.GetComponent<Image>();
         row.Price = row.Button.GetComponentInChildren<TMP_Text>();
         row.Coin = UiKit.Picture(row.ButtonBody, "Coin", -48, 0, 30, 30, VirusArt.Get("shop_coin"));
-        row.Done = UiKit.Label(root, _font, "<b>" + Localization.Get("shop.max_level") + "</b>", p.x, p.y, 154, 60, 24, Green, TextAlignmentOptions.Center);
+        row.Done = UiKit.Title(root, _font, Localization.Get("shop.max_level"), p.x, p.y, 154, 60, 24, Green, TextAlignmentOptions.Center);
         row.Button.onClick.AddListener(() => Click(row));
         _rows.Add(row);
     }
@@ -144,7 +146,7 @@ public sealed class ShopWindow : MonoBehaviour
             row.About.color = promise ? Green : (Color)UiKit.Ink;
             row.Coin.enabled = enough;
             row.Price.text = enough ? "<b>" + price + "</b>" : done ? "" : Localization.Format("shop.missing", price - coins);
-            row.Price.fontSize = enough ? 28 : 24;
+            row.Price.fontSizeMax = enough ? 28 : 24;
             row.Price.rectTransform.anchoredPosition = new Vector2(enough ? 16f : 0f, 0f);
             row.Price.color = enough ? UiKit.Ink : Grey;
             var border = new Vector4(10, 10, 10, 10);
@@ -246,7 +248,7 @@ public sealed class ShopWindow : MonoBehaviour
         int value = Mathf.RoundToInt(_shown);
         if (value == _last) return;
         _last = value;
-        _balance.text = "<b>" + value + "</b>";
+        _balance.text = value.ToString();
     }
 
     private int _last = -1;

@@ -41,6 +41,8 @@ public class DungeonController : MonoBehaviour
             InTransition = true;
             RunProgress.EnterRoom();
             Bullets.I.Clear(false);
+            Fx.Deaths.Clear();
+            Fx.Remains.Clear();
             if (RunPowers.I) RunPowers.I.EnterRoom();
             // A tear only announces the guardian. In every room it would hide the camera.
             if (value.Role == RoomRole.Guardian) Glitch.Kick(.35f + .1f * VirusTuning.LevelIndex, .22f);
@@ -207,6 +209,7 @@ public class DungeonController : MonoBehaviour
         {
             _rail = new GameObject("Camera rail").transform;
             _rail.position = to;
+            RoomSides.Attach();
             var follow = virtualCamera.GetCinemachineComponent<CinemachineTransposer>();
             if (follow) follow.m_XDamping = follow.m_YDamping = 0f;
             virtualCamera.Follow = _rail;
@@ -291,10 +294,13 @@ public class DungeonController : MonoBehaviour
 
         bool mutedShadow = room == _fileRoom && ShadowActive;
         room.Status = RoomStatus.cleared;
+        if (room.Role != RoomRole.Guardian && room.Decay) room.Decay.Clean();
+        ArenaAds.RoomDone();
         Bullets.I.Clear();
         if (room.Role == RoomRole.Key && !HasKey)
         {
             HasKey = true;
+            RunHud.Say("key");
             RunHud.KeyTaken();
             PermissionPanel.Notify("run.keyTaken");
         }
@@ -306,7 +312,7 @@ public class DungeonController : MonoBehaviour
             bool unlockedReward = RunProgress.Files > previousFiles && RunProgress.Files <= 2;
             if (mutedShadow && !unlockedReward) PermissionPanel.Notify("run.shadowMuted");
         }
-        if (room.Role == RoomRole.Guardian && HasKey)
+        if (room.Role == RoomRole.Guardian && (HasKey || BossTest.On))
         {
             GameManager.Instance.ChangeState(GameState.LevelEnd);
             return;
@@ -319,8 +325,16 @@ public class DungeonController : MonoBehaviour
 
     private IEnumerator Reward(Room room)
     {
-        yield return new WaitForSeconds(room.Role == RoomRole.Card ? .25f : .7f);
+        var t = VirusTuning.I.Fight;
+        yield return new WaitForSeconds((room.Role == RoomRole.Card ? .25f : .7f) - t.CardFall - t.CardLies);
+        var card = RoomAtmosphere.Card(room);
+        yield return RoomAtmosphere.Fall(card, t.CardFall);
+        yield return new WaitForSeconds(t.CardLies);
         yield return new WaitUntil(() => GameManager.Instance.CurrentState == GameState.Gameplay);
-        RunProgress.OfferCards(room.OpenDoors);
+        RunProgress.OfferCards(() =>
+        {
+            if (card) Destroy(card.gameObject);
+            room.OpenDoors();
+        });
     }
 }

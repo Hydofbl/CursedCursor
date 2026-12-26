@@ -4,7 +4,9 @@
 > Herkes yalnız kendi bölümünü düzenler. `Üzerinde:` satırı kilittir; o iş, sistem ya da sahne başkasına verilmez.
 
 ### Ada
-- Üzerinde: —. [Sabah kartı](jobs/2026-12-25-sabah.md) Ada'nın incelemesini bekliyor: [gör ve karar ver](../design/raporlar/gor_ve_karar_ver.md).
+- Üzerinde: —
+- Biten: sanat turu (26 Aralık). [Oyun testi kartı](jobs/2026-12-25-oyun-testi.md) ve [abart kartı](jobs/2026-12-26-abart.md) Ada'nın oynamasını bekliyor.
+- Not: teknik işler [Hidayet listesinden](jobs/2026-12-26-devir-hidayet.md), tasarım işleri [Oğuzhan listesinden](jobs/2026-12-26-devir-oguzhan.md) devralınabilir.
 - Takılan: 64-bit Windows derlemesi. Unity 6000.3.27f2 kurulumu eksik ([sorun 10](../qa/KNOWN_ISSUES.md)).
 - Ada'yı bekleyen kararlar: D011–D013, D015, D016, D019, D031–D035 onayı · D014 kalıcı coin ve yükseltme · D017 kayıt ve yarım koşu · D018 YZ notu · D023 gerçek markalar ve sesler ([DECISIONS](DECISIONS.md)). Kalan açıklar: D020–D030.
 - İnsan adımı: `git config core.hooksPath .githooks` (GitHub Desktop → **Repository** → **Open in Command Prompt**).

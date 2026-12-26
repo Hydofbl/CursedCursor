@@ -128,7 +128,7 @@ MonoBehaviour:
     SwarmSpeed: 9
     CardSpeed: 5.8
     CardCopyEvery: 0.14
-    CardCopyLife: 1.6
+    CardCopyLife: 0.8
     CardCoins: 15
     InstallStart: 40
     InstallFill: 4.2
@@ -145,27 +145,346 @@ MonoBehaviour:
     LaneWarn: 0.9
     LaneOn: 0.5
   Ads:
-    PerRoom: 01000000020000000300000003000000
-    Gap: 12
-    Copy: 6
-    Chain: 3
-    Size: 3.6
+    PerRoom: 02000000020000000300000003000000
+    AtOnce: 2
+    First: 1.2
+    Every: 9
+    Ghost: 0.5
+    Mercy: 0.8
+    Longest: 2.6
+    DoorGap: 2.04
+    SwordGap: 2.5
+    Clear: 1.02
     Bullets: 40
-    Health: 25
+    Coins: 15
+    Heal: 15
+    HeartBelow: 50
+    Shove: 7
+    Gaps:
+    - 0.055
+    - 0.13
+    Leans:
+    - 3
+    - 7
+    Slip: 0.11
+    Pause: 0.07
+    Leap: 1.48
+    Grow: 1.5
+    RewardUp: 0.83
+    LeftWindow: {x: 3.4, y: 1.6}
+    LeftPicture: 0.95
+    LeftGap: 1.5
+    SideLight: 0.5
   Popups:
-    First: 2.5
-    FirstAfterLoss: 4
-    Patience: 9
-    Lonely: 3
-    Answer: 01000000020000000200000003000000
-    Stock: 0e00000012000000160000001a000000
-    StockAfterLoss: 7
-    Most: 07000000090000000a0000000c000000
-    MostAfterLoss: 4
-    Spread: 8
-    Dodge: 5
-    CutSpeed: 2200
-    Deaf: 0.25
+    Crowd: 0a0000000e0000001200000018000000
+    GiveUp: 0f00000016000000220000002d000000
+    Reward: 0a0000000f000000140000001e000000
+    Answers:
+    - 0.5
+    - 0.67
+    - 0.75
+    - 1
+    Every:
+    - 6
+    - 5
+    - 4
+    - 3
+    WaveAt:
+    - 0.5
+    - 2.4
+    - 4.3
+    - 7.1
+    - 9.5
+    - 11.9
+    - 16
+    - 17.1
+    Wave: 0100000001000000020000000500000003000000060000000200000004000000
+    StackWave: 3
+    PileCopies: 4
+    TalkFree: 12
+    Twitch: 2
+    Gap: 0.24
+    StackGap: 0.1
+    Stair: {x: 34, y: -44}
+    Answer: 0.6
+    AnswerGap: 0.3
+    BreathAfter: 10
+    Breath: 3
+    DeafTime: 0.2
+    Quick: 1
+    PushReach: 300
+    Push: 150
+    FolderHolds: 6
+    UpdateBack: 10
+    BounceSpeed: 210
+    Sticks: 1.5
+    Shutdown: 60
+    Black: 1.1
+  Cards:
+    First: 0.06
+    Step: 0.09
+    CurseAt: 0.3
+    TickAt: 0.525
+    Read: 0.67
+    From: 760
+    GhostEvery: 60
+    GhostStay: 0.33
+    Lift: 8
+    Prank: 2.4
+    Again: 0.14
+    Fly: 700
+    Gravity: 5200
+    Bounce: 0.75
+    Leave: 0.75
+  Desktop:
+    CleanTime: 1.4
+    BlockAfter: 1.2
+    BlockHop: 0.33
+    FirstWord: 0.4
+    Typing: 1.1
+    Breath: 0.8
+    NudgeAfter: 15
+    NudgeEvery: 10
+    AnswerFor: 8
+    MixAfter: 6
+    StealAfter: 12
+    FirstSay: 5
+    SayGap: 30
+    SayTime: 9
+    TabLeast: 48
+    Shrink: 0.12
+    Small: 0.8
+    Large: 1.15
+    Copies: 3
+    Hand:
+      Size: 100
+      Dash: 0.13
+      DashPerThousand: 0.1
+      Overshoot: 0.06
+      Rest: 0.12
+      Every:
+      - 6
+      - 4.8
+      - 3.6
+      - 2.5
+      Distance: 120
+      PullFrom: 200
+      PullTo: 400
+      Guard: 3
+    Decay:
+      Cell: 108
+      Before: 0.6
+      Spread: 1.4
+      Turn: 0.22
+      WrongEvery: 2.5
+      WrongFor: 0.9
+      WrongFrom: 4
+      WrongTo: 6
+      WrongGap: 0.05
+      Sky: 0.5
+      NoteLate: 0.3
+      Light: 0.86
+    CoinsFrom: 6
+    CoinsTo: 10
+    CoinGap: 0.045
+    CoinSpring: 1.1
+    CoinStay: 2.5
+    ShadowStep: 6
+    ShadowSteps: 5
+    Ending:
+      ShadowLeaves: 1.2
+      ShadowTime: 0.7
+      PhotoHome: 2
+      PhotoTime: 0.4
+      HoleOpens: 2.6
+      HoleTime: 0.4
+      SheComes: 3.2
+      SheStep: 0.3
+      Message: 4.5
+      Button: 6
+      Friend: 6.5
+      PhotoSize: 560
+      HoleSize: 0.75
+      SheFrom: 40
+      SheTo: 320
+      Clouds: 12
+      DriftEvery: 9
+      DriftWay: 40
+      DriftFade: 3
+      LiftEvery: 15
+      LiftHold: 1.4
+      MoveEvery: 4.5
+      MoveLater: 12
+  Fight:
+    Sum: 0.35
+    HitTime: 0.5
+    OtherTime: 1
+    CoinsOut: 0.26
+    HitSize: 3.2
+    CoinSize: 4.4
+    HurtSize: 5.2
+    SumNear: 1.85
+    Gap: 0.37
+    HealAbove: 0.56
+    HurtStop: 0.07
+    HurtUp: 0.65
+    HurtFollow: 0.6
+    HurtTime: 0.75
+    HurtAlone: 1.11
+    HurtRed: 0.056
+    HurtBlack: 0.074
+    HurtGlitch: {x: 0.16, y: 0.12}
+    BounceBack: 0.9
+    BounceTime: 0.12
+    BounceRest: 0.6
+    RestorePush: 3.24
+    RestoreTime: 0.25
+    CurseGap: 0.6
+    CurseIcon: 0.5
+    CurseEvery: 4
+    SlashSize: 0.7
+    HitPieces: 5
+    HitRecoil:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.03
+        value: 0.22
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.11
+        value: -0.05
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.22
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    HeavyRecoil: 0.4
+    SwipeTime: 0.14
+    SwipeWidth: 0.42
+    SwipeInk: 0.03
+    SwipeSpeed: {x: 3, y: 14}
+    DeathStop: 0.055
+    TearAt: 0.19
+    BounceAt: 0.26
+    FlatAt: 0.42
+    DeathShake: {x: 0.09, y: 0.18}
+    RoomShake: {x: 0.09, y: 0.1, z: 0.2}
+    ThrowFar: {x: 1.4, y: 1.7}
+    DeathPieces: 18
+    TearSpeed: 8
+    TearLife: {x: 0.3, y: 0.55}
+    FlapTime: 0.25
+    EmptyStands: 1
+    CoinPiece: 0.6
+    DecorPieces: 120
+    MostPieces: 160
+    RemainMost: 12
+    SelectFrom: 0.24
+    SelectFull: 0.54
+    SelectHold: 0.16
+    SelectSpace: 0.8
+    SelectLeast: {x: 3.6, y: 2.6}
+    SelectSpread: 0.1
+    FlyTime: 0.26
+    BossStop: 0.12
+    CardsFrom: 0.32
+    CardsClose: 1.1
+    VictoryAt: 1.9
+    Cards: 16
+    CardEvery: 0.045
+    CardClose: 0.03
+    CardSpeed: 6.5
+    CardKeep: 0.55
+    CardLarge: 1.3
+    CardFall: 0.18
+    CardLies: 0.07
+    ShotScale: 1
+    ShotRock: 8
+    WallStep: 0.48
+    WallRadius: 0.2
+    CrossFrom: 0.35
+    CrossShare: 0.5
+    CrossFall: 0.2
+    CrossReach: 0.3
+    RoomShots: 0000000000000000000000000c000000
+    RingFrom: 1.39
+    RingGap: 0.28
+    RingGrow: 0.5
+    DashWarn: 0.6
+    BossAlone: 1.2
+    EdgeTime: 0.1
+    EdgeWide: 0.11
+    EdgeSquash: 3
+    HansetteTall: {x: 3.1, y: 3.5, z: 3.9}
+    HansetteLine: 0.05
+    ShadowBirth: 0.8
+    RecycleHeal: 5
+    RecyclePerRoom: 2
+    DoorWave: 0.9
+    InstallHalf: 20
+    InstallResult: 2.5
+    InstallWon: 1.2
+    InstallFall: 0.35
+    HandDash: {x: 0.1, y: 0.26}
+    HandPerUnit: 0.022
+    HandOver: 0.06
+    HandPause: 0.12
+    TipFromShot: 0.56
+    TipFromSword: 0.74
+  Hud:
+    TagTime: 1.6
+    TagEvery: 5
+    NameTime: 2
+    TagJump: 24
+    TagHertz: 5
+    TagDamping: 0.4
+    PowerBeat: 1.18
+    PowerHertz: 6
+    PowerDamping: 0.35
+    FlyTime: 0.24
+    FlyCopies: 5
+    CopyStay: 0.06
+    CurseDrop: 10
+    GrabAt: 0.2
+    CurseGoes: 0.26
+    CurseTime: 0.22
+    Sink: 4
+    BossJump: 16
+    CountTime: 0.4
+    RowEvery: 0.07
+    PortraitJump: 6
+    SheetHertz: 5
+    SheetDamping: 0.6
+    PullEvery: 0.09
+    PullTime: 0.3
   LevelHealth: 1e00000028000000320000004b000000
   LevelDamage: 0a0000000e0000001000000014000000
   BossHealth: e0010000bc020000b603000078050000
@@ -311,17 +630,33 @@ MonoBehaviour:
   HurtRotRadius: 1.6
   RotStep: 0.125
   RestoreHealth: 30
-  BluntTime: 0.35
   PulseOff: 1.5
   PulseWarn: 0.5
   PulseOn: 1
-  TrailTime: 0.09
-  TrailWidth: 0.28
+  SwordRadius: 0.2
+  SwordApart: 0.22
+  SwordReturn: 60
+  CutSpeed: 8
+  CutGap: 0.15
+  CutReach: 0.45
+  FolderHits: 3
+  FolderCoins: 5
+  FolderPatches:
+  - 0
+  - 0
+  - 1
+  - 2
+  SwingTilt: 40
+  SwingSpeed: 26
+  SwingHertz: 3.5
+  SwingDamping: 0.35
+  PressTilt: 14
+  PressSquash: 0.12
+  NumberHeight: 0.55
+  HurtLine: 0.3
+  HurtMute: 0.25
+  HealRadius: 1.1
   HitStop: 0.025
-  HitShake: 0.03
-  HitShakeTime: 0.08
-  DeathFly: 0.9
-  DeathTime: 0.22
   Sway: 0.035
   Wake: 0.09
   RingPower: 0.07

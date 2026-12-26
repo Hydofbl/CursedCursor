@@ -1,0 +1,32 @@
+1=b
+2=a
+3=a
+4=a
+5=b
+6=a
+7=a
+8=a
+9=c
+10=a
+11=c
+12=a
+13=a
+14=a
+15=a
+16=c
+17=b
+18=a
+19=b
+20=a
+21=a
+22=a
+23=a
+24=a
+25=b
+YENI=N1,N2,N8
+ITIRAZ K15: "3 düşman kaldı" yalnız alttaki talimat satırının yerine geçsin, başlıktaki hedef (anahtar/bekçi) kalsın; alt çubuk adları da 20 px yerine en az 24 px olsun, yoksa Ada'nın "açıklayıcı değil" sözü sürer.
+GEREKCE 11: Kendi önerim b'den vazgeçtim: kapatılamayan pencere "pencereler düğmeyle kapanır" kuralını bozar; zımbalı ikinci kart Ada'nın istediği lanet kartının kendisidir.
+GEREKCE 4: Sırayla düşen _ □ X hem Windows'un kendi parçası hem sayaç; benim üç dilimli çubuğum kurulum çubuğuyla karışır.
+GEREKCE 13: Siyah dolgu ve beyaz kenar Gölge patronunun (ters renkli imleç) görünüşü; Hansette yeşil çizgiyle ayrılmalı.
+GEREKCE 19: imlec.png karelerinde ince çift kenar beş zeminde de ucu gösteriyor; kenarsız hâli orada denenmemiş.
+GEREKCE 1: Çit Ada'nın çizimi, oyuncu geçilmediğini zaten biliyor ve bölümle birlikte bozuluyor.

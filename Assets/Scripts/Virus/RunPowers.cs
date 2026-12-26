@@ -15,7 +15,7 @@ public sealed class RunPowers : MonoBehaviour
     private float _flickLength, _autosave, _volley, _mine, _speed;
     private int _stored, _healed;
     private bool _split;
-    private TrailRenderer _line;
+    private TrailRenderer _line, _ink;
     private SpriteRenderer _zone;
     private Vector2 _zoneSpeed;
     private float _zoneHurt;
@@ -29,14 +29,22 @@ public sealed class RunPowers : MonoBehaviour
     {
         I = this;
         _cursor = GetComponent<CursorManager>();
-        _line = new GameObject("Trail").AddComponent<TrailRenderer>();
-        _line.transform.SetParent(transform, false);
-        _line.sharedMaterial = GetComponent<SpriteRenderer>().sharedMaterial;
-        _line.sortingLayerName = "Foreground";
-        _line.sortingOrder = 7;
-        _line.minVertexDistance = .08f;
-        _line.widthCurve = new AnimationCurve(new Keyframe(0, 1), new Keyframe(.25f, .7f), new Keyframe(1, 0));
-        _line.endColor = new Color32(159, 220, 195, 0);
+        _ink = Swipe("Trail ink", 6);
+        _line = Swipe("Trail", 7);
+        _ink.startColor = _ink.endColor = new Color32(10, 0, 20, 255);
+    }
+
+    // A solid mark with a point at its end. Never see-through.
+    private TrailRenderer Swipe(string name, int order)
+    {
+        var line = new GameObject(name).AddComponent<TrailRenderer>();
+        line.transform.SetParent(transform, false);
+        line.sharedMaterial = GetComponent<SpriteRenderer>().sharedMaterial;
+        line.sortingLayerName = "Foreground";
+        line.sortingOrder = order;
+        line.minVertexDistance = .08f;
+        line.widthCurve = new AnimationCurve(new Keyframe(0, 1), new Keyframe(.3f, .8f), new Keyframe(1, 0));
+        return line;
     }
 
     private void OnDestroy() { if (I == this) I = null; }
@@ -44,6 +52,7 @@ public sealed class RunPowers : MonoBehaviour
     internal void EnterRoom()
     {
         _line.Clear();
+        _ink.Clear();
         _trail.Clear();
         _flick.Clear();
         _trailHit.Clear();
@@ -67,9 +76,14 @@ public sealed class RunPowers : MonoBehaviour
 
     internal int ModifyHit(int damage)
     {
-        if (Flicking) damage = Mathf.RoundToInt(damage * T.FlickMultiplier);
+        if (Flicking)
+        {
+            damage = Mathf.RoundToInt(damage * T.FlickMultiplier);
+            RunHud.PowerHit(Card.Drag);
+        }
         if (!AutosaveReady) return damage;
         _autosave = 0f;
+        RunHud.PowerHit(Card.Autosave);
         Fx.Shards(transform.position, Fx.Mint, 8, Vector2.zero);
         return Mathf.RoundToInt(damage * T.AutosaveMultiplier);
     }
@@ -82,9 +96,11 @@ public sealed class RunPowers : MonoBehaviour
             if (other)
             {
                 Fx.Line(enemy.transform.position, other.transform.position, .09f, .12f, Fx.Mint);
+                RunHud.PowerHit(Card.Fork);
                 other.TakePower(Mathf.Max(1, Mathf.RoundToInt(damage * T.ForkShare)), (other.transform.position - enemy.transform.position).normalized);
             }
         }
+        if (_stored > 0) RunHud.PowerHit(Card.Clipboard);
         for (int i = 0; i < _stored; i++)
             Bullets.I.Friendly(transform.position, Circle(i * Mathf.PI * 2f / _stored) * 7f, T.ClipboardDamage);
         _stored = 0;
@@ -103,21 +119,26 @@ public sealed class RunPowers : MonoBehaviour
         bool boss = enemy is BossEnemy;
         if (RunProgress.Has(Card.Zip) && !boss)
         {
+            RunHud.PowerHit(Card.Zip);
             Fx.Shards(at, Fx.Paper, 14, Vector2.zero, 7f);
             BaseEnemyManager.Around(enemy.Room, at, T.ZipRadius, enemy,
                 other => other.TakePower(T.ZipDamage, ((Vector2)other.transform.position - at).normalized));
             Bullets.I.Ring(at, 6, 2.5f, enemy.Damage, Random.value);
+            GameFeel.Instance.Curse(Card.Zip, at);
         }
-        if (RunProgress.Has(Card.Recycle) && _healed < T.RecyclePerRoom)
+        if (RunProgress.Has(Card.Recycle) && _healed < T.Fight.RecyclePerRoom)
         {
             var view = Mark("token", 1f);
-            view.sortingOrder = 6;
+            // On the floor: under the enemies and their shots.
+            view.sortingLayerName = "MidgroundUp";
+            view.sortingOrder = -14;
             view.transform.position = at;
             _tokens.Add((at, Time.time + T.RecycleLife, view));
         }
         if (RunProgress.Fork && !_split && !boss && enemy.Room.SpawnedEnemyCount > 1)
         {
             _split = true;
+            GameFeel.Instance.Curse(Card.Fork, at);
             enemy.Room.Reinforce(EnemyKind.Runt, at + Vector2.left * .7f);
             enemy.Room.Reinforce(EnemyKind.Runt, at + Vector2.right * .7f);
         }
@@ -127,7 +148,12 @@ public sealed class RunPowers : MonoBehaviour
     internal void Blocked()
     {
         Bullets.I.Clear(true, transform.position, 3f);
-        if (RunProgress.Shield) Bullets.I.Ring(transform.position, 8, 2.5f, LevelDamage);
+        if (!RunProgress.Shield) return;
+        RunHud.PowerHit(Card.Shield);
+        Bullets.I.Ring(transform.position, 8, 2.5f, LevelDamage);
+        // Below the zero of the shield, which stands above the sword.
+        GameFeel.Instance.Curse(Card.Shield, (Vector2)transform.position + Vector2.down * 1.1f);
+        RunHud.Say("shield");
     }
 
     private void Update()
@@ -138,9 +164,12 @@ public sealed class RunPowers : MonoBehaviour
             _flick.RemoveAt(0);
         }
         bool track = RunProgress.Has(Card.Track);
-        _line.time = track ? T.TrackLife : T.TrailTime;
-        _line.widthMultiplier = T.TrailWidth * (track ? .7f : Mathf.InverseLerp(4f, 26f, _speed));
-        _line.startColor = _cursor.IsBlunt ? new Color32(120, 120, 140, 255) : Flicking ? new Color32(186, 255, 226, 255) : Color.white;
+        var swipe = T.Fight;
+        _line.time = _ink.time = track ? T.TrackLife : swipe.SwipeTime;
+        float wide = swipe.SwipeWidth * (track ? .45f : Mathf.InverseLerp(swipe.SwipeSpeed.x, swipe.SwipeSpeed.y, _speed));
+        _line.widthMultiplier = wide;
+        _ink.widthMultiplier = wide > .01f ? wide + swipe.SwipeInk * 2f : 0f;
+        _line.startColor = _line.endColor = Flicking ? new Color32(186, 255, 226, 255) : Fx.Mint;
         _speed = Mathf.MoveTowards(_speed, 0, 90f * Time.unscaledDeltaTime);
         ShowHeld();
         if (!CursorManager.CombatActive) return;
@@ -155,6 +184,7 @@ public sealed class RunPowers : MonoBehaviour
             Vector2 aim = ((Vector2)transform.position - from).normalized;
             Fx.Line(from, from + aim * 12f, .06f, .8f);
             for (int i = 0; i < 5; i++) Bullets.I.Fire(from + Vector2.up * ((i - 2) * .45f), aim * 3f, LevelDamage, false, .8f);
+            GameFeel.Instance.Curse(Card.Autosave, from + aim * 1.5f);
         }
         if (track) Track(room, fighting);
         Quarantine(room, fighting);
@@ -165,8 +195,20 @@ public sealed class RunPowers : MonoBehaviour
             bool taken = Bullets.Distance(token.at, _cursor.StrokeStart, _cursor.StrokeEnd) < .5f;
             token.view.enabled = token.until - Time.time > 1.2f || Mathf.Repeat(Time.time * 4f, 1f) < .5f;
             if (!taken && Time.time < token.until) continue;
-            if (taken) { _healed++; _cursor.Heal(T.RecycleHeal); }
-            else if (fighting) Bullets.I.Ring(token.at, 5, 2.4f, LevelDamage, Random.value);
+            if (taken)
+            {
+                _healed++;
+                RunHud.PowerHit(Card.Recycle);
+                _cursor.Heal(T.Fight.RecycleHeal);
+                room.Decay.Mend(token.at, 1.1f);
+                IngameUIManager.Instance.Refill(token.at, T.Fight.RecycleHeal);
+                GameFeel.Instance.Number(token.at + Vector2.up * .5f, T.Fight.RecycleHeal, NumberKind.Heal);
+            }
+            else if (fighting)
+            {
+                Bullets.I.Ring(token.at, 5, 2.4f, LevelDamage, Random.value);
+                GameFeel.Instance.Curse(Card.Recycle, token.at);
+            }
             Destroy(token.view.gameObject);
             _tokens.RemoveAt(i);
         }
@@ -200,6 +242,7 @@ public sealed class RunPowers : MonoBehaviour
             _zoneSpeed = new Vector2(-side, Random.value < .5f ? .6f : -.6f) * T.ZoneSpeed;
             _zone.enabled = true;
             Fx.Edge(_zone, true);
+            GameFeel.Instance.Curse(Card.Quarantine, _zone.transform.position);
         }
         Vector2 at = (Vector2)_zone.transform.position + _zoneSpeed * Time.deltaTime - centre;
         if (Mathf.Abs(at.x) > 5.6f) _zoneSpeed.x = -Mathf.Sign(at.x) * Mathf.Abs(_zoneSpeed.x);
@@ -207,7 +250,7 @@ public sealed class RunPowers : MonoBehaviour
         _zone.transform.position = centre + at;
         if (Time.time < _zoneHurt || Bullets.Distance(centre + at, _cursor.StrokeStart, _cursor.StrokeEnd) > T.ZoneSize * .5f) return;
         _zoneHurt = Time.time + .6f;
-        _cursor.TakeDamage(LevelDamage);
+        _cursor.TakeDamage(LevelDamage, "by.floor", _zone.transform);
     }
 
     private void HideZone()
@@ -227,6 +270,7 @@ public sealed class RunPowers : MonoBehaviour
             {
                 if (Bullets.Distance(enemy.transform.position, s.a, s.b) > enemy.HitRadius) continue;
                 _trailHit[enemy] = Time.time + T.TrackLife;
+                RunHud.PowerHit(Card.Track);
                 enemy.TakePower(T.TrackDamage, (s.b - s.a).normalized);
                 break;
             }
@@ -234,6 +278,7 @@ public sealed class RunPowers : MonoBehaviour
         if (!fighting || _trail.Count == 0 || (_mine += Time.deltaTime) < T.TrackMineEvery) return;
         _mine = 0;
         Bullets.I.Mine(_trail[0].a, LevelDamage);
+        GameFeel.Instance.Curse(Card.Track, _trail[0].a);
     }
 
     private void Orbit(Room room)
@@ -251,6 +296,7 @@ public sealed class RunPowers : MonoBehaviour
             {
                 if (_orbitHit.TryGetValue(enemy, out float next) && Time.time < next) return;
                 _orbitHit[enemy] = Time.time + T.OrbitTick;
+                RunHud.PowerHit(Card.Defrag);
                 enemy.TakePower(T.OrbitDamage, (enemy.transform.position - transform.position).normalized);
             });
         }

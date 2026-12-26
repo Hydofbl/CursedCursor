@@ -21,6 +21,31 @@ public static class AutoPlay
     private static int _shots, _hurt, _lastHealth;
     private static readonly HashSet<Room> Seen = new HashSet<Room>();
     public static readonly StringBuilder Log = new StringBuilder();
+    // 0 hunts. 1 leaves the enemies alone and cuts the first window that opens. 2 stands still and lets itself be killed.
+    public static int Mood { get => SessionState.GetInt(Key + ".Mood", 0); set => SessionState.SetInt(Key + ".Mood", value); }
+
+    private static readonly System.Reflection.BindingFlags Inside = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public |
+        System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance;
+
+    private static int _windows;
+    private static int Windows()
+    {
+        var ads = Object.FindFirstObjectByType<ArenaAds>();
+        return ads ? ((System.Collections.ICollection)typeof(ArenaAds).GetField("_ads", Inside).GetValue(ads)).Count : 0;
+    }
+
+    public static string Diary() => "\n" + Log;
+
+    private static Rect? Window()
+    {
+        var ads = Object.FindFirstObjectByType<ArenaAds>();
+        if (!ads) return null;
+        var list = (System.Collections.IList)typeof(ArenaAds).GetField("_ads", Inside).GetValue(ads);
+        return list.Count == 0 ? null : (Rect)list[0].GetType().GetMember("Area", Inside)[0].Get(list[0]);
+    }
+
+    private static object Get(this System.Reflection.MemberInfo member, object from) =>
+        member is System.Reflection.FieldInfo field ? field.GetValue(from) : ((System.Reflection.PropertyInfo)member).GetValue(from);
 
     static AutoPlay() => EditorApplication.update += Tick;
 
@@ -75,7 +100,7 @@ public static class AutoPlay
         if (!cursor || !DungeonController.Instance || !DungeonController.Instance.CurrentRoom) return Vector2.zero;
         var room = DungeonController.Instance.CurrentRoom;
         if (cursor.CursorHealth < _lastHealth) _hurt++;
-        if (cursor.CursorHealth < 50) cursor.Heal(200);
+        if (Mood != 2 && cursor.CursorHealth < 50) cursor.Heal(200);
         _lastHealth = cursor.CursorHealth;
         if (room != _room)
         {
@@ -88,6 +113,9 @@ public static class AutoPlay
             Seen.Add(room);
             Log.AppendLine($"{UnityEngine.SceneManagement.SceneManager.GetActiveScene().name} {room.Role} waves [{string.Join("|", room.Waves)}]");
         }
+        int windows = Windows();
+        if (windows > _windows) { Log.AppendLine("  window opened"); _shot = Mathf.Min(_shot, Time.time + 1f); }
+        _windows = windows;
         string happening = VirusDirector.Showing;
         if (happening != _event) { _event = happening; _eventShot = happening == "" ? float.MaxValue : Time.time + 1.2f; if (happening != "") Log.AppendLine("  event " + happening); }
         if (Time.time > _eventShot) { _eventShot = Time.time + 1.5f; Shoot("event_" + happening); }
@@ -97,7 +125,17 @@ public static class AutoPlay
         Vector2 centre = room.transform.position, goal;
         float speed = 14f;
         var enemy = BaseEnemyManager.Nearest(room, _at, 50f, null);
-        if (enemy)
+        if (enemy && Mood == 2) goal = enemy.transform.position + Vector3.right * 1.4f;
+        else if (enemy && Mood == 1 && room.Role != RoomRole.Start && happening != "Blue" && happening != "Crop")
+        {
+            // Waits a moment in front of the window, then cuts right through it, again and again.
+            var window = Window();
+            goal = window.HasValue ? window.Value.center + new Vector2(_side * (window.Value.width * .5f + 1.1f), 0f) : centre + new Vector2(Mathf.Sin(Time.time * 1.3f) * 3f, Mathf.Cos(Time.time * .9f) * 1.5f);
+            speed = window.HasValue ? 26f : 4f;
+            if (window.HasValue && Vector2.Distance(_at, goal) < .3f && Time.time > _next) { _side = -_side; _next = Time.time + 1.1f; }
+            if (window.HasValue && Vector2.Distance(_at, goal) < .3f) speed = 0f;
+        }
+        else if (enemy)
         {
             Vector2 body = enemy.transform.position;
             goal = body + new Vector2(_side * 1.9f, _side * .7f);

@@ -23,8 +23,7 @@ public sealed class VirusDirector : MonoBehaviour
     private Event _plan, _last, _beforeLast, _lastLong;
     private int _longs, _beats, _wave, _health;
     private bool _busy, _longRunning, _wasLong;
-    private float _quiet, _waveAge, _still, _calm, _shiver = 2f, _fidget, _gap, _doorWait;
-    private int _lies;
+    private float _quiet, _waveAge, _still, _calm, _shiver = 2f, _gap, _doorWait;
     private bool _knocked;
     private Vector2 _stillAt;
 
@@ -35,8 +34,11 @@ public sealed class VirusDirector : MonoBehaviour
     private static int Level => VirusTuning.LevelIndex;
     private static float Tick => CursorManager.CombatActive ? Time.deltaTime : 0f;
     private static Vector2 Pointer => CursorManager.Instance.StrokeEnd;
-    // For the test bot: which events are on the screen right now
-    public static string Showing => !_instance ? "" : (_instance._busy ? _instance._last.ToString() : "") + (_instance._longRunning ? _instance._lastLong.ToString() : "");
+    private static readonly string[] Names = System.Enum.GetNames(typeof(Event));
+    private static readonly string[] Killers = { null, "by.select", "by.cards", "by.swarm", null, "by.blue", "by.crop" };
+    // The one event on the screen right now. No window opens beside it, and the test bot reads it.
+    public static string Showing => !_instance ? "" : _instance._busy ? Names[(int)_instance._last] :
+        _instance._longRunning || _instance._bar != null ? Names[(int)_instance._lastLong] : "";
     private static bool Reduced => !GameFeel.IsScreenShakeOn;
 
     internal static void Attach() => _instance = new GameObject("Virus Director").AddComponent<VirusDirector>();
@@ -83,10 +85,9 @@ public sealed class VirusDirector : MonoBehaviour
         var room = DungeonController.Instance.CurrentRoom;
         if (room != _room)
         {
-            StopAll();
+            StopAll(false);
             _room = room;
-            _beats = _wave = _lies = 0;
-            _fidget = VirusTuning.I.LabelEvery[Level] * .5f;
+            _beats = _wave = 0;
             _knocked = false;
             _doorWait = 0f;
             _quiet = T.Quiet[Level] * .5f;
@@ -97,7 +98,7 @@ public sealed class VirusDirector : MonoBehaviour
         bool fighting = room.Status != RoomStatus.cleared && room.SpawnedEnemyCount > 0;
         if (!fighting)
         {
-            if (room.Status == RoomStatus.cleared && (_busy || _longRunning)) StopAll();
+            if (room.Status == RoomStatus.cleared && (_busy || _longRunning)) StopAll(true);
             _calm = VirusTuning.I.ClearSilence;
             if (room.Status == RoomStatus.cleared) PointOut(room);
             return;
@@ -106,20 +107,26 @@ public sealed class VirusDirector : MonoBehaviour
         _calm = 0f;
         if (room.Wave != _wave) { _wave = room.Wave; _waveAge = 0f; }
         _waveAge += Time.deltaTime;
+        // The crash screen is the floor: never together with burning tiles. Such a room gets the closing picture, or nothing.
+        if (_plan == Event.Blue && (room.transform.Find("Rot") || room.transform.Find("Pulse"))) _plan = _lastLong = Level >= 2 ? Event.Crop : Event.None;
         int health = CursorManager.Instance.CursorHealth;
-        if (health < _health) _quiet = Mathf.Max(_quiet, 2f);
+        if (health < _health && _health != int.MaxValue)
+        {
+            _quiet = Mathf.Max(_quiet, 2f);
+            _laugh = LaughTime;
+        }
         _health = health;
 
-        Presence();
+        if (!GameFeel.BossAlone) Presence();
         if (room.Role is RoomRole.Guardian or RoomRole.Start or RoomRole.Card) return;
-        if (_plan != Event.None && !_longRunning && _waveAge > 1f && (_plan != Event.Install || _wave >= 2))
+        if (_plan != Event.None && !_longRunning && !_busy && _waveAge > 1f && (_plan != Event.Install || _wave >= 2))
         {
             _longRunning = true;
-            StartCoroutine(_plan == Event.Install ? Install() : _plan == Event.Blue ? BlueRoom() : Crop());
+            StartCoroutine(Long(_plan));
             _plan = Event.None;
             _quiet = T.Quiet[Level];
         }
-        if (_busy || _beats >= T.BeatsPerRoom[Level] || _waveAge < 2.5f || (_longRunning && Level < 2)) return;
+        if (_busy || _beats >= T.BeatsPerRoom[Level] || _waveAge < 2.5f || _longRunning || _bar != null) return;
         bool weak = IngameUIManager.Instance && health <= 25;
         _quiet -= Time.deltaTime * (weak ? .5f : 1f);
         if (_quiet > 0f || Bullets.I.Count > 70) return;
@@ -148,6 +155,13 @@ public sealed class VirusDirector : MonoBehaviour
         StartCoroutine(Beat(_last));
     }
 
+    private IEnumerator Long(Event kind)
+    {
+        yield return kind == Event.Install ? Install() : kind == Event.Blue ? BlueRoom() : Crop();
+        _longRunning = false;
+        _quiet = T.Quiet[Level];
+    }
+
     private IEnumerator Beat(Event kind)
     {
         float slow = Introduce(kind);
@@ -165,27 +179,24 @@ public sealed class VirusDirector : MonoBehaviour
         return Seen.Contains(kind) ? 1f : 1.5f;
     }
 
-    private void Hurt(Event kind)
+    private void Hurt(Event kind, Transform source = null)
     {
         _hits[(int)kind]++;
         int damage = VirusTuning.I.LevelDamage[Level];
-        CursorManager.Instance.TakeDamage(Seen.Contains(kind) ? damage : damage / 2);
+        CursorManager.Instance.TakeDamage(Seen.Contains(kind) ? damage : damage / 2, Killers[(int)kind], source);
     }
 
-    private void Pay(int coins, Vector2 at)
-    {
-        coins = CursorManager.Instance.ApplyCoinGain(coins);
-        GameDataManager.Instance.AddCoin(coins);
-        for (int i = 0; i < 3; i++) Fx.Coin(at, i < 2 ? coins / 3 : coins - coins / 3 * 2);
-    }
-
-    private void StopAll()
+    // won: the last enemy fell. A setup that was still running stops where it is.
+    private void StopAll(bool won)
     {
         StopAllCoroutines();
-        for (int i = _live.Count - 1; i >= 0; i--) Leave(_live[i]);
+        var bar = won ? _bar : null;
+        for (int i = _live.Count - 1; i >= 0; i--) if (bar == null || _live[i] != bar.Root) Leave(_live[i]);
         if (_room) _room.Kept = Room.FullArena;
         _busy = _longRunning = false;
-        _handTask = false;
+        _bar = null;
+        Free();
+        if (bar != null) StartCoroutine(Half(bar));
     }
 
     // ---------------------------------------------------------------- drawing helpers
@@ -241,15 +252,15 @@ public sealed class VirusDirector : MonoBehaviour
         view.size = size;
     }
 
-    internal static TextMeshPro Text(Transform parent, string text, Color color, string layer, int order, Vector2 at, Vector2 size, float points, TextAlignmentOptions align)
+    internal static TextMeshPro Text(Transform parent, string text, Color color, string layer, int order, Vector2 at, Vector2 size, float points, TextAlignmentOptions align, bool bold = true)
     {
         var label = new GameObject("Text").AddComponent<TextMeshPro>();
         label.transform.SetParent(parent, false);
         label.transform.localPosition = at;
         label.rectTransform.sizeDelta = size;
-        label.font = IngameUIManager.Instance.HudFont;
+        // The real bold cut, so nothing is made bold a second time.
+        label.font = bold ? UiKit.Head(IngameUIManager.Instance.HudFont) : IngameUIManager.Instance.HudFont;
         label.fontSize = points;
-        label.fontStyle = FontStyles.Bold;
         label.alignment = align;
         label.color = color;
         label.text = text;
@@ -276,7 +287,7 @@ public sealed class VirusDirector : MonoBehaviour
         return false;
     }
 
-    private static bool Cutting => CursorManager.Instance.StrokeSpeed > 5f && !CursorManager.Instance.IsBlunt &&
+    private static bool Cutting => CursorManager.Instance.StrokeSpeed > 5f &&
         CursorManager.Instance.StrokeStart != CursorManager.Instance.StrokeEnd;
 
     // ---------------------------------------------------------------- short events
@@ -284,12 +295,12 @@ public sealed class VirusDirector : MonoBehaviour
     // She drags a selection box over the player and deletes whatever is inside, her own side too.
     private IEnumerator Select(float slow)
     {
-        if (Level >= 2) StartCoroutine(SelectBox(slow, .6f));
-        yield return SelectBox(slow, 0f);
-        if (Level >= 2) yield return Wait(.7f);
+        // She has one pointer: the second box starts when it has let go of the first.
+        if (Level >= 2) StartCoroutine(SelectBox(slow, 0f, false));
+        yield return SelectBox(slow, Level >= 2 ? .65f + .8f * slow : 0f, true);
     }
 
-    private IEnumerator SelectBox(float slow, float delay)
+    private IEnumerator SelectBox(float slow, float delay, bool last)
     {
         yield return Wait(delay);
         Vector2 size = Vector2.Lerp(T.SelectSmall, T.SelectLarge, Level / 3f);
@@ -298,9 +309,8 @@ public sealed class VirusDirector : MonoBehaviour
         Vector2 corner = centre + new Vector2(-size.x, size.y) * .5f;
         var root = Root("Selection");
         Vector2 world = root.transform.position;
-        _handTask = true;
-        _handGoal = world + corner;
-        yield return Wait(.4f);
+        yield return Reach(world + corner, Look.Cross, "tip.select", "cursor.cur");
+        _drag = true;
         var fill = Quad(root.transform, Warn, "Background", 6, corner, Vector2.zero);
         var edges = new SpriteRenderer[4];
         for (int i = 0; i < 4; i++) edges[i] = Quad(root.transform, Night, "Foreground", 3, corner, Vector2.zero);
@@ -318,6 +328,7 @@ public sealed class VirusDirector : MonoBehaviour
             if (t < grow + .1f) _handGoal = world + corner + new Vector2(now.x, -now.y);
             yield return null;
         }
+        if (last) { Click(); Hold(Look.No, "tip.delete", "cursor.cur"); }
         Frame(edges, centre, size, .14f, Red);
         fill.color = new Color32(238, 34, 43, 190);
         LevelAudio.Instance.PlayEnemyDash();
@@ -331,13 +342,13 @@ public sealed class VirusDirector : MonoBehaviour
         bool hit = false;
         for (float t = 0f; t < .15f; t += Tick)
         {
-            if (!hit && Crosses(area, Local(CursorManager.Instance.StrokeStart), Local(Pointer))) { hit = true; Hurt(Event.Select); }
+            if (!hit && Crosses(area, Local(CursorManager.Instance.StrokeStart), Local(Pointer))) { hit = true; Hurt(Event.Select, last ? _hand : null); }
             yield return null;
         }
         _room.Decay.Break(world + centre, size.y * .6f);
         for (int i = 0; i < 4; i++)
             Fx.Shards(world + centre + new Vector2((i % 2 - .5f) * size.x, (i / 2 - .5f) * size.y) * .7f, Purple, 4, Vector2.zero, 4f);
-        _handTask = false;
+        if (last) Free();
         Leave(root);
     }
 
@@ -353,8 +364,10 @@ public sealed class VirusDirector : MonoBehaviour
     // Copies of a pointer turn towards the real one and fly through the place where it stood.
     private IEnumerator Swarm(float slow)
     {
+        yield return Reach(ByHedge(), Look.Move, "tip.move", "cursor.cur");
         if (Level == 3) StartCoroutine(SwarmRing(slow, .9f, 22.5f));
         yield return SwarmRing(slow, 0f, 0f);
+        Free();
         if (Level == 3) yield return Wait(.9f);
     }
 
@@ -417,7 +430,7 @@ public sealed class VirusDirector : MonoBehaviour
                 views[i].localPosition = at;
                 views[i].localScale = new Vector3(scale * (own ? 1.2f : .85f), scale * (own ? .85f : 1.2f), 1f);
                 looks[i].color = Red;
-                if (!hit && Bullets.Distance((Vector2)views[i].position, CursorManager.Instance.StrokeStart, Pointer) < .29f) { hit = true; Hurt(Event.Swarm); }
+                if (!hit && Bullets.Distance((Vector2)views[i].position, CursorManager.Instance.StrokeStart, Pointer) < .29f) { hit = true; Hurt(Event.Swarm, views[i]); }
             }
             yield return null;
         }
@@ -442,8 +455,7 @@ public sealed class VirusDirector : MonoBehaviour
             speed.y = Mathf.Abs(speed.y) * .84f;
         }
         int step = Mathf.RoundToInt(T.CardCopyEvery / dt);
-        _handTask = true;
-        _handGoal = (Vector2)root.transform.position + path[0];
+        yield return Reach((Vector2)root.transform.position + new Vector2(Mathf.Clamp(path[0].x, -6.9f, 6.9f), path[0].y), Look.Move, "tip.move", "cards.dll");
         var dots = new List<SpriteRenderer>(path.Count / step + 1);
         for (int i = 0; i < path.Count; i += step) dots.Add(Quad(root.transform, Warn, "Background", 6, path[i], Vector2.one * .2f));
         float wait = .9f * slow;
@@ -453,7 +465,8 @@ public sealed class VirusDirector : MonoBehaviour
                 dots[i].transform.localScale = Vector3.one * Mathf.Max(0f, Back((t - i * .4f / dots.Count) / .2f) * (Pulse(t - i * .03f) ? 1.25f : .85f));
             yield return null;
         }
-        _handTask = false;
+        Click();
+        Free();
         var card = Card(root.transform, false);
         var copies = new List<(Transform View, Vector2 At, float Born)>(dots.Count);
         LevelAudio.Instance.PlayProjectileThrow();
@@ -474,7 +487,7 @@ public sealed class VirusDirector : MonoBehaviour
                     if (Cutting && Bullets.Distance((Vector2)card.position, CursorManager.Instance.StrokeStart, Pointer) < .55f)
                     {
                         GameFeel.Instance.PlayBlocked(card.position, CursorManager.Instance.MoveDirection);
-                        Pay(T.CardCoins, card.position);
+                        RoomLayout.Pay(T.CardCoins, card.position, 3);
                         foreach (var copy in copies) if (copy.View) Fx.Shards(copy.View.position, Purple, 4, Vector2.zero, 4f);
                         break;
                     }
@@ -500,7 +513,7 @@ public sealed class VirusDirector : MonoBehaviour
                 if (_room.Layout && _room.Layout.Solid((Vector2)root.transform.position + copy.At, 0f)) continue;
                 if (Bullets.Distance((Vector2)root.transform.position + copy.At, CursorManager.Instance.StrokeStart, Pointer) >= .45f) continue;
                 nextHurt = t + 1f;
-                Hurt(Event.Solitaire);
+                Hurt(Event.Solitaire, copy.View);
             }
             yield return null;
         }
@@ -538,13 +551,33 @@ public sealed class VirusDirector : MonoBehaviour
 
     // ---------------------------------------------------------------- events that last a room
 
+    private sealed class Bar
+    {
+        public GameObject Root;
+        public TextMeshPro Percent, Left, Right;
+        public SpriteRenderer[] Cells;
+        // Seconds the result has been read. Below zero while the setup still runs.
+        public float Read = -1f;
+    }
+
+    private Bar _bar;
+    private static readonly Color32 Running = new(122, 44, 196, 255), Stopped = new(92, 88, 110, 255), DeepRed = new(150, 16, 26, 255);
+
     // She installs herself. The bar hangs at 99 percent, which is the last chance.
     private IEnumerator Install()
     {
         Introduce(Event.Install);
-        var root = Root("Install");
         const float height = 3.15f;
-        root.transform.position += Vector3.up * height;
+        Vector2 place = (Vector2)_room.transform.position + Vector2.up * height;
+        yield return Reach(place + new Vector2(-2.3f, -.05f), Look.Arrow, "tip.install", "hansette.exe");
+        Hold(Look.Wait, "tip.install", "hansette.exe");
+        var root = Root("Install");
+        root.transform.position = place;
+        // One window, in front of the hedges and their flowers.
+        var group = root.AddComponent<UnityEngine.Rendering.SortingGroup>();
+        group.sortingLayerName = "Foreground";
+        group.sortingOrder = 7;
+        Quad(root.transform, new Color32(42, 15, 69, 255), "Foreground", 2, new Vector2(0f, .16f), new Vector2(5.45f, 1.25f));
         Vector2 size = new(5.26f, .7f);
         // A real setup window. Whoever installs here is Hansette, so it is purple in every level.
         var window = Plate(root.transform, "ds_mini frame", UiKit.FrameBorder, .46f, "Foreground", 3, new Vector2(0f, .16f), new Vector2(5.59f, 1.39f));
@@ -554,15 +587,25 @@ public sealed class VirusDirector : MonoBehaviour
         const int blocks = 20;
         var cells = new SpriteRenderer[blocks];
         for (int i = 0; i < blocks; i++)
-            cells[i] = Quad(root.transform, new Color32(163, 73, 245, 255), "Foreground", 6, new Vector2((i + .5f - blocks * .5f) * .259f, 0f), new Vector2(.204f, .556f));
-        var label = Text(root.transform, "", Snow, "Foreground", 6, new Vector2(-1.05f, .645f), new Vector2(3.2f, .3f), 2.4f, TextAlignmentOptions.Left);
-        var order = Text(root.transform, Localization.Get("event.install.cut"), Snow, "Foreground", 6, new Vector2(1.33f, .645f), new Vector2(2.6f, .3f), 2.4f, TextAlignmentOptions.Right);
+            cells[i] = Quad(root.transform, Running, "Foreground", 6, new Vector2((i + .5f - blocks * .5f) * .259f, 0f), new Vector2(.204f, .556f));
+        // Left what a cut brings, right what happens without one.
+        int coins = CursorManager.Instance.ApplyCoinGain(T.InstallCoins);
+        var bar = _bar = new Bar
+        {
+            Root = root,
+            Cells = cells,
+            Percent = Text(root.transform, "", Snow, "Foreground", 8, Vector2.zero, new Vector2(5f, .4f), 2.6f, TextAlignmentOptions.Center),
+            Left = Text(root.transform, Localization.Format("event.install.cut", coins), Snow, "Foreground", 8, new Vector2(-1.75f, .645f), new Vector2(1.8f, .3f), 2.4f, TextAlignmentOptions.Left),
+            Right = Text(root.transform, Localization.Get("event.install.full"), Snow, "Foreground", 8, new Vector2(1f, .645f), new Vector2(3.3f, .3f), 2.4f, TextAlignmentOptions.Right)
+        };
         float value = T.InstallStart, hold = 0f, cut = 0f, shake = 0f, age = 0f;
         int shown = -1;
+        bool watching = true;
         while (true)
         {
             float dt = Tick;
             age += dt;
+            if (watching && age > 1.4f) { watching = false; Free(); }
             if (value < 99f) value = Mathf.Min(99f, value + T.InstallFill * dt);
             else if ((hold += dt) >= T.InstallHold) break;
             cut -= dt;
@@ -578,10 +621,12 @@ public sealed class VirusDirector : MonoBehaviour
                 Fx.Shards(Pointer, Purple, 5, CursorManager.Instance.MoveDirection, 4f);
                 if (value <= 0f)
                 {
-                    Pay(T.InstallCoins, root.transform.position);
+                    if (watching) Free();
+                    RoomLayout.Pay(T.InstallCoins, root.transform.position, 3, null, true);
                     Fx.Shards(root.transform.position, Purple, 14, Vector2.zero, 7f);
-                    Seen.Add(Event.Install);
-                    Leave(root);
+                    Result(bar, Localization.Format("event.install.won", coins), Color.clear);
+                    RunHud.Say("install.won");
+                    yield return Read(bar);
                     yield break;
                 }
             }
@@ -593,7 +638,7 @@ public sealed class VirusDirector : MonoBehaviour
             {
                 bool on = value > i * 100f / blocks;
                 cells[i].enabled = on;
-                cells[i].color = stuck ? Pulse(hold) ? Warn : Red : new Color32(163, 73, 245, 255);
+                cells[i].color = stuck ? Pulse(hold) ? DeepRed : Red : Running;
                 // A small wave runs through the blocks, the way the old bars did.
                 float wave = Mathf.Max(0f, Mathf.Sin(age * 5f - i * .45f));
                 cells[i].transform.localScale = new Vector3(1f, .84f + .16f * wave, 1f);
@@ -601,27 +646,93 @@ public sealed class VirusDirector : MonoBehaviour
             int percent = Mathf.FloorToInt(value);
             if (percent != shown)
             {
-                label.text = string.Format(Localization.Get("event.install"), shown = percent);
-                order.text = Localization.Get(stuck ? "event.install.last" : "event.install.cut");
+                bar.Percent.text = Localization.Format("event.install", shown = percent);
+                bar.Right.text = Localization.Get(stuck ? "event.install.last" : "event.install.full");
             }
             yield return null;
         }
+        // It is full: no money, and what the right side promised.
+        Result(bar, Localization.Get("event.install.done"), DeepRed);
+        RunHud.Say("install.done");
         Vector2 mouth = (Vector2)_room.transform.position + Vector2.up * 2.3f;
         Glitch.Kick(.8f, .4f);
         for (int i = 0; i < 2; i++)
         {
-            Bullets.I.Ring(mouth, 18, 2.7f, VirusTuning.I.LevelDamage[Level], i * .5f);
+            Bullets.I.Ring(mouth, 18, 2.7f, VirusTuning.I.LevelDamage[Level], i * .5f, false, new Shooter(ShotShape.Cross, _hand));
             _room.Decay.Pulse(.2f);
             yield return Wait(.6f);
+            bar.Read += .6f;
         }
         if (_room.SpawnedEnemyCount > 0) _room.Reinforce(EnemyKind.Runt, mouth);
+        yield return Read(bar);
+    }
+
+    // The enemies were faster than the setup.
+    private IEnumerator Half(Bar bar)
+    {
+        _bar = bar;
+        if (bar.Read < 0f)
+        {
+            int coins = VirusTuning.I.Fight.InstallHalf;
+            Result(bar, Localization.Format("event.install.half", CursorManager.Instance.ApplyCoinGain(coins)), Stopped);
+            RoomLayout.Pay(coins, bar.Root.transform.position, 2, null, true);
+        }
+        // The upper door hangs its sign where the window stands.
+        var t = VirusTuning.I.Fight;
+        float until = Mathf.Max(bar.Read, t.InstallWon);
+        foreach (var door in _room.DoorList)
+            if (door.type == Door.DoorType.top) door.KeepSign(until - bar.Read + t.InstallFall);
+        yield return Read(bar, until);
+    }
+
+    private static void Result(Bar bar, string text, Color cells)
+    {
+        bar.Read = 0f;
+        bar.Left.text = bar.Right.text = "";
+        bar.Percent.text = text;
+        bar.Root.transform.localRotation = Quaternion.identity;
+        foreach (var cell in bar.Cells)
+        {
+            cell.color = cells;
+            cell.transform.localScale = Vector3.one;
+        }
         Seen.Add(Event.Install);
-        Leave(root);
+    }
+
+    // Every ending stays long enough to be read.
+    private IEnumerator Read(Bar bar, float until = -1f)
+    {
+        var body = bar.Root.transform;
+        var pop = new Spring { Value = -.12f * Juice.Motion };
+        if (until < 0f) until = VirusTuning.I.Fight.InstallResult;
+        for (; bar.Read < until; bar.Read += Time.deltaTime)
+        {
+            float squash = pop.Step(0f, 4f, .4f, Time.deltaTime);
+            body.localScale = new Vector3(1f - squash * .4f, 1f + squash, 1f);
+            yield return null;
+        }
+        // Crumpled in three grips, then it falls out of the hedge.
+        Vector2 from = body.position;
+        float whole = VirusTuning.I.Fight.InstallFall;
+        Sfx.Play(Sound.Pop, .3f, .7f);
+        for (float t = 0f; t < whole && !Reduced; t += Time.deltaTime)
+        {
+            float k = t / whole, grip = Mathf.Min(3f, Mathf.Floor(k * 6f) + 1f) / 3f, fall = Mathf.InverseLerp(.4f, 1f, k);
+            body.position = from + Vector2.down * (2.2f * fall * fall) + Vector2.up * (.25f * Mathf.Sin(Mathf.Min(1f, k / .4f) * Mathf.PI));
+            body.localScale = new Vector3(1f - .7f * grip, 1f - .35f * grip, 1f) * (1f - .6f * fall * fall);
+            body.localRotation = Quaternion.Euler(0f, 0f, (grip < .5f ? 7f : grip < .9f ? -9f : 5f) - 50f * fall * fall);
+            yield return null;
+        }
+        bar.Root.SetActive(false);
+        Fx.Puffs(body.position, 0f, .7f);
+        _bar = null;
+        Leave(bar.Root);
     }
 
     // The crash screen becomes the floor. Selected lines burn, two free lines always touch.
     private IEnumerator BlueRoom()
     {
+        yield return Reach((Vector2)_room.transform.position + new Vector2(-6.6f, 3.1f), Look.No, "tip.delete", "system32");
         var root = Root("Blue");
         const int columns = 14;
         var sweep = new SpriteRenderer[columns];
@@ -642,6 +753,7 @@ public sealed class VirusDirector : MonoBehaviour
             string line = i == 0 ? Localization.Get("event.blue") : Localization.Get("event.blueLine") + "    0x0000" + (0xC0 + i * 13).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
             texts[i] = Text(root.transform, line, new Color32(206, 216, 255, 255), "Background", 7, new Vector2(i == 0 ? .3f : 1.7f, y), new Vector2(i == 0 ? 11.8f : 9f, 1f), 4.4f, TextAlignmentOptions.Left);
         }
+        Free();
         yield return Wait(1.8f);
         var chosen = new bool[5];
         while (true)
@@ -656,7 +768,9 @@ public sealed class VirusDirector : MonoBehaviour
                 chosen[pick] = true;
                 left--;
             }
-            _handTask = true;
+            int first = System.Array.LastIndexOf(chosen, true);
+            yield return Reach((Vector2)root.transform.position + new Vector2(-7f, 3f - first * 1.5f), Look.Cross, "tip.select", "system32");
+            _drag = true;
             for (float t = 0f; t < T.LaneWarn; t += Tick)
             {
                 float open = Back(t / .3f);
@@ -670,7 +784,8 @@ public sealed class VirusDirector : MonoBehaviour
                 }
                 yield return null;
             }
-            _handTask = false;
+            Click();
+            Free();
             LevelAudio.Instance.PlayEnemyDash();
             bool hit = false;
             for (float t = 0f; t < T.LaneOn; t += Tick)
@@ -695,6 +810,9 @@ public sealed class VirusDirector : MonoBehaviour
     private IEnumerator Crop()
     {
         Introduce(Event.Crop);
+        Vector2 home = _room.transform.position;
+        yield return Reach(home + new Vector2(6.9f, 3.4f), Look.Cross, "tip.select", "IMG_0022.jpg");
+        Free();
         var root = Root("Crop");
         var bands = new SpriteRenderer[4];
         for (int i = 0; i < 4; i++) bands[i] = Quad(root.transform, Color.white, "Background", 6, Vector2.zero, Vector2.zero, "hazard_tile");
@@ -707,12 +825,15 @@ public sealed class VirusDirector : MonoBehaviour
             handles[i] = new GameObject("Handle").transform;
             handles[i].SetParent(root.transform, false);
             strength[i] = 3;
-            Quad(handles[i], Night, "Foreground", 3, Vector2.zero, new Vector2(.56f, .56f));
-            Quad(handles[i], Snow, "Foreground", 4, Vector2.zero, new Vector2(.4f, .4f));
+            // White, black, white: on dark hedges a plain white square looks like a missing picture.
+            Quad(handles[i], Snow, "Foreground", 3, Vector2.zero, new Vector2(.62f, .62f));
+            Quad(handles[i], Night, "Foreground", 4, Vector2.zero, new Vector2(.5f, .5f));
+            Quad(handles[i], Snow, "Foreground", 5, Vector2.zero, new Vector2(.26f, .26f));
         }
         int step = 0, last = Mathf.Min(T.CropSizes.Length - 1, Level == 3 ? 3 : 2);
         float clock = T.CropEvery - 2.5f, nextHurt = 0f, nextCut = 0f, time = 0f;
         Vector2 shown = T.CropSizes[0];
+        bool pulling = false;
         while (true)
         {
             float dt = Tick;
@@ -720,8 +841,17 @@ public sealed class VirusDirector : MonoBehaviour
             clock += dt;
             Vector2 kept = T.CropSizes[step];
             bool warning = step < last && clock > T.CropEvery - 1.5f;
+            if (warning && !pulling)
+            {
+                pulling = true;
+                Aim(home + kept, Look.Move, "tip.move", "IMG_0022.jpg");
+            }
+            else if (!warning && pulling) { pulling = false; Free(); }
             if (warning && clock >= T.CropEvery)
             {
+                pulling = false;
+                Click();
+                Free();
                 clock = 0f;
                 step++;
                 kept = T.CropSizes[step];
@@ -810,20 +940,12 @@ public sealed class VirusDirector : MonoBehaviour
             BaseEnemyManager.Shiver(_room, x + -Mathf.Min(0f, before) * 26f, x - _shiver * 26f);
             if (_shiver < -.7f) _shiver = t.ShiverEvery[Level];
         }
-        // The label of the virus meter says her name for a moment. Its number, health, coins and the boss never lie.
-        if (_lies >= t.LabelPerRoom[Level] || t.LabelEvery[Level] <= 0f) return;
-        _fidget -= Time.deltaTime;
-        if (_fidget > 0f || !free || _gap > 0f) return;
-        _fidget = t.LabelEvery[Level] * Random.Range(.8f, 1.2f);
-        _gap = t.PresenceGap;
-        _lies++;
-        RunHud.Lie(t.LabelTime);
     }
 
     // Nobody chose a door for a while: her hand comes out beside a real one and knocks twice.
     private void PointOut(Room room)
     {
-        if (_knocked || room.Role == RoomRole.Start || _handTask) return;
+        if (_knocked || room.Role == RoomRole.Start || _handTask || Herself) return;
         _doorWait += Time.deltaTime;
         if (_doorWait < VirusTuning.I.ClearSilence + VirusTuning.I.DoorHandAfter) return;
         _knocked = true;
@@ -833,95 +955,224 @@ public sealed class VirusDirector : MonoBehaviour
 
     private IEnumerator Knock(Door door)
     {
-        _handTask = true;
         var room = _room;
         Vector2 centre = room.transform.position, at = door.transform.position;
         bool wide = door.type == Door.DoorType.top || door.type == Door.DoorType.bottom;
         // Beside the badge, never on it.
         Vector2 inward = wide ? new Vector2(0f, Mathf.Sign(centre.y - at.y)) : new Vector2(Mathf.Sign(centre.x - at.x), 0f);
         Vector2 stand = at + inward * .5f + (wide ? Vector2.left * 1.9f : Vector2.up * 1.7f);
-        float time = VirusTuning.I.DoorHandTime;
-        if (Reduced) _handAt = stand;
-        for (float t = 0f; t < time && _room == room; t += Time.deltaTime)
-        {
-            float tap = Reduced || t < .5f || t > 1.1f ? 0f : Mathf.Abs(Mathf.Sin((t - .5f) / .3f * Mathf.PI)) * .4f;
-            _handGoal = stand - inward * tap;
-            yield return null;
-        }
-        _handTask = false;
+        yield return Reach(stand, Look.Arrow, null, null);
+        yield return Hold(.22f);
+        if (_room == room) Click();
+        yield return Hold(VirusTuning.I.DoorHandTime - .6f);
+        Free();
     }
 
+    private static IEnumerator Hold(float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Time.deltaTime) yield return null;
+    }
+
+    // ---------------------------------------------------------------- her pointer: as small as the player's, moved by a mouse
+
+    private enum Look { Arrow, Cross, Move, No, Wait }
+    private static readonly string[] Looks = { "hans_arrow", "hans_cross", "hans_move", "hans_no", "hans_wait" };
+    private const float LaughTime = .6f;
+
+    private readonly Sprite[] _looks = new Sprite[5];
     private Transform _hand;
-    private Vector2 _handAt, _handSpeed, _handGoal;
-    private bool _handTask;
-    private float _handSide = 1f, _handLag, _tap;
+    private SpriteRenderer _arrow, _tipEdge, _tipFill;
+    private TextMeshPro _tipText;
+    private Vector2 _handAt, _handGoal, _dashFrom, _dashTo;
+    // _drag: a button is held down, so the pointer sits exactly on what it pulls.
+    private bool _handTask, _drag;
+    // Her yellow box is wanted, and the moment from which nothing stands in its way.
+    private bool _tipOn;
+    private float _tipFrom;
+    private float _handSide = 1f, _handLag, _nextLook, _dashAge = 1f, _dashTime = 1f, _slapped, _laugh, _tipWide;
+    private Spring _press, _pushX, _pushY;
 
     private void BuildHand()
     {
-        _hand = new GameObject("Hansette's hand").transform;
+        _hand = new GameObject("Hansette's pointer").transform;
         _hand.SetParent(transform, false);
-        var arrow = Quad(_hand, Color.white, "Foreground", 12, Vector2.zero, Vector2.one);
-        arrow.drawMode = SpriteDrawMode.Simple;
-        arrow.sprite = VirusArt.Get("hansette_hand_r") ?? VirusArt.I.Pointer;
-        if (!VirusArt.Get("hansette_hand_r")) arrow.color = Purple;
-        // The drawn hand points with its upper left corner. Its name is written larger than the drawn tag.
-        bool own = VirusArt.Get("hansette_hand_r");
-        if (own) arrow.transform.localPosition = new Vector2(.5f, -.54f);
-        else arrow.transform.localScale = Vector3.one * (1.1f / arrow.sprite.bounds.size.y);
-        // Her purple block on the left is on everything she writes on.
-        var tag = _tag = Plate(_hand, "label_name", new Vector4(60, 28, 28, 28), .42f, "Foreground", 13, new Vector2(.95f, -.85f), new Vector2(1.5f, .42f));
-        Text(tag.transform, Localization.Get("hans.name"), Night, "Foreground", 14, new Vector2(.09f, 0f), new Vector2(1.1f, .34f), 2.1f, TextAlignmentOptions.Center);
-        _handAt = new Vector2(100f, 0f);
-        _arrow = arrow;
-        _arrowColor = arrow.color;
+        for (int i = 0; i < _looks.Length; i++) _looks[i] = VirusArt.Get(Looks[i]);
+        _arrow = Quad(_hand, Color.white, "Foreground", 12, Vector2.zero, Vector2.one);
+        _arrow.drawMode = SpriteDrawMode.Simple;
+        Wear(Look.Arrow);
+        // The yellow box of an old desktop: black line, plain letters.
+        _tipEdge = Quad(_hand, Color.black, "Foreground", 13, Vector2.zero, Vector2.one);
+        _tipFill = Quad(_hand, UiKit.Hint, "Foreground", 14, Vector2.zero, Vector2.one);
+        _tipText = Text(_hand, "", Color.black, "Foreground", 15, Vector2.zero, new Vector2(5f, .34f), 2.3f, TextAlignmentOptions.Center, false);
+        Tell(null, null);
+        _handAt = _dashFrom = _dashTo = _handGoal = new Vector2(100f, 0f);
     }
 
-    private SpriteRenderer _tag, _arrow;
-    private Color _arrowColor;
-    private float _solid = .5f, _slapped;
+    private void Wear(Look look)
+    {
+        var picture = _looks[(int)look] ? _looks[(int)look] : _looks[0];
+        _arrow.sprite = picture ? picture : VirusArt.I.Pointer;
+        _arrow.color = picture ? Color.white : Purple;
+        // The tip of the arrow is the place she points at. The other pictures point with their middle.
+        _arrow.transform.localPosition = picture == _looks[0] ? new Vector2(.18f, -.3f) : Vector2.zero;
+        _arrow.transform.localScale = Vector3.one * (picture ? Bullets.Native(picture) : .68f / _arrow.sprite.bounds.size.y);
+    }
 
-    // Waits outside the hedge at the player's height, about a second late.
+    private void Tell(string key, string file)
+    {
+        _tipOn = key != null;
+        _tipFrom = 0f;
+        _tipEdge.enabled = _tipFill.enabled = _tipText.enabled = false;
+        if (!_tipOn) return;
+        _tipText.text = Localization.Format(key, file);
+        _tipWide = _tipText.GetPreferredValues().x + .2f;
+        _tipEdge.size = new Vector2(_tipWide + .02f, .36f);
+        _tipFill.size = new Vector2(_tipWide, .34f);
+    }
+
+    private void Hold(Look look, string key, string file)
+    {
+        Wear(look);
+        Tell(key, file);
+    }
+
+    private void Aim(Vector2 goal, Look look, string key, string file)
+    {
+        _handTask = true;
+        _drag = false;
+        _handGoal = goal;
+        Hold(look, key, file);
+    }
+
+    // Everything she does starts here: she goes there, says what she is doing, and clicks.
+    private IEnumerator Reach(Vector2 goal, Look look, string key, string file)
+    {
+        Aim(goal, look, key, file);
+        for (float t = 0f; t < .45f && (_dashAge < _dashTime || (_dashTo - goal).sqrMagnitude > .01f); t += Time.deltaTime) yield return null;
+        Click();
+        yield return Hold(.06f);
+    }
+
+    private void Click()
+    {
+        _press.Speed += 9f * Juice.Motion;
+        Sfx.Play(Sound.Tick, .3f, 1.1f);
+    }
+
+    private void Free()
+    {
+        _handTask = _drag = false;
+        _nextLook = 0f;
+        if (_arrow) Hold(Look.Arrow, null, null);
+    }
+
+    // Beside the hedge, on the side where she already is.
+    private Vector2 ByHedge() => (Vector2)_room.transform.position + new Vector2(_handSide * 6.9f, Mathf.Clamp(Pointer.y - _room.transform.position.y, -3f, 3f));
+
+    // A wrist moves a mouse in one quick stroke, goes a little too far, comes back and rests.
+    private static float Stroke(float k, float over) => k < .72f
+        ? (1f + over) * Mathf.SmoothStep(0f, 1f, k / .72f)
+        : 1f + over * (1f - Mathf.SmoothStep(0f, 1f, (k - .72f) / .28f));
+
+    // In the last guardian room she stands there in person, so there is no pointer.
+    private bool Herself => _room && _room.Role == RoomRole.Guardian && Level == 3;
+
+    // Never beside a shot, a number or the sword.
+    private bool Crowded(Vector2 middle)
+    {
+        var t = VirusTuning.I.Fight;
+        Vector2 half = new(_tipWide * .5f, .17f), far = half + Vector2.one * t.TipFromShot, sword = Pointer - middle;
+        sword = new Vector2(Mathf.Max(0f, Mathf.Abs(sword.x) - half.x), Mathf.Max(0f, Mathf.Abs(sword.y) - half.y));
+        return sword.sqrMagnitude < t.TipFromSword * t.TipFromSword || Bullets.I.AnyIn(new Rect(middle - far, far * 2f)) ||
+            GameFeel.Instance.NumberNear(new Rect(middle - half, half * 2f), t.TipFromSword);
+    }
+
     private void MoveHand()
     {
         if (!_room) return;
         Vector2 centre = _room.transform.position;
+        bool gone = Herself || GameFeel.BossAlone;
+        if (_hand.gameObject.activeSelf == gone) _hand.gameObject.SetActive(!gone);
+        if (gone)
+        {
+            // Comes back in from outside.
+            _handAt = _handGoal = _dashFrom = _dashTo = centre + new Vector2(_handSide * 10.5f, 0f);
+            _dashAge = _dashTime = 1f;
+            _nextLook = 0f;
+            return;
+        }
+        var t = VirusTuning.I.Fight;
+        float dt = Time.deltaTime;
         if (!_handTask)
         {
-            _handLag = Mathf.Lerp(_handLag, Pointer.y - centre.y, 1f - Mathf.Exp(-1.6f * Time.deltaTime));
-            _tap += Time.deltaTime;
-            float tap = _quiet < 1.2f && _beats < T.BeatsPerRoom[Level] && !_busy ? Mathf.Abs(Mathf.Sin(_tap * 11f)) * .28f : 0f;
-            _handGoal = centre + new Vector2(_handSide * (7.75f - tap), Mathf.Clamp(_handLag, -3f, 3.4f) + Mathf.Sin(_tap * 1.7f) * .12f);
-            if (_room.Status == RoomStatus.cleared || _room.Role == RoomRole.Start) _handGoal.x = centre.x + _handSide * 10.5f;
-        }
-        else _handSide = Mathf.Sign(_handGoal.x - centre.x);
-        // Only watching: half there. Solid means she is doing something.
-        _solid = Mathf.MoveTowards(_solid, _handTask ? 1f : .75f, Time.deltaTime * 5f);
-        _arrow.color = new Color(_arrowColor.r, _arrowColor.g, _arrowColor.b, _solid);
-        if (Vector2.Distance(_handAt, centre) > 13f) _handAt = centre + new Vector2(_handSide * 10.5f, 0f);
-        float dt = Mathf.Min(Time.deltaTime, .025f);
-        // Cut across the hand: it jerks away and she has something to say about it.
-        var cursor = CursorManager.Instance;
-        if (Time.time > _slapped && cursor.StrokeSpeed > 14f && cursor.StrokeStart != cursor.StrokeEnd && Mathf.Abs(_handAt.x - centre.x) < 9f)
-        {
-            Vector2 way = cursor.StrokeEnd - cursor.StrokeStart, near = cursor.StrokeStart + way * Mathf.Clamp01(Vector2.Dot(_handAt - cursor.StrokeStart, way) / way.sqrMagnitude);
-            if ((near - _handAt).sqrMagnitude < .6f * .6f)
+            // Only watching: a small move now and then, about a second behind the player.
+            _handLag = Mathf.Lerp(_handLag, Pointer.y - centre.y, 1f - Mathf.Exp(-1.6f * dt));
+            if (Time.time >= _nextLook)
             {
-                _slapped = Time.time + 1.2f;
-                _handSpeed += way.normalized * (26f * Juice.Motion);
-                Fx.Shards(_handAt, Purple, 5, way.normalized, 4f);
-                Sfx.Play(Sound.Pop, .3f, 1.6f);
-                RunHud.Say("rage");
+                _nextLook = Time.time + Random.Range(.7f, 1.6f);
+                bool away = _room.Status == RoomStatus.cleared || _room.Role == RoomRole.Start;
+                // Leans in when she is about to do something.
+                bool soon = _quiet < 1.2f && _beats < T.BeatsPerRoom[Level] && !_busy && !_longRunning;
+                _handGoal = centre + new Vector2(_handSide * (away ? 10.5f : soon ? 7.2f : 7.7f), Mathf.Clamp(_handLag + Random.Range(-.3f, .3f), -3f, 3.4f));
             }
         }
-        const float frequency = 15f, damping = .72f;
-        _handSpeed += (frequency * frequency * (_handGoal - _handAt) - 2f * damping * frequency * _handSpeed) * dt;
-        _handAt += _handSpeed * dt;
-        _hand.position = _handAt;
-        // The name stays on the inner side, so the edge of the screen never cuts it.
-        _tag.transform.localPosition = new Vector2(Mathf.Abs(_handGoal.x - centre.x) > 9f ? .95f : Mathf.Min(.95f, 8.02f - (_handAt.x - centre.x)), -.85f);
-        _hand.rotation = Quaternion.Euler(0f, 0f, Mathf.Clamp(-_handSpeed.x * .9f, -16f, 16f));
-        _tag.transform.rotation = Quaternion.identity;
-        float stretch = Mathf.Clamp(_handSpeed.magnitude * .008f, 0f, .16f);
-        _hand.localScale = new Vector3(1f - stretch * .7f, 1f + stretch, 1f);
+        else _handSide = _handGoal.x < centre.x ? -1f : 1f;
+        if (Vector2.Distance(_handAt, centre) > 13f)
+        {
+            _handAt = _dashFrom = _dashTo = centre + new Vector2(_handSide * 10.5f, 0f);
+            _dashAge = _dashTime = 1f;
+        }
+        _dashAge += dt;
+        if (_drag || Reduced)
+        {
+            _handAt = _dashTo = _handGoal;
+            _dashAge = _dashTime;
+        }
+        else
+        {
+            if (_dashAge >= _dashTime + (_handTask ? t.HandPause * .3f : t.HandPause) && (_handGoal - _dashTo).sqrMagnitude > .01f)
+            {
+                _dashFrom = _handAt;
+                _dashTo = _handGoal;
+                _dashAge = 0f;
+                _dashTime = Mathf.Clamp(t.HandDash.x + Vector2.Distance(_dashFrom, _dashTo) * t.HandPerUnit, t.HandDash.x, Mathf.Max(t.HandDash.x, t.HandDash.y));
+            }
+            _handAt = Vector2.LerpUnclamped(_dashFrom, _dashTo, Stroke(Mathf.Clamp01(_dashAge / _dashTime), t.HandOver));
+        }
+        Slap(centre);
+        Vector2 at = _handAt + new Vector2(_pushX.Step(0f, 3f, .5f, dt), _pushY.Step(0f, 3f, .5f, dt));
+        if (_laugh > 0f)
+        {
+            // Five short shakes of the wrist.
+            float k = _laugh / LaughTime;
+            at.x += Mathf.Sin((1f - k) * 10f * Mathf.PI) * .11f * Mathf.Sqrt(k) * Juice.Motion;
+            _laugh -= dt;
+        }
+        _hand.position = at;
+        float press = Mathf.Clamp(_press.Step(0f, 7f, .5f, dt), -.4f, .4f);
+        _arrow.transform.localRotation = Quaternion.Euler(0f, 0f, press * 25f);
+        if (!_tipOn) return;
+        // Below the pointer, on the inner side of the screen.
+        bool flip = at.x - centre.x > 7.6f - _tipWide;
+        Vector2 tip = new((flip ? -1f : 1f) * (_tipWide * .5f + .2f), at.y - centre.y < -3f ? .5f : -.85f);
+        _tipEdge.transform.localPosition = _tipFill.transform.localPosition = _tipText.transform.localPosition = tip;
+        if (Crowded(at + tip)) _tipFrom = Time.time + .25f;
+        _tipEdge.enabled = _tipFill.enabled = _tipText.enabled = Time.time >= _tipFrom;
+    }
+
+    // Cut across the hand: it jerks away and she has something to say about it.
+    private void Slap(Vector2 centre)
+    {
+        var cursor = CursorManager.Instance;
+        if (Time.time < _slapped || cursor.StrokeSpeed < 14f || cursor.StrokeStart == cursor.StrokeEnd || Mathf.Abs(_handAt.x - centre.x) > 9f) return;
+        Vector2 way = cursor.StrokeEnd - cursor.StrokeStart, near = cursor.StrokeStart + way * Mathf.Clamp01(Vector2.Dot(_handAt - cursor.StrokeStart, way) / way.sqrMagnitude);
+        if ((near - _handAt).sqrMagnitude > .45f * .45f) return;
+        _slapped = Time.time + 1.2f;
+        way.Normalize();
+        _pushX.Speed += way.x * 22f * Juice.Motion;
+        _pushY.Speed += way.y * 22f * Juice.Motion;
+        Fx.Shards(_handAt, Purple, 5, way, 4f);
+        Sfx.Play(Sound.Pop, .3f, 1.6f);
+        RunHud.Say("rage");
     }
 }

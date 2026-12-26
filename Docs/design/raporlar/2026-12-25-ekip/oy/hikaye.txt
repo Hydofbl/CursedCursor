@@ -1,0 +1,32 @@
+1=b
+2=a
+3=a
+4=a
+5=b
+6=a
+7=a
+8=a
+9=c
+10=a
+11=b
+12=a
+13=a
+14=a
+15=c
+16=c
+17=b
+18=a
+19=b
+20=a
+21=a
+22=b
+23=a
+24=d
+25=a
+YENI=N1,N2,N8
+ITIRAZ K13: Zaferden sonra masaüstü temizlensin ama Hansette'nin simgesi kalsın; her şey temizlenirse "Ben de çıktım." boşa düşer.
+GEREKCE 5: Kendi c önerimden vazgeçtim; X ve Tamam ayrımı üç kesik kuralıyla çakışıyor, kalpli pencere "amacı neydi" sorusuna tek bakışta cevap veriyor.
+GEREKCE 11: Ada laneti 30-40 dakika fark etmedi; gücün üstüne sonradan açılan X'siz pencere laneti ayrı bir olay yapıyor.
+GEREKCE 16: Ada hem sözleri boş buldu hem kutu çizen Hansette'yi sevdi; iş önde olsun, söz yalnız oyuncunun yaptığına bağlı kalsın.
+GEREKCE 17: Virüsün girişi sözsüz görülüyor ve Sıraç'a yeni söz yazmak gerekmiyor; fotoğraf Sıraç'ın penceresinin içinde durursa "yalnız Sıraç açık" isteği de bozulmaz.
+GEREKCE 24: Ada "dosyalar oynayarak bulsun" dedi; bölümle artan kutu her dönüşte açmaya değer. Sıraç'a yazılan satır Ada onaylamadan girmesin.

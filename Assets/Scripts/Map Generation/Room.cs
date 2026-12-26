@@ -157,16 +157,19 @@ public class Room : MonoBehaviour
             if (!_pinned && DungeonController.Instance.HasKey) _pinned = RoomAtmosphere.PinFile(this);
         }
 
-        bool opened = false;
+        bool opened = false, waits = false;
         foreach (Door door in DoorList)
         {
             if (!door.gameObject.activeSelf) continue;
             bool was = door.IsOpen;
+            // The clean grass opens each door when it touches it.
+            float until = Decay && door.HasNextRoom ? Decay.Until(door.transform.position) : 0f;
+            if (until > 0f && !was) { door.OpenIn(until); waits = true; continue; }
             door.SetDoorStatus(true);
             opened |= door.IsOpen && !was;
         }
         if (opened) LevelAudio.Instance.PlayDoorOpen();
-        if (opened && _foughtAt > 0f && Time.time - _foughtAt < 7f) RunHud.Say("fast");
+        if ((opened || waits) && _foughtAt > 0f && Time.time - _foughtAt < 7f) RunHud.Say("fast");
     }
 
     public void CloseDoors()
@@ -200,7 +203,11 @@ public class Room : MonoBehaviour
     internal bool NextWave()
     {
         if (_wave >= Waves.Length) return false;
-        if (_wave == 0) Layout = RoomLayout.Build(this, VirusDirector.PlanRoom(this));
+        if (_wave == 0)
+        {
+            Layout = RoomLayout.Build(this, VirusDirector.PlanRoom(this));
+            ArenaAds.Ready(this);
+        }
         string wave = Waves[_wave];
         _spawnedEnemyCount = wave.Length;
         StartCoroutine(Spawn(wave, _wave++ > 0));
@@ -245,7 +252,7 @@ public class Room : MonoBehaviour
         {
             if (point.IsUsed || !point.SpawnPointTransform) continue;
             Vector2 at = point.SpawnPointTransform.position;
-            if (Layout && Layout.Solid(at, .7f)) continue;
+            if ((Layout && Layout.Solid(at, .7f)) || ArenaAds.Covers(at, .7f)) continue;
             Vector2 local = at - (Vector2)transform.position;
             if (Mathf.Abs(local.x) > Kept.x - .4f || Mathf.Abs(local.y) > Kept.y - .4f) continue;
             float distance = Vector2.Distance(at, CursorManager.Instance.transform.position);

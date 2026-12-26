@@ -1,0 +1,33 @@
+1=b
+2=a
+3=a
+4=b
+5=b
+6=a
+7=b
+8=a
+9=c
+10=a
+11=b
+12=a
+13=a
+14=a
+15=a
+16=c
+17=b
+18=a
+19=b
+20=a
+21=a
+22=a
+23=a
+24=c
+25=a
+YENI=N1,N5,N2
+ITIRAZ K4: Zincirin sonunda dökülen yığın ve zincirin sonraki adımı 3/4/5/6 sınırına takılmasın; yığın tek pencere sayılsın, yoksa Ada'nın sevdiği "Tamam'a bas, espri sürsün" yarıda kesilir.
+ITIRAZ K10: Beş kelime uğruna yanlış bilgi yazılmasın: kodda çift atılış yalnız odadaki bir avcıda, Kopyala'nın ikinci vuruşu yarı hasar; "İzin düşman keser" de "permission" diye okunuyor, "İmlecinin izi de keser" olsun.
+GEREKCE 4: Ada amacı ve kaç kesik kaldığını anlamadı; "Kapat (3)" hem ne yapacağını hem kaç kez yapacağını yazıyla söylüyor.
+GEREKCE 7: Gri odada yalnız kılıç ve vuran şey renkli kalınca "vuruldum" ve "beni bu vurdu" aynı karede okunuyor.
+GEREKCE 11: Kapatılamayan ikinci pencere laneti açıklamadan gösteriyor; Ada laneti 40 dakika sonra fark etmişti.
+GEREKCE 12: Kendi önerimden (BULAŞMA) vazgeçtim: hiçbir şeyi etkilemeyen sayıya ad vermek, anlamsız bir göstergeyi yalnız daha okunur yapar.
+GEREKCE 24: Kapatılan pencereler ilk açılışta boş kutu demek, Ada'nın şikâyeti buydu; komik dosyalar ilk tıklamada da dolu.

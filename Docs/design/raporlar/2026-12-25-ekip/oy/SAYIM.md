@@ -1,0 +1,47 @@
+# Oy sayımı (11 oy)
+- 1: b=11 
+- 2: a=11 
+- 3: a=9 b=2 
+- 4: a=8 b=3 
+- 5: b=10 a=1 
+- 6: a=11 
+- 7: a=7 c=3 b=1 
+- 8: a=11 
+- 9: c=10 a=1 
+- 10: a=10 c=1 
+- 11: b=6 c=3 d=1 a=1 
+- 12: a=11 
+- 13: a=11 
+- 14: a=11 
+- 15: a=6 c=5 
+- 16: c=11 
+- 17: b=10 a=1 
+- 18: a=11 
+- 19: b=11 
+- 20: a=9 b=2 
+- 21: a=11 
+- 22: a=6 b=5 
+- 23: a=10 b=1 
+- 24: a=9 d=1 c=1 
+- 25: b=7 a=4 
+- Yeni: N1=11 N8=10 N5=9 N2=3 
+
+## İtirazlar
+- malzeme.png'de klasör ve pencerenin greni kafa teninin 2-4 katı (medyan 5,5'e karşı 2,4 L2'de; 5,4'e karşı 1,3 L3'te; kutular elle seçildi), gren azaltılıp kafayla yan yana ölçülmeden oyuna girmesin.
+- bekçi) kalsın; alt çubuk adları da 20 px yerine en az 24 px olsun, yoksa Ada'nın "açıklayıcı değil" sözü sürer.
+- hikaye.txt:ITIRAZ K13: Zaferden sonra masaüstü temizlensin ama Hansette'nin simgesi kalsın; her şey temizlenirse "Ben de çıktım." boşa düşer.
+- sn üstü) ve yeniden geçmesi bir kesik sayılsın, yavaş bastırmak sayılmasın.
+- his.txt:ITIRAZ K8: Hasar yanıp sönmesi bugün saniyede 5 (D012 sınırı 3) ve beyaz kenar sönmediği için kılıç parlıyor; ikisi de bu maddeye girsin.
+- iki_b.txt:ITIRAZ K12: Temiz kalacaklar listesine nesnelerin beyaz kenarı da girsin; denememde kenara gren binince kirlendi, kenar altta ayrı ve ham çizilmeli.
+- iki_b.txt:ITIRAZ K16: Çubuk %100 dolarsa para verilmesin, yalnız "Kuruldu." yazsın; yoksa kaybetmek de ödül olur ve kesmenin amacı yine kaybolur.
+- konsept.txt:ITIRAZ K9: 20=b seçilirse kaydırma çubuğu duvarında "yarıçap aynı" kalamaz; parçalar bitişik görünür, aralarından geçilmesin diye çarpma alanı kapsül olmalı.
+- 14 olsun ve son pencereden sonra 2 sn sessizlik gelsin.
+- kurgu.txt:ITIRAZ K14: Dövüşte çıkan söz en çok 28 karakter olsun (metin raporundaki bazı sözler 45 karakteri geçiyor, dövüşte okumak 5,5 sn'den uzun sürer); uzun sözler masaüstüne kalsın.
+- kurgu.txt:ITIRAZ K16: Sonuç yazısı 1,2 sn değil 2,5 sn kalsın; "Kurulum iptal. +40 coin" 23 karakter, dövüşten yeni çıkan göz 1,2 sn'de okuyamaz.
+- 6 sınırına takılmasın; yığın tek pencere sayılsın, yoksa Ada'nın sevdiği "Tamam'a bas, espri sürsün" yarıda kesilir.
+- metin.txt:ITIRAZ K10: Beş kelime uğruna yanlış bilgi yazılmasın: kodda çift atılış yalnız odadaki bir avcıda, Kopyala'nın ikinci vuruşu yarı hasar; "İzin düşman keser" de "permission" diye okunuyor, "İmlecinin izi de keser" olsun.
+- tasarim.txt:ITIRAZ K7: Dosya odasının klasörleri bugün kapalı bir halka (RoomLayout şekil 6); klasör de duvar olacaksa halkada en az 110 px'lik bir açıklık bırakılmalı ya da "yalnız kırılabilenler halka olabilir" diye yazılmalı.
+- ui.txt:ITIRAZ K6: Oda bitince duvarlığı kalkan pencere aynı opak hâliyle kalırsa "dolu görünen geçiriyor" olur; o anda çerçevesi kesik çizgiye dönüp gölgesi kalkmalı.
+- ui.txt:ITIRAZ K15: Parça adları bugünkü 58 px çubuğa okunur boyda sığmaz; çubuk 72 px olmalı (20 px ad + 44 px içerik), yoksa ad yazma işi kâğıtta kalır.
+- yonetmen.txt:ITIRAZ K1: Eski açılışta yapımcı adları ve "Mağara Jam XP 2023" yazısı da var; 3 sn'de okunmaz, sahnedeki özgün 4 sn kalsın (tıkla geçilir).
+- yonetmen.txt:ITIRAZ K6: Opak pencere altındaki düşmanı saklar; inmeden 0,45-0,6 sn boş çerçeve görünmeli ve iniş altındaki düşmanları dışarı itmeli, yoksa görünmeyen yerden hasar gelir.

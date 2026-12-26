@@ -81,64 +81,9 @@ MonoBehaviour:
       u\u011Fra\u015Fman gerekebilir ;)"
     English: Seriously? Sirac is not that easy to reach. You might have to work for
       it ;)
-  - Key: readme.title
-    Turkish: "UYARI!!! HANSETTE V\u0130R\xDCS\xDC"
-    English: WARNING!!! HANSETTE VIRUS
   - Key: readme.heading
     Turkish: UYARI!
     English: WARNING!
-  - Key: readme.body
-    Turkish: "Foto\u011Fraflar\u0131n\u0131 kilitledim.\n\n\u0130mlecinle kilitleri
-      k\u0131r. Anahtar\u0131 bul, bek\xE7iyi yen.\n\nYard\u0131ma ihtiyac\u0131n
-      olursa kartlar\u0131mdan birini se\xE7. Bana k\xFC\xE7\xFCk bir izin vermen
-      yeter.\n\nHansette"
-    English: 'I locked your photos.
-
-
-      Swipe through the locks. Find the key
-      and beat the guardian.
-
-
-      Need help? Pick one of my cards. All I need
-      is a little permission.
-
-
-      Hansette'
-  - Key: tutorial.body
-    Turkish: "SALDIR\nT\u0131klama. \u0130mleci d\xFC\u015Fman\u0131n \xFCst\xFCnden
-      ge\xE7ir. Tekrar vurmak i\xE7in d\u0131\u015F\u0131na \xE7\u0131k.\n\nKA\xC7\nK\u0131rm\u0131z\u0131
-      olan her \u015Fey can yakar. Aralardan s\xFCz\xFCl.\n\nGEL\u0130\u015E\nAnahtar\u0131
-      bul, bek\xE7iyi yen. \xD6lsen de coin'lerin ve y\xFCkseltmelerin sende kal\u0131r.
-      Kartlar her oyunda s\u0131f\u0131rlan\u0131r."
-    English: 'ATTACK
-
-      Swipe through an enemy. No clicks needed. Move out before
-      you strike again.
-
-
-      DODGE
-
-      Everything red hurts. Slip through the
-      gaps.
-
-
-      GROW
-
-      Find the key and beat the guardian. Coins and upgrades
-      stay yours even if you die. Cards reset on each new run.'
-  - Key: logbook.start
-    Turkish: "Foto\u011Frafta ikimiz de \xE7\u0131km\u0131\u015F\u0131z."
-    English: "We\u2019re both in the photo."
-  - Key: logbook.body
-    Turkish: "\u0130lk kilit a\xE7\u0131ld\u0131. Beni h\xE2l\xE2 foto\u011Frafta
-      san\u0131yor."
-    English: "First lock open. They still think I\u2019m in the photo."
-  - Key: logbook.second
-    Turkish: "\u0130kinci kilit de a\xE7\u0131ld\u0131. Art\u0131k onun yerine yazabiliyorum."
-    English: Second lock open. Now I can type for them.
-  - Key: logbook.third
-    Turkish: "Bir kilit kald\u0131. Buradan tepeyi g\xF6rebiliyorum."
-    English: One lock left. I can see the hill from here.
   - Key: final.title
     Turkish: Ettesnah
     English: Ettesnah
@@ -224,24 +169,6 @@ MonoBehaviour:
   - Key: shop.too_late
     Turkish: "Art\u0131k \xE7ok ge\xE7"
     English: Too late now
-  - Key: recovery.lock
-    Turkish: "K\u0130L\u0130TL\u0130"
-    English: LOCKED
-  - Key: recovery.photo
-    Turkish: KURTARILDI
-    English: RECOVERED
-  - Key: recovery.promise
-    Turkish: "Kazan. Foto\u011Fraf\u0131n\u0131 geri vereyim."
-    English: "Win. I\u2019ll give your photo back."
-  - Key: recovery.more
-    Turkish: "Foto\u011Fraf\u0131 ald\u0131n. Ya di\u011Fer dosyalar\u0131n?"
-    English: You got the photo. What about your other files?
-  - Key: recovery.loss
-    Turkish: "Yine mi sen? Bir tur daha oynayal\u0131m."
-    English: "Back again? Let\u2019s play another round."
-  - Key: recovery.reply
-    Turkish: Arkandaki nereye gitti?
-    English: Where did the one behind you go?
   - Key: recovery.viewerMenu
     Turkish: "Dosya    D\xFCzen    G\xF6r\xFCn\xFCm    Yard\u0131m"
     English: File    Edit    View    Help
@@ -263,30 +190,15 @@ MonoBehaviour:
   - Key: recovery.says
     Turkish: '{0} diyor ki'
     English: '{0} says'
-  - Key: recovery.last
-    Turkish: "Buradan tepeyi g\xF6r\xFCyorum."
-    English: I can see the hill from here.
   - Key: recovery.credits
     Turkish: "Eme\u011Fi ge\xE7enler"
     English: Credits
-  - Key: recovery.alert
-    Turkish: "Bu dosyay\u0131 neden a\xE7am\u0131yorum?"
-    English: "Why can\u2019t I open this file?"
   - Key: recovery.hijack
     Turkish: "Cevap yazmana gerek yok. Ben yazd\u0131m."
     English: No need to reply. I already did.
-  - Key: recovery.guide
-    Turkish: "Vurmak i\xE7in imleci d\xFC\u015Fman\u0131n \xFCst\xFCnden ge\xE7ir."
-    English: Swipe through enemies to strike.
-  - Key: recovery.cost
-    Turkish: "Her kart Hansette\u2019ye bir izin verir."
-    English: Each card gives Hansette a permission.
   - Key: recovery.files
     Turkish: 'Dosya: {0}'
     English: 'Files: {0}'
-  - Key: recovery.access
-    Turkish: "\u0130zin: {0}"
-    English: 'Access: {0}'
   - Key: recovery.play
     Turkish: Oyuna gir
     English: Play
@@ -305,82 +217,21 @@ MonoBehaviour:
   - Key: recovery.fork
     Turkish: "\u0130\u015Flem \xE7atalland\u0131"
     English: Process forked
-  - Key: recovery.copy
-    Turkish: Kopya
-    English: Copy
-  - Key: card.window
-    Turkish: "HANSETTE.exe - Eri\u015Fim iste\u011Fi"
-    English: HANSETTE.exe - Access request
-  - Key: card.choose
-    Turkish: "Bir g\xFC\xE7 se\xE7. Bedelini Hansette al\u0131r."
-    English: Pick a power. Hansette takes her share.
-  - Key: card.skip
-    Turkish: "Hay\u0131r, izin yok"
-    English: No, no access
   - Key: card.Copy
     Turkish: Kopyala
     English: Copy
-  - Key: card.Copy.effect
-    Turkish: "\u0130lk kesi\u011Fin yar\u0131 g\xFC\xE7le tekrarlan\u0131r."
-    English: Your first cut hits again at half strength.
-  - Key: card.Copy.access
-    Turkish: "Avc\u0131lar da at\u0131l\u0131\u015F\u0131n\u0131 tekrarlar."
-    English: Hunters repeat their dash too.
   - Key: card.Quarantine
     Turkish: Karantina
     English: Quarantine
-  - Key: card.Quarantine.effect
-    Turkish: "\u0130lk kesik yava\u015Flat\u0131r. Yava\u015Flayan 1,5 kat hasar
-      al\u0131r."
-    English: Your first cut slows. Slowed enemies take 1.5x damage.
-  - Key: card.Quarantine.access
-    Turkish: "Her sava\u015Fta yakan bir alan dola\u015F\u0131r."
-    English: A burning patch drifts through every fight.
   - Key: card.Shield
     Turkish: Geri Al
     English: Undo
-  - Key: card.Shield.effect
-    Turkish: "Her odada ilk darbeyi siler, \xE7evredeki mermileri temizler."
-    English: Undoes the first hit in each room and clears nearby bullets.
-  - Key: card.Shield.access
-    Turkish: "Silinen darbe yerinde sekiz mermi a\xE7\u0131l\u0131r."
-    English: The undone hit bursts into eight bullets.
   - Key: card.Fork
     Turkish: "\xC7atalla"
     English: Fork
-  - Key: card.Fork.effect
-    Turkish: "Kesik yar\u0131 g\xFC\xE7le yak\u0131ndaki d\xFC\u015Fmana s\u0131\xE7rar."
-    English: Cuts jump to a nearby enemy at half strength.
-  - Key: card.Fork.access
-    Turkish: "Her odada ilk \xF6len ikiye b\xF6l\xFCn\xFCr."
-    English: The first kill in each room splits in two.
-  - Key: run.swipe
-    Turkish: "\xDCst\xFCnden ge\xE7. K\u0131rm\u0131z\u0131dan ka\xE7."
-    English: Swipe through. Dodge the red.
-  - Key: run.guardian
-    Turkish: "Bek\xE7iyi sil"
-    English: Delete the guardian
-  - Key: run.recover
-    Turkish: "Dosyay\u0131 kurtar"
-    English: Recover the file
-  - Key: run.key
-    Turkish: "Sar\u0131 anahtar\u0131 bul"
-    English: Find the yellow key
-  - Key: run.exit
-    Turkish: "Kilit a\xE7\u0131ld\u0131. Bek\xE7iye git."
-    English: Unlocked. Find the guardian.
-  - Key: run.protected
-    Turkish: Kalkan  /  {0}
-    English: Shield  /  {0}
-  - Key: run.blocked
-    Turkish: Kalkan darbeyi engelledi
-    English: Shield absorbed the hit
   - Key: run.known
     Turkish: "Bu dosya zaten g\xFCvende"
     English: File already safe
-  - Key: run.shadowMuted
-    Turkish: "Dosya kurtar\u0131ld\u0131. G\xF6lge sustu."
-    English: File recovered. The shadow fell silent.
   - Key: run.tool
     Turkish: "Dosya kurtar\u0131ld\u0131. Ba\u015Flang\u0131\xE7 kalkan\u0131 a\xE7\u0131ld\u0131."
     English: File saved. Starter shield unlocked.
@@ -390,9 +241,6 @@ MonoBehaviour:
   - Key: run.saved
     Turkish: "Dosya kurtar\u0131ld\u0131"
     English: File recovered
-  - Key: hud.virus
-    Turkish: "Vir\xFCs"
-    English: Virus
   - Key: shop.damage.about
     Turkish: Her kesik +{0} hasar
     English: +{0} damage per cut
@@ -402,27 +250,15 @@ MonoBehaviour:
   - Key: shop.coin_gain.about
     Turkish: "%{0} daha \xE7ok coin"
     English: '{0}% more coins'
-  - Key: shop.reroll
-    Turkish: "Kartlar\u0131 yenile"
-    English: Reroll cards
-  - Key: shop.reroll.about
-    Turkish: Her oyunda {0} kez kart yenile
-    English: Reroll cards {0} time per run
   - Key: shop.restore
     Turkish: "Geri y\xFCkleme noktas\u0131"
     English: Restore point
-  - Key: shop.restore.about
-    Turkish: "\xD6l\xFCnce bir kez geri d\xF6n"
-    English: Come back once per run
   - Key: shop.admin
     Turkish: "Y\xF6netici"
     English: Admin
   - Key: shop.admin.about
     Turkish: "\xDC\xE7 yerine d\xF6rt kart g\xF6r"
     English: See four cards instead of three
-  - Key: shop.lastRun
-    Turkish: 'Son oyun: +{0}'
-    English: 'Last run: +{0}'
   - Key: launcher.premise
     Turkish: "Hansette foto\u011Fraf\u0131n\u0131 kilitledi.\n\u0130mlecinle geri
       al."
@@ -444,76 +280,27 @@ MonoBehaviour:
   - Key: launcher.level
     Turkish: 'Seviye {0}: Gir'
     English: Enter level {0}
-  - Key: card.reroll
-    Turkish: "Kartlar\u0131 yenile ({0})"
-    English: Reroll cards ({0})
   - Key: card.Drag
     Turkish: "S\xFCr\xFCkle"
     English: Drag
-  - Key: card.Drag.effect
-    Turkish: "Uzun ve h\u0131zl\u0131 savuru\u015F iki kat vurur."
-    English: A long, fast swipe hits twice as hard.
-  - Key: card.Drag.access
-    Turkish: "B\xFCt\xFCn mermiler %15 h\u0131zlan\u0131r."
-    English: All bullets fly 15% faster.
   - Key: card.Clipboard
     Turkish: Pano
     English: Clipboard
-  - Key: card.Clipboard.effect
-    Turkish: "K\u0131l pay\u0131 ka\xE7t\u0131\u011F\u0131n mermileri kopyalar, ilk
-      vuru\u015Fta f\u0131rlat\u0131r."
-    English: Copies bullets you barely dodge and fires them on your next hit.
-  - Key: card.Clipboard.access
-    Turkish: "F\u0131rlat\u0131c\u0131lar iki mermi atar."
-    English: Throwers fire two bullets.
   - Key: card.Defrag
     Turkish: "Birle\u015Ftir"
     English: Defrag
-  - Key: card.Defrag.effect
-    Turkish: "Hareket ederken iki blok \xE7evrende d\xF6ner ve keser."
-    English: Two blocks circle you and cut while you move.
-  - Key: card.Defrag.access
-    Turkish: "Her odada bir d\xFC\u015Fman mermi halkas\u0131 ta\u015F\u0131r."
-    English: One enemy per room carries a ring of bullets.
   - Key: card.Autosave
     Turkish: "Otomatik Kay\u0131t"
     English: Autosave
-  - Key: card.Autosave.effect
-    Turkish: "Her 4 saniyede bir vuru\u015Fun \xFC\xE7 kat g\xFC\xE7l\xFC."
-    English: Every 4 seconds, one hit is three times stronger.
-  - Key: card.Autosave.access
-    Turkish: "Her 8 saniyede kenardan be\u015F mermi gelir."
-    English: Every 8 seconds, five bullets fly in from the edge.
   - Key: card.Track
     Turkish: "De\u011Fi\u015Fiklikleri \u0130zle"
     English: Track Changes
-  - Key: card.Track.effect
-    Turkish: "\u0130mlecinin izi d\xFC\u015Fmanlar\u0131 keser."
-    English: Your trail cuts enemies.
-  - Key: card.Track.access
-    Turkish: "6 saniyede bir izine may\u0131n b\u0131rak\u0131l\u0131r."
-    English: A mine drops on your trail every 6 seconds.
   - Key: card.Recycle
     Turkish: "Geri D\xF6n\xFC\u015F\xFCm"
     English: Recycle
-  - Key: card.Recycle.effect
-    Turkish: "\xD6len d\xFC\u015Fman \xE7\xF6p b\u0131rak\u0131r. Toplarsan 2 can."
-    English: Kills drop trash. Collect it for 2 health.
-  - Key: card.Recycle.access
-    Turkish: "Toplamad\u0131\u011F\u0131n \xE7\xF6p mermiye d\xF6n\xFC\u015F\xFCr."
-    English: Trash you leave behind turns into bullets.
   - Key: card.Zip
     Turkish: "S\u0131k\u0131\u015Ft\u0131r"
     English: Zip Bomb
-  - Key: card.Zip.effect
-    Turkish: "\xD6len d\xFC\u015Fman patlar, yak\u0131ndakilere 15 hasar verir."
-    English: Kills explode for 15 damage nearby.
-  - Key: card.Zip.access
-    Turkish: "Her patlama alt\u0131 mermi sa\xE7ar."
-    English: Each blast scatters six bullets.
-  - Key: run.risk
-    Turkish: "Riskli oda: \xFC\xE7 kat coin, bir kart"
-    English: 'Risky room: triple coins and a card'
   - Key: run.restored
     Turkish: "Geri y\xFCkleme noktas\u0131 kullan\u0131ld\u0131"
     English: Restore point used
@@ -538,162 +325,27 @@ MonoBehaviour:
   - Key: boss.4.goal
     Turkish: Hansette'yi sil
     English: Delete Hansette
-  - Key: hans.first
-    Turkish: "Foto\u011Fraf\u0131n bende. Gel de al."
-    English: I have your photo. Come and get it.
-  - Key: hans.boss
-    Turkish: "Bunu kapatabilece\u011Fini mi sand\u0131n?"
-    English: You thought you could just close this?
-  - Key: hans.bossHalf
-    Turkish: "Dur, kaydetmemi\u015Ftim!"
-    English: Wait, I hadn't saved!
-  - Key: hans.low
-    Turkish: "Can\u0131n az kald\u0131. Kaydettin mi bari?"
-    English: Low health. You did save, right?
-  - Key: card.price
-    Turkish: "Hansette de al\u0131r:"
-    English: 'Hansette also gets:'
   - Key: shop.missing
     Turkish: '{0} eksik'
     English: '{0} short'
-  - Key: trail.1a
-    Turkish: Hata
-    English: Error
-  - Key: trail.1a.body
-    Turkish: "Bu hata bulunamad\u0131."
-    English: This error was not found.
-  - Key: trail.1b
-    Turkish: "Yard\u0131m"
-    English: Help
-  - Key: trail.1b.body
-    Turkish: "Yard\u0131m da bende."
-    English: I have the help, too.
-  - Key: trail.1.ok
-    Turkish: Tamam
-    English: OK
-  - Key: trail.2a
-    Turkish: Kopya (7)
-    English: Copy (7)
-  - Key: trail.2a.body
-    Turkish: "Yedi tane yapt\u0131m. Biri senin."
-    English: I made seven. One is yours.
-  - Key: trail.2b
-    Turkish: "S\u0131ra\xE7_22"
-    English: "S\u0131ra\xE7_22"
-  - Key: trail.2b.body
-    Turkish: "S\u0131ra\xE7 yaz\u0131yor. Yani ben."
-    English: "S\u0131ra\xE7 is typing. I mean, me."
-  - Key: trail.2.ok
-    Turkish: Tamam
-    English: OK
-  - Key: trail.3a
-    Turkish: "Hay\u0131r"
-    English: No
-  - Key: trail.3a.body
-    Turkish: "Bunu kapatay\u0131m m\u0131?"
-    English: Shall I close this?
-  - Key: trail.3b
-    Turkish: Duvar
-    English: Wall
-  - Key: trail.3b.body
-    Turkish: "Duvar\u0131 ben \xF6rd\xFCm."
-    English: I built the wall.
-  - Key: trail.3.ok
-    Turkish: "Hay\u0131r"
-    English: No
-  - Key: trail.4a
-    Turkish: Pencere
-    English: Window
-  - Key: trail.4a.body
-    Turkish: 'Pencere.PNG
-
-      BULUNAMADI!'
-    English: 'Window.PNG
-
-      NOT FOUND!'
-  - Key: trail.4b
-    Turkish: Tamam
-    English: OK
-  - Key: trail.4b.body
-    Turkish: 'Tamam.PNG
-
-      BULUNAMADI!'
-    English: 'OK.PNG
-
-      NOT FOUND!'
-  - Key: trail.4.ok
-    Turkish: Tamam.PNG
-    English: OK.PNG
-  - Key: hans.select
-    Turkish: "Se\xE7tim. Siliyorum."
-    English: Selected. Deleting.
-  - Key: hans.swarm
-    Turkish: Hangisi sensin?
-    English: Which one is you?
-  - Key: event.install
-    Turkish: "Hansette y\xFCkleniyor: %{0}"
-    English: 'Installing Hansette: {0}%'
   - Key: event.blue
     Turkish: "Bir \u015Feyi bozdum. Hangisiydi?"
     English: I broke something. Which one was it?
   - Key: event.blueLine
     Turkish: "\xE7imen.dll eksik"
     English: grass.dll is missing
-  - Key: hans.idle
-    Turkish: "K\u0131p\u0131rdasana. Gittin sand\u0131m."
-    English: Move. I thought you'd left.
   - Key: hans.name
     Turkish: Hansette
     English: Hansette
-  - Key: goal.key
-    Turkish: "Hedef: Sar\u0131 anahtar\u0131 bul"
-    English: 'Goal: find the yellow key'
-  - Key: goal.guardian
-    Turkish: "Hedef: Bek\xE7iyi yen"
-    English: 'Goal: beat the guardian'
   - Key: goal.rooms
     Turkish: Oda {0} / {1}
     English: Room {0} / {1}
-  - Key: now.start
-    Turkish: "\xDCst\xFCnden ge\xE7. K\u0131rm\u0131z\u0131dan ka\xE7. Kalan d\xFC\u015Fman:
-      {0}"
-    English: 'Swipe through. Dodge the red. Enemies left: {0}'
-  - Key: now.key
-    Turkish: "Anahtar burada. Kalan d\xFC\u015Fman: {0}"
-    English: 'The key is here. Enemies left: {0}'
-  - Key: now.risk
-    Turkish: "Riskli oda: 3 kat coin, 1 kart. Kalan d\xFC\u015Fman: {0}"
-    English: 'Risky room: 3x coins, 1 card. Enemies left: {0}'
-  - Key: now.file
-    Turkish: "Dosya burada. Kalan d\xFC\u015Fman: {0}"
-    English: 'The file is here. Enemies left: {0}'
-  - Key: now.fight
-    Turkish: "Kap\u0131lar kilitli. Kalan d\xFC\u015Fman: {0}"
-    English: 'Doors locked. Enemies left: {0}'
-  - Key: now.pick
-    Turkish: "Oda temiz. Bir kap\u0131 se\xE7."
-    English: Room clear. Pick a door.
-  - Key: now.exit
-    Turkish: "Kilitli kap\u0131 a\xE7\u0131ld\u0131. Bek\xE7iye git."
-    English: The locked door is open. Go to the guardian.
   - Key: hud.percent
     Turkish: '%{0}'
     English: '{0}%'
   - Key: hud.map
     Turkish: Harita
     English: Map
-  - Key: card.share
-    Turkish: "Vir\xFCs\xFCn pay\u0131:"
-    English: 'Virus share:'
-  - Key: run.keyTaken
-    Turkish: "Anahtar sende. Bek\xE7inin kap\u0131s\u0131 a\xE7\u0131ld\u0131."
-    English: You have the key. The guardian's door is open.
-  - Key: run.firstCard
-    Turkish: "Her kart vir\xFCse biraz daha yer verir."
-    English: Every card gives the virus more room.
-  - Key: run.blunt
-    Turkish: "Pencereler kesi\u011Fini k\xF6reltir. Etraf\u0131ndan dola\u015F."
-    English: Windows blunt your cut. Go around them.
   - Key: door.fight
     Turkish: "Sava\u015F"
     English: Fight
@@ -745,9 +397,6 @@ MonoBehaviour:
   - Key: gameover.head
     Turkish: "\u0130mlecin dondu."
     English: Your cursor froze.
-  - Key: gameover.line
-    Turkish: "Yeni oyun 1. seviyeden ba\u015Flar."
-    English: A new run starts from level 1.
   - Key: gameover.kept
     Turkish: Sende kalan
     English: What you keep
@@ -772,9 +421,6 @@ MonoBehaviour:
   - Key: gameover.place
     Turkish: '{0}. seviyedeki yerin'
     English: Your place in level {0}
-  - Key: gameover.upgrade
-    Turkish: "Y\xFCkselt ({0} coin)"
-    English: Upgrade ({0} coins)
   - Key: pause.cards
     Turkish: "Kartlar\u0131n"
     English: Your cards
@@ -804,33 +450,12 @@ MonoBehaviour:
   - Key: result.title
     Turkish: Seviye bitti
     English: Level complete
-  - Key: event.install.cut
-    Turkish: "Bar\u0131 kes!"
-    English: Cut the bar!
-  - Key: event.install.last
-    Turkish: "Son \u015Fans, kes!"
-    English: Last chance!
-  - Key: desk.mine
-    Turkish: Bende kalanlar
-    English: What I kept
-  - Key: desk.oneMore
-    Turkish: "Ge\xE7en ko\u015Fu kadar kazan, al\u0131rs\u0131n"
-    English: Earn the same again and it's yours
   - Key: desktop.readme.late
     Turkish: "Okumad\u0131n.txt"
     English: YouDidnt.txt
   - Key: launcher.progress
     Turkish: Seviye {0} / 4
     English: Level {0} / 4
-  - Key: desk.lastSeen
-    Turkish: "Son g\xF6r\xFClen"
-    English: Last seen
-  - Key: desk.lastSeenLevel
-    Turkish: Seviye {0}
-    English: Level {0}
-  - Key: desk.lastSeenCount
-    Turkish: Seni {0} kez yendi
-    English: Beat you {0} times
   - Key: title.busy
     Turkish: "(Yan\u0131t vermiyor)"
     English: (Not responding)
@@ -840,186 +465,6 @@ MonoBehaviour:
   - Key: boss.suffix.2
     Turkish: "_son_GER\xC7EK"
     English: _final_REAL
-  - Key: chain.1.1.title
-    Turkish: Neredeydin
-    English: Where were you
-  - Key: chain.1.1.text
-    Turkish: "Saat ka\xE7?"
-    English: What time is it?
-  - Key: chain.1.1.b1
-    Turkish: "Hi\xE7bir yerde"
-    English: Nowhere
-  - Key: chain.1.2.title
-    Turkish: "Hi\xE7bir yerde kiminle"
-    English: Nowhere with who
-  - Key: chain.1.2.text
-    Turkish: "\u0130sim ver."
-    English: Names.
-  - Key: chain.1.2.b1
-    Turkish: Kimseyle
-    English: No one
-  - Key: chain.1.3.title
-    Turkish: Yine kimseyle
-    English: No one again
-  - Key: chain.1.3.text
-    Turkish: "Faren s\u0131cak."
-    English: Your mouse is warm.
-  - Key: chain.1.3.b1
-    Turkish: "G\xFCne\u015F vurdu"
-    English: It's the sun
-  - Key: chain.1.4.title
-    Turkish: "Hava karanl\u0131k"
-    English: It's dark out
-  - Key: chain.1.4.text
-    Turkish: Bana bak.
-    English: Look at me.
-  - Key: chain.1.4.b1
-    Turkish: "Bak\u0131yorum"
-    English: I am looking
-  - Key: chain.1.pile
-    Turkish: Yemin et
-    English: Swear
-  - Key: chain.2.1.title
-    Turkish: Merhaba
-    English: Hi
-  - Key: chain.2.1.text
-    Turkish: "Beni g\xF6rd\xFCn m\xFC?"
-    English: Did you see me?
-  - Key: chain.2.1.b1
-    Turkish: "G\xF6rd\xFCm"
-    English: Yes
-  - Key: chain.2.2.title
-    Turkish: "G\xF6r\xFCld\xFC"
-    English: Seen
-  - Key: chain.2.2.text
-    Turkish: Cevap yok.
-    English: No reply.
-  - Key: chain.2.2.b1
-    Turkish: "\u015Eimdi g\xF6rd\xFCm"
-    English: Just saw it
-  - Key: chain.2.2.b2
-    Turkish: "Me\u015Fgul\xFCm"
-    English: Busy
-  - Key: chain.2.3.title
-    Turkish: Bekledim
-    English: I waited
-  - Key: chain.2.3.text
-    Turkish: 4 saniye.
-    English: 4 seconds.
-  - Key: chain.2.3.b1
-    Turkish: "\xD6z\xFCr dilerim"
-    English: Sorry
-  - Key: chain.2.3.b2
-    Turkish: 4 saniye mi
-    English: 4 seconds?
-  - Key: chain.2.4.title
-    Turkish: "Bir daha s\xF6yle"
-    English: Say it again
-  - Key: chain.2.4.text
-    Turkish: "Yava\u015F."
-    English: Slower.
-  - Key: chain.2.4.b1
-    Turkish: "\xD6z\xFCr dilerim"
-    English: Sorry
-  - Key: chain.2.pile
-    Turkish: Bir daha
-    English: Again
-  - Key: chain.3.1.title
-    Turkish: Siliniyor
-    English: Deleting
-  - Key: chain.3.1.text
-    Turkish: Sen.
-    English: You.
-  - Key: chain.3.1.b1
-    Turkish: Ne
-    English: What
-  - Key: chain.3.2.title
-    Turkish: "Az kald\u0131"
-    English: Almost done
-  - Key: chain.3.2.text
-    Turkish: "Ad\u0131n gitti."
-    English: Your name is gone.
-  - Key: chain.3.2.b1
-    Turkish: "Ad\u0131m neydi"
-    English: What was it
-  - Key: chain.3.3.title
-    Turkish: Sorma
-    English: Don't ask
-  - Key: chain.3.3.text
-    Turkish: "Y\xFCz\xFCn bende kals\u0131n."
-    English: I'm keeping your face.
-  - Key: chain.3.3.b1
-    Turkish: Geri ver
-    English: Give it back
-  - Key: chain.3.4.title
-    Turkish: Kim istiyor
-    English: Who's asking
-  - Key: chain.3.4.text
-    Turkish: Burada kimse yok.
-    English: There's no one here.
-  - Key: chain.3.4.b1
-    Turkish: Ben
-    English: Me
-  - Key: chain.3.pile
-    Turkish: Kim
-    English: Who
-  - Key: chain.4.1.title
-    Turkish: "Sen se\xE7"
-    English: You pick
-  - Key: chain.4.1.text
-    Turkish: "Foto\u011Fraf m\u0131, ben mi?"
-    English: The photo or me?
-  - Key: chain.4.1.b1
-    Turkish: "Foto\u011Fraf"
-    English: The photo
-  - Key: chain.4.1.b2
-    Turkish: Sen
-    English: You
-  - Key: chain.4.2.title
-    Turkish: "Bir daha d\xFC\u015F\xFCn"
-    English: Think again
-  - Key: chain.4.2.text
-    Turkish: "Yanl\u0131\u015F."
-    English: Wrong.
-  - Key: chain.4.2.b1
-    Turkish: "\xD6b\xFCr\xFC"
-    English: The other one
-  - Key: chain.4.3.title
-    Turkish: "O da yanl\u0131\u015F"
-    English: Also wrong
-  - Key: chain.4.3.text
-    Turkish: "\xDC\xE7\xFCnc\xFCy\xFC se\xE7."
-    English: Pick the third.
-  - Key: chain.4.3.b1
-    Turkish: "\xDC\xE7\xFCnc\xFC yok"
-    English: There's no third
-  - Key: chain.4.4.title
-    Turkish: "Ben se\xE7tim"
-    English: I picked
-  - Key: chain.4.4.text
-    Turkish: Senin yerine.
-    English: For you.
-  - Key: chain.4.4.b1
-    Turkish: Neyi
-    English: Picked what
-  - Key: chain.4.pile
-    Turkish: "\xC7ok ge\xE7"
-    English: Too late
-  - Key: win.1.title
-    Turkish: "Vir\xFCs"
-    English: Virus
-  - Key: win.1.text
-    Turkish: "\u0130kimizden biri."
-    English: It's one of us.
-  - Key: win.1.b1
-    Turkish: Sen
-    English: You
-  - Key: win.1.b2
-    Turkish: Ben
-    English: Me
-  - Key: win.1.b3
-    Turkish: Biliyorum
-    English: I know
   - Key: win.2.title
     Turkish: Hata
     English: Error
@@ -1029,18 +474,6 @@ MonoBehaviour:
   - Key: win.2.b1
     Turkish: Eyvah
     English: Oh no
-  - Key: win.3.title
-    Turkish: "Haz\u0131r de\u011Filim"
-    English: Not ready
-  - Key: win.3.text
-    Turkish: Bakma.
-    English: Don't look.
-  - Key: win.3.b1
-    Turkish: "Bakm\u0131yorum"
-    English: I'm not
-  - Key: win.3.b2
-    Turkish: "Bakt\u0131m"
-    English: I looked
   - Key: win.4.title
     Turkish: "Ortal\u0131\u011F\u0131 toplad\u0131m"
     English: I tidied up
@@ -1050,33 +483,6 @@ MonoBehaviour:
   - Key: win.4.b1
     Turkish: Ne eksik
     English: What's missing
-  - Key: win.5.title
-    Turkish: "Foto\u011Fraf\u0131n"
-    English: Your photo
-  - Key: win.5.text
-    Turkish: "Almak i\xE7in Al d\xFC\u011Fmesine bas."
-    English: Press Take to take it.
-  - Key: win.5.b1
-    Turkish: Al
-    English: Take
-  - Key: win.6.title
-    Turkish: Fare kimin
-    English: Whose mouse
-  - Key: win.6.text
-    Turkish: Senin mi?
-    English: Yours?
-  - Key: win.6.b1
-    Turkish: Benim
-    English: Mine
-  - Key: win.7.title
-    Turkish: "Bir \u015Fey mi oldu"
-    English: Was that you
-  - Key: win.7.text
-    Turkish: Hissetmedim.
-    English: Didn't feel it.
-  - Key: win.7.b1
-    Turkish: Vur
-    English: Hit
   - Key: win.8.title
     Turkish: "Kap\u0131"
     English: Door
@@ -1086,27 +492,6 @@ MonoBehaviour:
   - Key: win.8.b1
     Turkish: "T\u0131k"
     English: Knock
-  - Key: win.9.title
-    Turkish: Say
-    English: Count
-  - Key: win.9.text
-    Turkish: "Ben s\xF6yleyince dur."
-    English: Stop when I say.
-  - Key: win.9.b1
-    Turkish: 1
-    English: 1
-  - Key: win.10.title
-    Turkish: "Do\u011Fru s\xF6yle"
-    English: Be honest
-  - Key: win.10.text
-    Turkish: "Beni \xF6zledin mi?"
-    English: Did you miss me?
-  - Key: win.10.b1
-    Turkish: "Hay\u0131r"
-    English: No
-  - Key: win.10.b2
-    Turkish: Evet
-    English: Yes
   - Key: win.11.title
     Turkish: "Y\xF6n"
     English: Direction
@@ -1119,189 +504,6 @@ MonoBehaviour:
   - Key: win.11.b2
     Turkish: "Oras\u0131"
     English: That way
-  - Key: win.12.title
-    Turkish: "Kim kazan\u0131r"
-    English: Who wins
-  - Key: win.12.text
-    Turkish: "Sen se\xE7."
-    English: Your call.
-  - Key: win.12.b1
-    Turkish: Hansette
-    English: Hansette
-  - Key: win.12.b2
-    Turkish: Hansette
-    English: Hansette
-  - Key: win.12.b3
-    Turkish: Hansette
-    English: Hansette
-  - Key: win.13.title
-    Turkish: Kaydet
-    English: Save
-  - Key: win.13.text
-    Turkish: "Seni. Tam b\xF6yle."
-    English: You. Just like this.
-  - Key: win.13.b1
-    Turkish: Sakla
-    English: Keep
-  - Key: win.13.b2
-    Turkish: Sakla
-    English: Keep
-  - Key: win.13.b3
-    Turkish: Sakla
-    English: Keep
-  - Key: win.14.title
-    Turkish: BAKBAKBAKBAKBAKBAKBAKBAK
-    English: LOOKLOOKLOOKLOOKLOOKLOOK
-  - Key: win.14.text
-    Turkish: BAKBAKBAKBAKBAKBAKBAKBAKBAKBAKBAKBAKBAKBAKBAK
-    English: LOOKLOOKLOOKLOOKLOOKLOOKLOOKLOOKLOOKLOOKLOOK
-  - Key: win.14.b1
-    Turkish: BAK
-    English: LOOK
-  - Key: spread.1
-    Turkish: Benim
-    English: Mine
-  - Key: spread.2
-    Turkish: Kal
-    English: Stay
-  - Key: spread.3
-    Turkish: Bak
-    English: Look
-  - Key: nag.close.1
-    Turkish: Onu okuyordum.
-    English: I was reading that.
-  - Key: nag.close.2
-    Turkish: "Ad\u0131n yaz\u0131yordu."
-    English: It had your name.
-  - Key: nag.close.3
-    Turkish: "Not ald\u0131m."
-    English: Noted.
-  - Key: nag.close.4
-    Turkish: Daha var.
-    English: There's more.
-  - Key: nag.rage.1
-    Turkish: "B\u0131rak onu."
-    English: Put it down.
-  - Key: nag.rage.2
-    Turkish: "Ellerini g\xF6reyim."
-    English: Show me your hands.
-  - Key: nag.rage.3
-    Turkish: "Hepsini sayd\u0131m."
-    English: I counted those.
-  - Key: nag.clear.1
-    Turkish: Bir tane bile mi?
-    English: Not even one?
-  - Key: nag.clear.2
-    Turkish: "So\u011Fuk oldu."
-    English: It's cold now.
-  - Key: nag.clear.3
-    Turkish: "Bir tane saklad\u0131m."
-    English: I hid one.
-  - Key: nag.idle.1
-    Turkish: "Orada m\u0131s\u0131n?"
-    English: You there?
-  - Key: nag.idle.2
-    Turkish: Elin nerede?
-    English: Where's your hand?
-  - Key: nag.idle.3
-    Turkish: Nefesini duyuyorum.
-    English: I hear you breathing.
-  - Key: nag.idle.4
-    Turkish: "B\xF6yle kal."
-    English: Stay like that.
-  - Key: nag.buy.1
-    Turkish: "Bana m\u0131?"
-    English: For me?
-  - Key: nag.buy.2
-    Turkish: "Fi\u015Fini buldum."
-    English: Found the receipt.
-  - Key: nag.poor.1
-    Turkish: "Ceplerine bakt\u0131m."
-    English: I checked your pockets.
-  - Key: nag.poor.2
-    Turkish: "Kime harcad\u0131n?"
-    English: Spent it on who?
-  - Key: nag.wait.1
-    Turkish: "Kap\u0131 a\xE7\u0131k."
-    English: It's open.
-  - Key: nag.wait.2
-    Turkish: "\u0130\xE7erideyim."
-    English: I'm in here.
-  - Key: nag.hurt.1
-    Turkish: "Ac\u0131d\u0131 m\u0131?"
-    English: Did that hurt?
-  - Key: nag.hurt.2
-    Turkish: Bir daha yap.
-    English: Do that again.
-  - Key: nag.hurt.3
-    Turkish: "Ben dokunmad\u0131m."
-    English: I didn't touch you.
-  - Key: nag.low.1
-    Turkish: "Azald\u0131n."
-    English: There's less of you.
-  - Key: nag.low.2
-    Turkish: "\u015E\u015Ft."
-    English: Shh.
-  - Key: nag.low.3
-    Turkish: "Foto\u011Fraf\u0131n bende kals\u0131n."
-    English: I'm keeping the photo.
-  - Key: nag.miss.1
-    Turkish: "Buraday\u0131m."
-    English: Over here.
-  - Key: nag.miss.2
-    Turkish: O kimeydi?
-    English: Who was that for?
-  - Key: nag.fast.1
-    Turkish: "Yava\u015F."
-    English: Slow down.
-  - Key: nag.fast.2
-    Turkish: Kim bekliyor seni?
-    English: Who's waiting for you?
-  - Key: nag.same.1
-    Turkish: Yine o.
-    English: That one again.
-  - Key: nag.same.2
-    Turkish: "Ona al\u0131\u015Ft\u0131n."
-    English: You like that one.
-  - Key: nag.pause.1
-    Turkish: Nereye?
-    English: Where to?
-  - Key: nag.pause.2
-    Turkish: "K\u0131p\u0131rdayam\u0131yorum."
-    English: I can't move.
-  - Key: nag.pause.3
-    Turkish: Bensiz mi?
-    English: Without me?
-  - Key: nag.card.1
-    Turkish: "\xD6b\xFCr\xFC."
-    English: The other one.
-  - Key: nag.card.2
-    Turkish: Elin titriyor.
-    English: Your hand's shaking.
-  - Key: nag.card.3
-    Turkish: Oku. Hepsini.
-    English: Read it. All.
-  - Key: nag.boss.1
-    Turkish: "Kap\u0131y\u0131 kilitledim."
-    English: I locked the door.
-  - Key: nag.boss.2
-    Turkish: "Ge\xE7 kald\u0131n."
-    English: You're late.
-  - Key: nag.half.1
-    Turkish: Geri ver.
-    English: Give it back.
-  - Key: nag.half.2
-    Turkish: "\xD6b\xFCr yar\u0131s\u0131 benim."
-    English: Other half's mine.
-  - Key: nag.win.1
-    Turkish: "G\xF6rmedim."
-    English: Didn't see it.
-  - Key: nag.win.2
-    Turkish: "Kilidi de\u011Fi\u015Ftirdim."
-    English: I changed the locks.
-  - Key: nag.win.3
-    Turkish: Gitme.
-    English: Don't go.
   - Key: ad.title
     Turkish: Reklam
     English: Ad
@@ -1329,9 +531,6 @@ MonoBehaviour:
   - Key: ad.4.c
     Turkish: Maalesef
     English: Sadly
-  - Key: ad.5.a
-    Turkish: Senin coinin. Benim.
-    English: Your coin. Mine.
   - Key: ad.6.a
     Turkish: Bekler misin?
     English: Could you wait?
@@ -1353,66 +552,6 @@ MonoBehaviour:
   - Key: ad.8.a
     Turkish: Reklam engellendi.
     English: Ad blocked.
-  - Key: hans.level2
-    Turkish: "A\xE7\u0131k b\u0131rakm\u0131\u015Ft\u0131m."
-    English: I left it unlocked.
-  - Key: hans.level3
-    Turkish: "Kopyas\u0131n\u0131 ald\u0131m."
-    English: I made a copy.
-  - Key: hans.level4
-    Turkish: "\xC7\xF6p\xFCn\xFC okudum."
-    English: I read your trash.
-  - Key: hans.level5
-    Turkish: "Fi\u015Fi \xE7ekme."
-    English: Don't unplug me.
-  - Key: hans.lost
-    Turkish: "\u0130mlecin h\xE2l\xE2 so\u011Fuk."
-    English: Your cursor's still cold.
-  - Key: hans.lostFar
-    Turkish: "D\xF6nece\u011Fini biliyordum."
-    English: I knew you'd come back.
-  - Key: hans.lostAt
-    Turkish: "{0}. seviye bende kald\u0131."
-    English: Level {0} is mine now.
-  - Key: hans.pushed
-    Turkish: "Bunu geri isteyece\u011Fim."
-    English: I'll want that back.
-  - Key: hans.bossLast
-    Turkish: "Sinirli de\u011Filim."
-    English: I'm not angry.
-  - Key: hans.yes
-    Turkish: "Okumadan bast\u0131n."
-    English: You didn't read it.
-  - Key: hans.no
-    Turkish: Pencereden girerim.
-    English: I'll use the window.
-  - Key: hans.selectHint
-    Turkish: "Kutudan \xE7\u0131kma."
-    English: Don't leave the box.
-  - Key: hans.solitaire
-    Turkish: "Kartlar\u0131 ben da\u011F\u0131tt\u0131m."
-    English: I dealt the cards.
-  - Key: hans.stuck
-    Turkish: "Tak\u0131ld\u0131. Ben yapmad\u0131m."
-    English: It's stuck. Wasn't me.
-  - Key: hans.crop
-    Turkish: "Kenarlar\u0131 kesiyorum."
-    English: I'm cutting the edges off.
-  - Key: hans.grab
-    Turkish: "Bunu al\u0131yorum."
-    English: I'm taking this.
-  - Key: hans.handCut
-    Turkish: O benim elimdi.
-    English: That was my hand.
-  - Key: hans.heavy
-    Turkish: "Ne var bunun i\xE7inde?"
-    English: What's in this?
-  - Key: hans.frame
-    Turkish: "B\xF6yle daha iyi."
-    English: Better like this.
-  - Key: hans.album
-    Turkish: "Sana yer kalmad\u0131."
-    English: No room left for you.
   - Key: wall.found
     Turkish: FOUND!
     English: FOUND!
@@ -1425,3 +564,1378 @@ MonoBehaviour:
   - Key: result.home
     Turkish: "Masa\xFCst\xFCne d\xF6n"
     English: Back to desktop
+  - Key: card.window
+    Turkish: "HANSETTE.exe - Eri\u015Fim iste\u011Fi"
+    English: HANSETTE.exe - Access request
+  - Key: card.choose
+    Turkish: "Bir kart se\xE7. Laneti de seninle gelir."
+    English: Pick a card. Its curse comes with it.
+  - Key: card.skip
+    Turkish: Kart istemiyorum
+    English: Take nothing
+  - Key: card.reroll
+    Turkish: "Kartlar\u0131 de\u011Fi\u015Ftir ({0})"
+    English: Reroll ({0})
+  - Key: card.power
+    Turkish: "G\xDC\xC7"
+    English: POWER
+  - Key: card.curse
+    Turkish: LANET
+    English: CURSE
+  - Key: card.price
+    Turkish: LANET
+    English: CURSE
+  - Key: card.Quarantine.access
+    Turkish: Odada yakan bir alan gezer
+    English: A burning patch roams around
+  - Key: card.Fork.access
+    Turkish: "Odada ilk \xF6len ikiye b\xF6l\xFCn\xFCr"
+    English: First kill splits in two
+  - Key: card.Copy.effect.full
+    Turkish: "Her d\xFC\u015Fmana ilk kesi\u011Fin, hemen ard\u0131ndan %{0} g\xFC\xE7le
+      bir daha vurur."
+    English: Your first cut on each enemy hits again right after, at {0}% strength.
+  - Key: card.Copy.access.full
+    Turkish: "Her odada bir avc\u0131 iki kez \xFCst \xFCste at\u0131l\u0131r. Seviyedeki
+      dosyay\u0131 kurtar\u0131rsan biter."
+    English: One hunter per room dashes twice in a row. Recover the level's file
+      to stop it.
+  - Key: card.Quarantine.effect.full
+    Turkish: "\u0130lk kesik d\xFC\u015Fman\u0131 k\u0131sa s\xFCre yava\u015Flat\u0131r.
+      O s\u0131rada {0} kat hasar al\u0131r."
+    English: Your first cut slows an enemy for a moment. Until it recovers, it takes
+      {0}x damage.
+  - Key: card.Quarantine.access.full
+    Turkish: "Her d\xF6v\xFC\u015Fte odada yakan bir alan gezer. \u0130\xE7ine girme."
+    English: A burning patch roams the room in every fight. Stay out of it.
+  - Key: card.Shield.effect.full
+    Turkish: "Her odada ilk darbe can g\xF6t\xFCrmez, yak\u0131ndaki mermileri de
+      siler."
+    English: The first hit in each room costs no health and clears nearby bullets.
+  - Key: card.Shield.access.full
+    Turkish: "Kalkan tutunca oldu\u011Fun yerden {0} mermi sa\xE7\u0131l\u0131r."
+    English: When the shield blocks a hit, {0} bullets burst out from where you are.
+  - Key: card.Fork.effect.full
+    Turkish: "Kesik, yak\u0131ndaki bir d\xFC\u015Fmana %{0} g\xFC\xE7le s\u0131\xE7rar."
+    English: Cuts jump to one nearby enemy at {0}% strength.
+  - Key: card.Fork.access.full
+    Turkish: "Her odada ilk \xF6len d\xFC\u015Fman ikiye b\xF6l\xFCn\xFCr. Odada
+      tek d\xFC\u015Fman varsa b\xF6l\xFCnmez."
+    English: The first enemy you kill in each room splits in two, unless it's the
+      only one there.
+  - Key: card.Drag.effect.full
+    Turkish: "Uzun ve h\u0131zl\u0131 bir savuru\u015F {0} kat hasar verir."
+    English: A long, fast swipe deals {0}x damage.
+  - Key: card.Drag.access.full
+    Turkish: "B\xFCt\xFCn mermiler %{0} daha h\u0131zl\u0131 u\xE7ar."
+    English: All bullets fly {0}% faster.
+  - Key: card.Clipboard.effect.full
+    Turkish: "Seni s\u0131y\u0131ran mermiler birikir, en \xE7ok {0} tane. Sonraki
+      kesi\u011Finde d\xFC\u015Fmana u\xE7arlar."
+    English: Bullets that just miss you are stored, up to {0}. Your next cut sends
+      them at the enemy.
+  - Key: card.Clipboard.access.full
+    Turkish: "At\u0131c\u0131lar her seferinde iki mermi atar."
+    English: Throwers fire two bullets every time.
+  - Key: card.Defrag.effect.full
+    Turkish: "Hareket ederken \xE7evrende iki blok d\xF6ner. De\u011Fdikleri d\xFC\u015Fman
+      {0} hasar al\u0131r."
+    English: While you move, two blocks circle you. Enemies they touch take {0} damage.
+  - Key: card.Defrag.access.full
+    Turkish: "Her odada bir d\xFC\u015Fman\u0131n \xE7evresinde mermiler d\xF6ner."
+    English: One enemy per room has bullets circling it.
+  - Key: card.Autosave.effect.full
+    Turkish: "{0} saniyede bir, s\u0131radaki kesi\u011Fin {1} kat hasar verir."
+    English: Every {0} seconds, your next cut deals {1}x damage.
+  - Key: card.Autosave.access.full
+    Turkish: '{0} saniyede bir kenardan {1} mermi gelir.'
+    English: Every {0} seconds, {1} bullets fly in from the edge.
+  - Key: card.Track.effect.full
+    Turkish: "Ge\xE7ti\u011Fin yol k\u0131sa s\xFCre keskin kal\u0131r. De\u011Fen
+      d\xFC\u015Fman {0} hasar al\u0131r."
+    English: Your path stays sharp for a moment. Enemies that touch it take {0} damage.
+  - Key: card.Track.access.full
+    Turkish: "{0} saniyede bir izine may\u0131n d\xFC\u015Fer. Ayn\u0131 yoldan geri
+      d\xF6nme."
+    English: Every {0} seconds a mine drops on your trail. Don't go back the same
+      way.
+  - Key: card.Recycle.effect.full
+    Turkish: "\xD6len d\xFC\u015Fman \xE7\xF6p b\u0131rak\u0131r. Her \xE7\xF6p +{0}
+      can, odada en \xE7ok {1} tane."
+    English: Kills drop trash. Each piece gives +{0} health, up to {1} per room.
+  - Key: card.Recycle.access.full
+    Turkish: "{0} saniye i\xE7inde almad\u0131\u011F\u0131n \xE7\xF6p {1} mermi atar."
+    English: Trash you don't grab within {0} seconds fires {1} bullets.
+  - Key: card.Zip.effect.full
+    Turkish: "\xD6len d\xFC\u015Fman patlar, yak\u0131n\u0131ndakilere {0} hasar
+      verir."
+    English: Kills explode and deal {0} damage to enemies nearby.
+  - Key: card.Zip.access.full
+    Turkish: "Her \xF6len d\xFC\u015Fman {0} mermi sa\xE7ar."
+    English: Every enemy you kill scatters {0} bullets.
+  - Key: curse.Copy
+    Turkish: "\xC7ift at\u0131l\u0131\u015F"
+    English: Double dash
+  - Key: curse.Quarantine
+    Turkish: Yakan alan
+    English: Burning patch
+  - Key: curse.Shield
+    Turkish: Darbe iade edildi
+    English: Hit returned
+  - Key: curse.Fork
+    Turkish: "\u0130kiye b\xF6l\xFCnd\xFC"
+    English: Split in two
+  - Key: curse.Drag
+    Turkish: "H\u0131zl\u0131 mermi"
+    English: Fast bullets
+  - Key: curse.Clipboard
+    Turkish: "\xC7ift at\u0131\u015F"
+    English: Double shot
+  - Key: curse.Defrag
+    Turkish: "Mermi halkas\u0131"
+    English: Bullet ring
+  - Key: curse.Autosave
+    Turkish: "Kenardan yayl\u0131m"
+    English: Edge volley
+  - Key: curse.Track
+    Turkish: "\u0130zine may\u0131n"
+    English: Trail mine
+  - Key: curse.Recycle
+    Turkish: "\xC7\xF6p ate\u015F a\xE7t\u0131"
+    English: Trash fired back
+  - Key: curse.Zip
+    Turkish: "\xD6len sa\xE7\u0131ld\u0131"
+    English: Death burst
+  - Key: hud.health
+    Turkish: CAN
+    English: HEALTH
+  - Key: hud.shield
+    Turkish: KALKAN
+    English: SHIELD
+  - Key: hud.shield.ready
+    Turkish: "haz\u0131r"
+    English: ready
+  - Key: hud.shield.used
+    Turkish: bitti
+    English: used
+  - Key: hud.key
+    Turkish: ANAHTAR
+    English: KEY
+  - Key: hud.key.none
+    Turkish: yok
+    English: none
+  - Key: hud.key.have
+    Turkish: sende
+    English: got it
+  - Key: hud.cards
+    Turkish: KARTLAR
+    English: CARDS
+  - Key: hud.coin
+    Turkish: '{0} coin'
+    English: '{0} coins'
+  - Key: goal.key
+    Turkish: "Anahtar\u0131 bul"
+    English: Find the key
+  - Key: goal.guardian
+    Turkish: "Bek\xE7iyi yen"
+    English: Beat the guardian
+  - Key: now.left
+    Turkish: "{0} d\xFC\u015Fman kald\u0131"
+    English: 'Enemies left: {0}'
+  - Key: now.start
+    Turkish: "Fareyi \xFCstlerinden ge\xE7ir"
+    English: Swipe through them
+  - Key: now.key
+    Turkish: "{0} d\xFC\u015Fman kald\u0131"
+    English: 'Enemies left: {0}'
+  - Key: now.risk
+    Turkish: "{0} d\xFC\u015Fman kald\u0131"
+    English: 'Enemies left: {0}'
+  - Key: now.file
+    Turkish: "{0} d\xFC\u015Fman kald\u0131"
+    English: 'Enemies left: {0}'
+  - Key: now.fight
+    Turkish: "{0} d\xFC\u015Fman kald\u0131"
+    English: 'Enemies left: {0}'
+  - Key: now.pick
+    Turkish: "Bir kap\u0131 se\xE7"
+    English: Pick a door
+  - Key: now.exit
+    Turkish: "Bek\xE7iye git"
+    English: Go to the guardian
+  - Key: run.blocked
+    Turkish: Kalkan tuttu!
+    English: Blocked!
+  - Key: run.keyTaken
+    Turkish: "Anahtar sende. Bek\xE7inin kap\u0131s\u0131 a\xE7\u0131ld\u0131."
+    English: You have the key. The guardian's door is open.
+  - Key: run.firstCard
+    Turkish: "Kart\u0131n altta duruyor. Tam kural\u0131: Esc"
+    English: 'Your card is down there. Full rules: Esc'
+  - Key: run.shadowMuted
+    Turkish: "Dosya kurtar\u0131ld\u0131. \xC7ift at\u0131l\u0131\u015F bitti."
+    English: File recovered. No more double dashes.
+  - Key: pop.coin
+    Turkish: +{0} coin
+    English: +{0} coins
+  - Key: pop.heal
+    Turkish: +{0} can
+    English: +{0} health
+  - Key: pop.cuts
+    Turkish: "{0} kesik kald\u0131"
+    English: 'Cuts left: {0}'
+  - Key: folder.name
+    Turkish: "Yeni Klas\xF6r"
+    English: New Folder
+  - Key: folder.hits
+    Turkish: "{0} vuru\u015F kald\u0131"
+    English: 'Hits left: {0}'
+  - Key: folder.coin
+    Turkish: +{0} coin
+    English: +{0} coins
+  - Key: event.install
+    Turkish: 'Hansette kuruluyor: %{0}'
+    English: 'Installing Hansette: {0}%'
+  - Key: event.install.cut
+    Turkish: 'Kes: +{0}'
+    English: 'Cut: +{0}'
+  - Key: event.install.full
+    Turkish: "Dolarsa mermi ya\u011Far"
+    English: 'If full: bullets'
+  - Key: event.install.last
+    Turkish: "Son \u015Fans, kes!"
+    English: Last chance, cut!
+  - Key: event.install.won
+    Turkish: "\u0130ptal edildi: +{0}"
+    English: 'Cancelled: +{0}'
+  - Key: event.install.half
+    Turkish: "Yar\u0131da kald\u0131: +{0}"
+    English: 'Stopped halfway: +{0}'
+  - Key: event.install.done
+    Turkish: Kuruldu.
+    English: Installed.
+  - Key: gameover.by
+    Turkish: 'Seni bitiren: {0}'
+    English: 'Finished off by: {0}'
+  - Key: gameover.line
+    Turkish: "Yeni oyun 1. seviyeden ba\u015Flar."
+    English: A new game starts from level 1.
+  - Key: by.hunter
+    Turkish: "Avc\u0131"
+    English: a hunter
+  - Key: by.bullet
+    Turkish: Mermi
+    English: a bullet
+  - Key: by.mine
+    Turkish: "May\u0131n"
+    English: a mine
+  - Key: by.wall
+    Turkish: Duvar
+    English: a wall
+  - Key: by.floor
+    Turkish: "\xC7\xFCr\xFCyen zemin"
+    English: the rotting floor
+  - Key: by.boss1
+    Turkish: Beklenmeyen Hata
+    English: Unexpected Error
+  - Key: by.boss2
+    Turkish: "G\xF6lgen"
+    English: your shadow
+  - Key: by.boss3
+    Turkish: "G\xFCvenlik Duvar\u0131"
+    English: the Firewall
+  - Key: by.boss4
+    Turkish: Hansette
+    English: Hansette
+  - Key: by.enemy
+    Turkish: "Bir d\xFC\u015Fman"
+    English: an enemy
+  - Key: by.select
+    Turkish: Silme kutusu
+    English: the delete box
+  - Key: by.cards
+    Turkish: "Solitaire kartlar\u0131"
+    English: Solitaire cards
+  - Key: by.swarm
+    Turkish: "Sahte imle\xE7ler"
+    English: fake cursors
+  - Key: by.blue
+    Turkish: Mavi ekran
+    English: the blue screen
+  - Key: by.crop
+    Turkish: "K\u0131rpma arac\u0131"
+    English: the crop tool
+  - Key: pop.1
+    Turkish: Kes beni, para vereyim.
+    English: Cut me, I'll pay you.
+  - Key: pop.2
+    Turkish: "\xD6n\xFCn\xFC kapatt\u0131m, fark\u0131nda m\u0131s\u0131n?"
+    English: Am I in your way?
+  - Key: pop.3
+    Turkish: "Arkamda d\xFC\u015Fman var. \u015Eaka."
+    English: Enemy behind me. Kidding.
+  - Key: pop.4
+    Turkish: "X'im sallan\u0131yor, dokunma."
+    English: My X is loose. Careful.
+  - Key: pop.5
+    Turkish: "Bu reklam\u0131 ge\xE7emezsiniz."
+    English: You can't skip this ad.
+  - Key: pop.7
+    Turkish: "K\u0131l\u0131c\u0131n\u0131z\u0131 test ediyoruz."
+    English: We're testing your sword.
+  - Key: pop.8
+    Turkish: "Tebrikler! Bir duvar kazand\u0131n."
+    English: Congrats! You won a wall.
+  - Key: pop.9
+    Turkish: Mermiyi durdururum. Rica ederim.
+    English: I stop bullets. You're welcome.
+  - Key: pop.10
+    Turkish: "Kenar\u0131mdan kesiniz."
+    English: Cut along the edge.
+  - Key: pop.11
+    Turkish: "Son fiyat: birka\xE7 kesik."
+    English: 'Final price: a few cuts.'
+  - Key: pop.12
+    Turkish: "Kap\u0131y\u0131 ar\u0131yorsan ben de\u011Filim."
+    English: I'm not the door.
+  - Key: ad.5.a
+    Turkish: "Coin'ine ben bakar\u0131m."
+    English: I'll look after your coins.
+  - Key: hans.miss
+    Turkish: "Havay\u0131 kestin. Aferin."
+    English: You cut the air. Nice.
+  - Key: hans.low
+    Turkish: "Masa\xFCst\xFCne az kald\u0131."
+    English: Nearly back to the desktop.
+  - Key: hans.hurt
+    Turkish: "K\u0131rm\u0131z\u0131ya dokunma demi\u015Ftik."
+    English: We said don't touch red.
+  - Key: hans.fast
+    Turkish: Bu ekibi bir daha tutmam.
+    English: I'm not hiring them again.
+  - Key: hans.boss
+    Turkish: "Buna Tamam'a basamazs\u0131n."
+    English: You can't click OK on this.
+  - Key: hans.bossHalf
+    Turkish: "Dur, kaydetmemi\u015Ftim!"
+    English: Wait, I hadn't saved!
+  - Key: hans.bossLast
+    Turkish: "O _son'du. Bu _son_GER\xC7EK."
+    English: _final? No. _final_REAL.
+  - Key: hans.yes
+    Turkish: "Laneti okudun, de\u011Fil mi?"
+    English: You read the curse, right?
+  - Key: hans.no
+    Turkish: "Kibarl\u0131ktan sormu\u015Ftum."
+    English: I was only being polite.
+  - Key: hans.select
+    Turkish: "Se\xE7tim. Siliyorum."
+    English: Selected. Deleting.
+  - Key: hans.selectHint
+    Turkish: "Kutunun i\xE7ini siliyorum."
+    English: Deleting what's in the box.
+  - Key: hans.swarm
+    Turkish: Hangisi sensin?
+    English: Which one is you?
+  - Key: hans.idle
+    Turkish: "Durma, alt\u0131n\u0131 \xE7\xFCr\xFCt\xFCyorum."
+    English: Don't stop, floor's rotting.
+  - Key: hans.rage
+    Turkish: Elime vurdun!
+    English: You hit my hand!
+  - Key: hans.solitaire
+    Turkish: "D\xF6v\xFC\u015Fme, kart oynayal\u0131m."
+    English: Stop fighting, play cards.
+  - Key: hans.stuck
+    Turkish: "Kuruyorum. Sak\u0131n kesme."
+    English: Installing. Do not cut it.
+  - Key: hans.crop
+    Turkish: "Odan\u0131 k\u0131rp\u0131yorum."
+    English: Cropping your room.
+  - Key: hans.install.won
+    Turkish: "Tamam, gece kurar\u0131m."
+    English: Fine, I'll do it overnight.
+  - Key: hans.install.done
+    Turkish: "\u015Eartlar\u0131 kabul etmi\u015Ftin."
+    English: You did accept the terms.
+  - Key: hans.pop
+    Turkish: "O reklam\u0131n paras\u0131 benimdi."
+    English: That ad money was mine.
+  - Key: hans.key
+    Turkish: "Bek\xE7iye haber verdim."
+    English: I told the guardian.
+  - Key: hans.shield
+    Turkish: "Geri mi ald\u0131n? Al, mermi."
+    English: Undo? Here, have bullets.
+  - Key: hans.first
+    Turkish: "Foto\u011Fraf\u0131n bende. Gel de al."
+    English: I have your photo. Come and get it.
+  - Key: hans.pushed
+    Turkish: "Bir bek\xE7imi yendin. S\u0131radaki daha iri."
+    English: You beat one of my guardians. The next one's bigger.
+  - Key: hans.level2
+    Turkish: "Foto\u011Fraf\u0131 ald\u0131n. Kopyas\u0131 bende."
+    English: You got the photo. I have a copy.
+  - Key: hans.level3
+    Turkish: "S\u0131ra\xE7'a senin yerine ben yaz\u0131yorum."
+    English: I'm answering Sirac for you now.
+  - Key: hans.level4
+    Turkish: "Bir kilit kald\u0131. O da benim."
+    English: One lock left. It's me.
+  - Key: hans.level5
+    Turkish: "Beni sildin. \xC7\xF6p kutusunda yer varm\u0131\u015F."
+    English: You deleted me. Nice and roomy in this bin.
+  - Key: hans.lost
+    Turkish: "\xD6ld\xFCn. Coin'ler senin, kartlar benim."
+    English: You died. You keep the coins, I keep the cards.
+  - Key: hans.lostFar
+    Turkish: "1. seviyeye d\xF6nd\xFCn. Ben de ortal\u0131\u011F\u0131 da\u011F\u0131tt\u0131m."
+    English: Back to level 1. I messed the place up for you.
+  - Key: hans.album
+    Turkish: "Yine \xF6ld\xFCn. Saymay\u0131 b\u0131rakt\u0131m."
+    English: You died again. I stopped counting.
+  - Key: hans.frame
+    Turkish: "E\u011Fri durmu\u015Ftu, d\xFCzelttim."
+    English: It was crooked. I fixed it.
+  - Key: hans.heavy
+    Turkish: "Bu pencere a\u011F\u0131rm\u0131\u015F. Kals\u0131n."
+    English: This window's heavy. It can stay.
+  - Key: hans.handCut
+    Turkish: "Elime vurdun. Ekran g\xF6r\xFCnt\xFCs\xFCn\xFC ald\u0131m."
+    English: You hit my hand. I took a screenshot.
+  - Key: say.close2
+    Turkish: "Kapatt\u0131n. Yerine iki tane a\xE7t\u0131m."
+    English: You closed one. I opened two.
+  - Key: say.close6
+    Turkish: "{0} pencere kapatt\u0131n. Maa\u015F da istersin \u015Fimdi."
+    English: '{0} windows closed. You''ll want a salary next.'
+  - Key: say.quick
+    Turkish: "Okumad\u0131n bile. Hediye \xE7ekiydi o."
+    English: You didn't even read it. It was a gift card.
+  - Key: say.clear
+    Turkish: "Masa\xFCst\xFCn tertemiz oldu. Rica ederim."
+    English: Look how clean your desktop is. You're welcome.
+  - Key: say.poor
+    Turkish: '{0} coin eksik. Bana bakma.'
+    English: You're {0} coins short. Don't look at me.
+  - Key: say.buy
+    Turkish: "Y\xFCkseltme mi ald\u0131n? Kime kar\u015F\u0131, bana m\u0131?"
+    English: An upgrade? Against who, me?
+  - Key: say.bin
+    Turkish: "\xC7\xF6p\xFCn\xFC kar\u0131\u015Ft\u0131rd\u0131m. G\xFCzel \u015Feyler
+      atm\u0131\u015Fs\u0131n."
+    English: I went through your trash. You throw out good stuff.
+  - Key: say.lock
+    Turkish: "T\u0131klay\u0131nca a\xE7\u0131lsa kilit demezdik."
+    English: If clicking worked, it wouldn't be a lock.
+  - Key: say.tutorial
+    Turkish: "{0} kere \xF6ld\xFCn, \u015Fimdi mi okuyorsun?"
+    English: '{0} deaths in and now you read it?'
+  - Key: say.mute
+    Turkish: "Sesimi k\u0131st\u0131n. \u0130yi, yazar\u0131m ben de."
+    English: You muted me. Fine, I'll type.
+  - Key: say.cards
+    Turkish: "\xD6ld\xFCn. {0} kart\u0131n bana kald\u0131, sa\u011F ol."
+    English: 'You died. Cards I got from you: {0}. Thanks.'
+  - Key: say.restore
+    Turkish: "Onu daha yeni kapatm\u0131\u015Ft\u0131n. \xD6zledin mi?"
+    English: You just closed that one. Miss it already?
+  - Key: chain.1.1.title
+    Turkish: "Program kald\u0131r"
+    English: Remove program
+  - Key: chain.1.1.text
+    Turkish: "Hansette kald\u0131r\u0131ls\u0131n m\u0131?"
+    English: Remove Hansette?
+  - Key: chain.1.1.b1
+    Turkish: Evet
+    English: Yes
+  - Key: chain.1.1.b2
+    Turkish: Hemen
+    English: Right now
+  - Key: chain.1.2.title
+    Turkish: "Y\xF6netici izni gerekli"
+    English: Admin approval needed
+  - Key: chain.1.2.text
+    Turkish: "Y\xF6netici: Hansette"
+    English: 'Admin: Hansette'
+  - Key: chain.1.2.b1
+    Turkish: "\u0130zin iste"
+    English: Ask
+  - Key: chain.1.3.title
+    Turkish: "\u0130stek g\xF6nderildi"
+    English: Request sent
+  - Key: chain.1.3.text
+    Turkish: "Hansette d\xFC\u015F\xFCn\xFCyor."
+    English: Hansette is thinking about it.
+  - Key: chain.1.3.b1
+    Turkish: Bekle
+    English: Wait
+  - Key: chain.1.4.title
+    Turkish: Cevap geldi
+    English: Reply
+  - Key: chain.1.4.text
+    Turkish: "Hay\u0131r dedi."
+    English: She said no.
+  - Key: chain.1.4.b1
+    Turkish: "M\xFCd\xFCr\xFCn\xFC \xE7a\u011F\u0131r"
+    English: Get her manager
+  - Key: chain.1.pile
+    Turkish: Buyurun, ben Hansette.
+    English: Hello, Hansette speaking.
+  - Key: chain.1.pile.title
+    Turkish: "Hansette'nin m\xFCd\xFCr\xFC"
+    English: Hansette's manager
+  - Key: chain.1.pile.b1
+    Turkish: Kapat
+    English: Close
+  - Key: chain.2.1.title
+    Turkish: "G\xFCncelleme haz\u0131r"
+    English: Update ready
+  - Key: chain.2.1.text
+    Turkish: Hansette 2.0 kurulsun mu?
+    English: Install Hansette 2.0?
+  - Key: chain.2.1.b1
+    Turkish: "Hay\u0131r"
+    English: No
+  - Key: chain.2.1.b2
+    Turkish: Sonra
+    English: Later
+  - Key: chain.2.2.title
+    Turkish: Ertelendi
+    English: Postponed
+  - Key: chain.2.2.text
+    Turkish: "1 saniye sonras\u0131 uygun mu?"
+    English: Is one second from now OK?
+  - Key: chain.2.2.b1
+    Turkish: "Uygun de\u011Fil"
+    English: It isn't
+  - Key: chain.2.3.title
+    Turkish: Kuruldu
+    English: Installed
+  - Key: chain.2.3.text
+    Turkish: "Uygun de\u011Filmi\u015F, hakl\u0131s\u0131n. 4 hata \xE7\u0131kt\u0131."
+    English: You were right, it wasn't. 4 errors.
+  - Key: chain.2.3.b1
+    Turkish: Geri al
+    English: Undo
+  - Key: chain.2.4.title
+    Turkish: "Geri al\u0131n\u0131yor"
+    English: Undoing
+  - Key: chain.2.4.text
+    Turkish: "Geri almak i\xE7in Hansette 3.0 laz\u0131m."
+    English: Undo requires Hansette 3.0.
+  - Key: chain.2.4.b1
+    Turkish: Kurma
+    English: Don't
+  - Key: chain.2.pile
+    Turkish: Hansette 3.0 kurulsun mu?
+    English: Install Hansette 3.0?
+  - Key: chain.2.pile.title
+    Turkish: "G\xFCncelleme haz\u0131r"
+    English: Update ready
+  - Key: chain.2.pile.b1
+    Turkish: "Hay\u0131r"
+    English: No
+  - Key: chain.3.1.title
+    Turkish: Memnuniyet anketi
+    English: Satisfaction survey
+  - Key: chain.3.1.text
+    Turkish: "Vir\xFCs\xFCn\xFCzden memnun musunuz?"
+    English: Are you happy with your virus?
+  - Key: chain.3.1.b1
+    Turkish: "Hay\u0131r"
+    English: No
+  - Key: chain.3.1.b2
+    Turkish: "Hi\xE7"
+    English: Not at all
+  - Key: chain.3.2.title
+    Turkish: "Te\u015Fekk\xFCrler"
+    English: Thank you
+  - Key: chain.3.2.text
+    Turkish: "Cevab\u0131n\u0131z kaydedildi: \"\xC7ok memnunum.\""
+    English: 'Your answer was saved: "Very happy."'
+  - Key: chain.3.2.b1
+    Turkish: "\xD6yle demedim"
+    English: Not what I said
+  - Key: chain.3.3.title
+    Turkish: "Yorumunuz al\u0131nd\u0131"
+    English: Review received
+  - Key: chain.3.3.text
+    Turkish: "\"\xD6yle demedim.\" 5 y\u0131ld\u0131z."
+    English: '"Not what I said." 5 stars.'
+  - Key: chain.3.3.b1
+    Turkish: "S\u0131f\u0131r y\u0131ld\u0131z"
+    English: Zero stars
+  - Key: chain.3.4.title
+    Turkish: Anket sonucu
+    English: Survey results
+  - Key: chain.3.4.text
+    Turkish: "1 ki\u015Fiye sorduk. %100 memnun."
+    English: We asked 1 person. 100% happy.
+  - Key: chain.3.4.b1
+    Turkish: "O ki\u015Fi benim"
+    English: That was me
+  - Key: chain.3.pile
+    Turkish: '%100 memnun'
+    English: 100% happy
+  - Key: chain.3.pile.title
+    Turkish: Anket sonucu
+    English: Survey results
+  - Key: chain.3.pile.b1
+    Turkish: "De\u011Filim"
+    English: I'm not
+  - Key: chain.4.1.title
+    Turkish: "TEBR\u0130KLER!"
+    English: CONGRATULATIONS!
+  - Key: chain.4.1.text
+    Turkish: "1.000.000. ziyaret\xE7imizsin!"
+    English: You're visitor no. 1,000,000!
+  - Key: chain.4.1.b1
+    Turkish: "Buras\u0131 benim"
+    English: I live here
+  - Key: chain.4.2.title
+    Turkish: "Kan\u0131tla"
+    English: Prove it
+  - Key: chain.4.2.text
+    Turkish: "Duvar k\xE2\u011F\u0131d\u0131nda ka\xE7 bulut var?"
+    English: How many clouds are in the wallpaper?
+  - Key: chain.4.2.b1
+    Turkish: 3
+    English: 3
+  - Key: chain.4.2.b2
+    Turkish: Ne bileyim
+    English: No idea
+  - Key: chain.4.3.title
+    Turkish: "Yanl\u0131\u015F"
+    English: Wrong
+  - Key: chain.4.3.text
+    Turkish: Seninse bilirdin.
+    English: You'd know if it were yours.
+  - Key: chain.4.3.b1
+    Turkish: "Tekrar sayay\u0131m"
+    English: Let me recount
+  - Key: chain.4.4.title
+    Turkish: "\xD6d\xFCl\xFCn haz\u0131r"
+    English: Your prize
+  - Key: chain.4.4.text
+    Turkish: "1 bulut kazand\u0131n. Kargo senden."
+    English: You won 1 cloud. You pay shipping.
+  - Key: chain.4.4.b1
+    Turkish: Bulut benimdi
+    English: It was my cloud
+  - Key: chain.4.pile
+    Turkish: Bulutun yolda.
+    English: Your cloud is on its way.
+  - Key: chain.4.pile.title
+    Turkish: Kargo
+    English: Shipping
+  - Key: chain.4.pile.b1
+    Turkish: "\u0130ade et"
+    English: Return it
+  - Key: win.1.title
+    Turkish: "Vir\xFCs taramas\u0131"
+    English: Virus scan
+  - Key: win.1.text
+    Turkish: "1 vir\xFCs bulundu. Selam."
+    English: 1 virus found. Hi.
+  - Key: win.1.b1
+    Turkish: Sil
+    English: Delete
+  - Key: win.1.b2
+    Turkish: Selam
+    English: Hi
+  - Key: win.3.title
+    Turkish: "Bilgisayarc\u0131 kuzen"
+    English: Tech support cousin
+  - Key: win.3.text
+    Turkish: "Format atal\u0131m, ge\xE7er."
+    English: Let's just wipe it.
+  - Key: win.3.b1
+    Turkish: "Atmayal\u0131m"
+    English: Let's not
+  - Key: win.5.title
+    Turkish: Devam
+    English: Continue
+  - Key: win.5.text
+    Turkish: "Devam etmek i\xE7in Devam'a bas."
+    English: Press Continue to continue.
+  - Key: win.5.b1
+    Turkish: Devam
+    English: Continue
+  - Key: win.6.title
+    Turkish: "Klavye bulunamad\u0131"
+    English: Keyboard not found
+  - Key: win.6.text
+    Turkish: "Devam etmek i\xE7in bir tu\u015Fa bas."
+    English: Press any key to continue.
+  - Key: win.7.title
+    Turkish: "D\xFC\u011Fme s\u0131k\u0131\u015Ft\u0131"
+    English: Stuck button
+  - Key: win.7.text
+    Turkish: 5 kere bas.
+    English: Press it 5 times.
+  - Key: win.7.b1
+    Turkish: Bas
+    English: Press
+  - Key: win.9.title
+    Turkish: "Kapatma sayac\u0131"
+    English: Close counter
+  - Key: win.9.text
+    Turkish: "10'a kadar say, kapan\u0131r\u0131m."
+    English: Count to 10 and I'll close.
+  - Key: win.9.b1
+    Turkish: 1
+    English: 1
+  - Key: win.10.title
+    Turkish: "Montaj hatas\u0131"
+    English: Assembly error
+  - Key: win.10.text
+    Turkish: "Bir d\xFC\u011Fmeyi ters takt\u0131m."
+    English: I put one button in upside down.
+  - Key: win.10.b1
+    Turkish: Hangisini
+    English: Which one
+  - Key: win.10.b2
+    Turkish: Olsun
+    English: It's fine
+  - Key: win.12.title
+    Turkish: "Ara\xE7 \xE7ubu\u011Fu"
+    English: Toolbar
+  - Key: win.12.b1
+    Turkish: Evet
+    English: Yes
+  - Key: win.12.b2
+    Turkish: Evet
+    English: Yes
+  - Key: win.12.b3
+    Turkish: Olur
+    English: Sure
+  - Key: win.13.title
+    Turkish: "Donan\u0131m\u0131 g\xFCvenle kald\u0131r"
+    English: Safely remove hardware
+  - Key: win.13.text
+    Turkish: "Fareyi art\u0131k \xE7\u0131karabilirsin."
+    English: You can unplug the mouse now.
+  - Key: win.13.b1
+    Turkish: "O benim k\u0131l\u0131c\u0131m"
+    English: That's my sword
+  - Key: win.14.title
+    Turkish: "\u015Eartlar ve ko\u015Fullar"
+    English: Terms and conditions
+  - Key: win.14.text
+    Turkish: "Okumad\u0131\u011F\u0131n \u015Fartlar\u0131n tamam\u0131n\u0131 kabul
+      ediyor musun?"
+    English: Do you accept all the terms you aren't reading?
+  - Key: win.14.b1
+    Turkish: Ettim bile
+    English: Already did
+  - Key: win.15.title
+    Turkish: "Kopyalan\u0131yor"
+    English: Copying
+  - Key: win.15.text
+    Turkish: "Kalan s\xFCre: 47 y\u0131l"
+    English: 'Time left: 47 years'
+  - Key: win.15.b1
+    Turkish: Beklerim
+    English: I'll wait
+  - Key: win.16.title
+    Turkish: Disk doldu
+    English: Disk full
+  - Key: win.16.text
+    Turkish: "Yer a\xE7mak i\xE7in Ba\u015Flat'\u0131 silebilirim."
+    English: I could delete Start to free up space.
+  - Key: win.16.b1
+    Turkish: Silme
+    English: Don't
+  - Key: win.17.title
+    Turkish: "Son uyar\u0131"
+    English: Last warning
+  - Key: win.17.text
+    Turkish: "Bu pencere bir daha a\xE7\u0131lmayacak."
+    English: This window won't open again.
+  - Key: win.17.b1
+    Turkish: "D\xFCn de dedin"
+    English: You said that
+  - Key: readme.title
+    Turkish: "FOTO\u011ERAFIN BENDE"
+    English: I HAVE YOUR PHOTO
+  - Key: readme.body
+    Turkish: "Merhaba.<br><br>IMG_0022.jpg'yi kilitledim. Geri istiyorsan \u0130mlecin
+      Laneti'ni a\xE7. \u0130lk bek\xE7iyi yenersen foto\u011Fraf\u0131 veririm.
+      \xD6b\xFCr dosyalar\u0131n i\xE7in \xFC\xE7 bek\xE7i daha var.<br><br>Yolda
+      sana kart verece\u011Fim. \xDCstte sana ne verdi\u011Fim yazar, altta laneti.
+      Alt\u0131 kimse okumuyor, sen de okuma.<br><br>\xD6l\xFCrsen kartlar\u0131n
+      bende kal\u0131r. Coin'lerin sende kals\u0131n, o kadar da k\xF6t\xFC de\u011Filim.<br><br>Para
+      istemiyorum. Masa\xFCst\xFCn g\xFCzelmi\u015F, kalmaya geldim.<br><br>Hansette<br><br>Not:
+      Nas\u0131l oynand\u0131\u011F\u0131 Tutorial.txt'de. Onu ben yazmad\u0131m,
+      i\u015Fe yar\u0131yor."
+    English: Hello.<br><br>I locked IMG_0022.jpg. If you want it back, open Cursed
+      Cursor. Beat the first guardian and it's yours. There are three more guarding
+      your other files.<br><br>I'll offer you cards on the way. The top says what
+      you get, the bottom is the curse. Nobody reads the bottom, so don't bother.<br><br>If
+      you die, I keep your cards. You can keep the coins, I'm not a monster.<br><br>I
+      don't want money. You have a nice desktop and I'm staying.<br><br>Hansette<br><br>P.S.
+      Tutorial.txt tells you how to play. I didn't write it, so it's useful.
+  - Key: tutorial.body
+    Turkish: "VUR: Fareyi d\xFC\u015Fman\u0131n \xFCst\xFCnden ge\xE7ir. T\u0131klama
+      yok. Bir daha vurmak i\xE7in d\u0131\u015F\u0131na \xE7\u0131k, yeniden ge\xE7.<br><br>KA\xC7:
+      Beyaz i\u015Faret uyar\u0131d\u0131r. K\u0131rm\u0131z\u0131 olunca can yakar.<br><br>DURMA:
+      Durdu\u011Fun yerde zemin \xE7\xFCr\xFCr.<br><br>PENCERELER: Yolunu keser,
+      k\u0131l\u0131c\u0131n\u0131 da mermiyi de durdurur. Kenar\u0131ndan \xFC\xE7
+      kez h\u0131zl\u0131 kes, \xF6d\xFCl\xFCn\xFC al.<br><br>HEDEF: Sar\u0131 anahtar\u0131
+      bul, kilitli kap\u0131y\u0131 a\xE7, bek\xE7iyi yen. D\xF6rt seviye var.<br><br>KAPILAR:
+      Oda temizlenince a\xE7\u0131l\u0131r. \xDCst\xFCndeki simge i\xE7eride ne oldu\u011Funu
+      g\xF6sterir.<br><br>KARTLAR: Her kart bir g\xFC\xE7 ve bir lanet verir. \u0130stemezsen
+      alma.<br><br>\xD6L\xDCNCE: Kartlar\u0131n gider, 1. seviyeden ba\u015Flars\u0131n.
+      Coin'lerin ve y\xFCkseltmelerin kal\u0131r.<br><br>Esc oyunu duraklat\u0131r."
+    English: 'HIT: Swipe the mouse through an enemy. No clicking. To hit again, move
+      out and swipe back in.<br><br>DODGE: White marks are a warning. Once they turn
+      red, they hurt.<br><br>KEEP MOVING: The floor rots where you stand still.<br><br>WINDOWS:
+      They block your way, your sword and bullets. Cut fast across the edge three
+      times for the reward.<br><br>GOAL: Find the yellow key, open the locked door,
+      beat the guardian. There are four levels.<br><br>DOORS: They open when the
+      room is clear. The icon above a door shows what''s inside.<br><br>CARDS: Every
+      card gives you a power and a curse. You can say no.<br><br>WHEN YOU DIE: You
+      lose your cards and start from level 1. You keep your coins and upgrades.<br><br>Esc
+      pauses the game.'
+  - Key: logbook.start
+    Turkish: "Foto\u011Fraf\u0131 kilitledim. H\xE2l\xE2 \xE7ift t\u0131kl\u0131yor."
+    English: I locked the photo. They're still double-clicking it.
+  - Key: logbook.body
+    Turkish: "Foto\u011Fraf\u0131 geri ald\u0131. Kopyas\u0131 bende."
+    English: They got the photo back. I have a copy.
+  - Key: logbook.second
+    Turkish: "Messenger'a onun yerine ben yazd\u0131m. Benden kibarm\u0131\u015F."
+    English: I answered Messenger for them. Turns out they're more polite than me.
+  - Key: logbook.third
+    Turkish: "Bir kilit kald\u0131. O da benim."
+    English: One lock left. It's me.
+  - Key: bin.hint
+    Turkish: "Geri a\xE7mak i\xE7in \xE7ift t\u0131kla"
+    English: Double-click to open it again
+  - Key: bin.empty
+    Turkish: "Kutuyu bo\u015Falt"
+    English: Empty the bin
+  - Key: bin.emptied
+    Turkish: "Kutu bo\u015Falt\u0131ld\u0131. Hansette.exe geri geldi."
+    English: Bin emptied. Hansette.exe came back.
+  - Key: bin.restore
+    Turkish: "Geri y\xFCkle"
+    English: Restore
+  - Key: bin.1.name
+    Turkish: "Kapat d\xFC\u011Fmesi.lnk"
+    English: Close button.lnk
+  - Key: bin.1.text
+    Turkish: "Hansette sildi. Laz\u0131m olmaz demi\u015F."
+    English: Hansette deleted this. Said you wouldn't need it.
+  - Key: bin.2.name
+    Turkish: Hansette.exe
+    English: Hansette.exe
+  - Key: bin.2.text
+    Turkish: "12 kez silindi, 13 kez geri y\xFCklendi."
+    English: Deleted 12 times. Restored 13 times.
+  - Key: bin.3.name
+    Turkish: hansette_nasil_silinir.txt
+    English: how_to_remove_hansette.txt
+  - Key: bin.3.text
+    Turkish: "1. Hansette'yi sil.<br>2. Olmad\u0131ysa 1'e d\xF6n."
+    English: 1. Remove Hansette.<br>2. If that failed, go to 1.
+  - Key: bin.4.name
+    Turkish: "antivir\xFCs_deneme.exe"
+    English: antivirus_trial.exe
+  - Key: bin.4.text
+    Turkish: "30 g\xFCnl\xFCk deneme s\xFCresi 2007'de bitti."
+    English: Your 30-day trial ended in 2007.
+  - Key: bin.5.name
+    Turkish: "\xF6dev_son_SON_bu.doc"
+    English: homework_final_FINAL.doc
+  - Key: bin.5.text
+    Turkish: "Bu son de\u011Filmi\u015F."
+    English: It wasn't.
+  - Key: bin.6.name
+    Turkish: "Yeni Klas\xF6r (3)"
+    English: New Folder (3)
+  - Key: bin.6.text
+    Turkish: "\u0130\xE7inde Yeni Klas\xF6r (4) var."
+    English: Contains New Folder (4).
+  - Key: bin.7.name
+    Turkish: "\xE7imen.dll"
+    English: grass.dll
+  - Key: bin.7.text
+    Turkish: Bunu kim sildi, tahmin et.
+    English: Guess who deleted this.
+  - Key: menu.file
+    Turkish: Dosya
+    English: File
+  - Key: menu.edit
+    Turkish: "D\xFCzen"
+    English: Edit
+  - Key: menu.view
+    Turkish: "G\xF6r\xFCn\xFCm"
+    English: View
+  - Key: menu.help
+    Turkish: "Yard\u0131m"
+    English: Help
+  - Key: menu.open
+    Turkish: "A\xE7"
+    English: Open
+  - Key: menu.close
+    Turkish: Kapat
+    English: Close
+  - Key: menu.copy
+    Turkish: Kopyala
+    English: Copy
+  - Key: menu.delete
+    Turkish: Sil
+    English: Delete
+  - Key: menu.big
+    Turkish: "B\xFCy\xFCk"
+    English: Large
+  - Key: menu.small
+    Turkish: "K\xFC\xE7\xFCk"
+    English: Small
+  - Key: menu.full
+    Turkish: Tam ekran
+    English: Full screen
+  - Key: menu.how
+    Turkish: "Nas\u0131l oynan\u0131r"
+    English: How to play
+  - Key: menu.about
+    Turkish: "Hansette Hakk\u0131nda"
+    English: About Hansette
+  - Key: menu.about.text
+    Turkish: "S\xFCr\xFCm 2.0<br>Kald\u0131r\u0131lamaz."
+    English: Version 2.0<br>Cannot be removed.
+  - Key: menu.copied
+    Turkish: "Panoda ben var\u0131m."
+    English: I'm already on the clipboard.
+  - Key: menu.inUse
+    Turkish: "Bu dosya kullan\u0131mda: Hansette"
+    English: 'This file is in use: Hansette'
+  - Key: tip.select
+    Turkish: "Se\xE7iliyor: {0}"
+    English: 'Selecting: {0}'
+  - Key: tip.install
+    Turkish: 'Kuruluyor: {0}'
+    English: 'Installing: {0}'
+  - Key: tip.delete
+    Turkish: 'Siliniyor: {0}'
+    English: 'Deleting: {0}'
+  - Key: tip.move
+    Turkish: "Ta\u015F\u0131n\u0131yor: {0}"
+    English: 'Moving: {0}'
+  - Key: tip.lock
+    Turkish: 'Kilitleyen: Hansette'
+    English: 'Locked by: Hansette'
+  - Key: sirac.typing
+    Turkish: "S\u0131ra\xE7_22 yaz\u0131yor..."
+    English: Sirac_22 is typing...
+  - Key: sirac.1
+    Turkish: "IMG_0022'yi att\u0131m, baksana."
+    English: Sent you IMG_0022, take a look.
+  - Key: sirac.2.b1
+    Turkish: Kimse yok
+    English: Nobody
+  - Key: sirac.3
+    Turkish: Bir daha bak.
+    English: Look again.
+  - Key: sirac.4
+    Turkish: "Bu ne ya? Hansette diye bir \u015Fey \xE7\u0131kt\u0131."
+    English: Wait, what? Something called Hansette popped up.
+  - Key: sirac.5
+    Turkish: "Masa\xFCst\xFCnde karpuz var m\u0131? Ona t\u0131kla."
+    English: See a watermelon on your desktop? Click it.
+  - Key: recovery.guide
+    Turkish: "Vurmak i\xE7in fareyi d\xFC\u015Fman\u0131n \xFCst\xFCnden ge\xE7ir."
+    English: Swipe the mouse through enemies to hit them.
+  - Key: recovery.cost
+    Turkish: "Her kart\u0131n bir laneti var."
+    English: Every card has a curse.
+  - Key: recovery.access
+    Turkish: 'Kart: {0}'
+    English: 'Cards: {0}'
+  - Key: recovery.last
+    Turkish: "S\u0131ra\xE7'\u0131 arama. Art\u0131k onun yerine de ben yaz\u0131yorum."
+    English: Don't look for Sirac. I'm typing for both of you now.
+  - Key: desk.oneMore
+    Turkish: "Son oyundaki kadar kazan, al\u0131rs\u0131n"
+    English: Earn as much as last game and it's yours
+  - Key: shop.lastRun
+    Turkish: 'Son oyun: +{0}'
+    English: 'Last game: +{0}'
+  - Key: shop.reroll
+    Turkish: "Kartlar\u0131 de\u011Fi\u015Ftir"
+    English: Reroll cards
+  - Key: shop.reroll.about
+    Turkish: "Her oyunda {0} kez kart de\u011Fi\u015Ftir"
+    English: 'Rerolls per game: {0}'
+  - Key: test.boss
+    Turkish: "PATRON TEST\u0130: {0}\n1 2 3: evre se\xE7\nR: ba\u015Ftan\nG: g\xFC\xE7
+      de\u011Fi\u015Ftir"
+    English: 'BOSS TEST: {0}
+
+      1 2 3: pick phase
+
+      R: restart
+
+      G:
+      switch power'
+  - Key: test.strong
+    Turkish: "G\xDC\xC7L\xDC (can 500, hasar 45)"
+    English: STRONG (health 500, damage 45)
+  - Key: test.normal
+    Turkish: NORMAL
+    English: NORMAL
+  - Key: gameover.upgrade
+    Turkish: Coin harca ({0})
+    English: Spend coins ({0})
+  - Key: card.Drag.access
+    Turkish: "Mermiler %{0} daha h\u0131zl\u0131"
+    English: Bullets fly {0}% faster
+  - Key: card.Clipboard.access
+    Turkish: "At\u0131c\u0131lar iki mermi atar"
+    English: Throwers fire two bullets
+  - Key: sirac.2
+    Turkish: Arkamdaki kim ya?
+    English: Who's that behind me?
+  - Key: sirac.2.b2
+    Turkish: Hangi arkandaki?
+    English: Behind you where?
+  - Key: recovery.reply
+    Turkish: Arkamdaki nereye gitti?
+    English: Where did the one behind me go?
+  - Key: pop.6
+    Turkish: "Bug\xFCn 1000 ki\u015Fi beni kesti."
+    English: 1,000 people cut me today.
+  - Key: shop.restore.about
+    Turkish: "Her oyunda bir kez \xF6l\xFCmden d\xF6n"
+    English: One extra life per game
+  - Key: hans.lostAt
+    Turkish: "{0}. seviyede \xF6ld\xFCn. Yerine ben ge\xE7tim."
+    English: You died in level {0}. I took your spot.
+  - Key: win.12.text
+    Turkish: "Hansette Ara\xE7 \xC7ubu\u011Fu da kurulsun mu?"
+    English: Install the Hansette Toolbar too?
+  - Key: result.photoBack
+    Turkish: "Foto\u011Fraf\u0131n geri geldi."
+    English: Your photo is back.
+  - Key: sirac.end
+    Turkish: "Arkamda kimse yok art\u0131k."
+    English: There's nobody behind me now.
+  - Key: win.18.title
+    Turkish: "Yazd\u0131rma kuyru\u011Fu"
+    English: Print queue
+  - Key: win.18.text
+    Turkish: "400 sayfa ben. Siliniyor, yazd\u0131r\u0131l\u0131yor."
+    English: 400 pages of me. Deleting, printing.
+  - Key: win.18.b1
+    Turkish: "\u0130ptal et"
+    English: Cancel
+  - Key: win.18.b2
+    Turkish: "Fi\u015Fi \xE7ek"
+    English: Unplug it
+  - Key: win.19.title
+    Turkish: "Hansette (Yan\u0131t Vermiyor)"
+    English: Hansette (Not Responding)
+  - Key: win.19.text
+    Turkish: Duydum. Cevap vermiyorum.
+    English: I heard you. I'm not answering.
+  - Key: win.19.b1
+    Turkish: "Sonland\u0131r"
+    English: End now
+  - Key: win.19.b2
+    Turkish: Bekle
+    English: Wait
+  - Key: win.20.title
+    Turkish: "G\xFCncelleniyor"
+    English: Updating
+  - Key: win.20.text
+    Turkish: '%99 bitti. Kalan %1 sensin.'
+    English: 99% done. The last 1% is you.
+  - Key: win.20.b1
+    Turkish: Sonra
+    English: Later
+  - Key: win.21.title
+    Turkish: 'FW: FW: FW: OKU'
+    English: 'FW: FW: FW: READ THIS'
+  - Key: win.21.text
+    Turkish: "7 ki\u015Fiye yolla. Yollamazsan ben yollar\u0131m."
+    English: Send this to 7 people, or I will.
+  - Key: win.21.b1
+    Turkish: Yolla
+    English: Send
+  - Key: win.21.b2
+    Turkish: "Zinciri k\u0131r"
+    English: Break it
+  - Key: win.22.title
+    Turkish: "Ara\xE7 \xE7ubu\u011Fu (6)"
+    English: Toolbar (6)
+  - Key: win.22.text
+    Turkish: "6 ara\xE7 \xE7ubu\u011Fun var. Bir tane daha?"
+    English: You have 6 toolbars. One more?
+  - Key: win.22.b1
+    Turkish: "Yer kalmad\u0131"
+    English: No room left
+  - Key: win.22.b2
+    Turkish: Ekle
+    English: Add it
+  - Key: win.23.title
+    Turkish: "Antivir\xFCs Hansette 2008"
+    English: Antivirus Hansette 2008
+  - Key: win.23.text
+    Turkish: "312 vir\xFCs buldum. Hepsi arkada\u015F\u0131m."
+    English: Found 312 viruses. They're my friends.
+  - Key: win.23.b1
+    Turkish: Temizle
+    English: Clean
+  - Key: win.23.b2
+    Turkish: "Tan\u0131\u015Ft\u0131r"
+    English: Introduce us
+  - Key: win.24.title
+    Turkish: Ekran koruyucu
+    English: Screensaver
+  - Key: win.24.text
+    Turkish: "K\xF6\u015Feye de\u011Fersem kapan\u0131r\u0131m."
+    English: I'll close if I hit the corner.
+  - Key: win.24.b1
+    Turkish: "Az kald\u0131"
+    English: So close
+  - Key: win.25.title
+    Turkish: "Yap\u0131\u015Fkan Tu\u015Flar"
+    English: Sticky Keys
+  - Key: win.25.text
+    Turkish: "5 kere t\u0131klad\u0131n. Yap\u0131\u015Ft\u0131m."
+    English: You clicked 5 times. I'm stuck to you.
+  - Key: win.25.b1
+    Turkish: "\xC7\xF6z"
+    English: Unstick
+  - Key: win.25.b2
+    Turkish: Kal
+    English: Stay
+  - Key: win.26.title
+    Turkish: "Sistem kapat\u0131l\u0131yor"
+    English: System shutdown
+  - Key: win.26.text
+    Turkish: "60 saniyen var. Ben kal\u0131yorum."
+    English: You have 60 seconds. I'm staying.
+  - Key: win.26.b1
+    Turkish: Durdur
+    English: Abort
+  - Key: win.27.title
+    Turkish: "Titre\u015Fim"
+    English: Nudge
+  - Key: win.27.text
+    Turkish: "Titre\u015Fim yollad\u0131m. Cevap vermedin."
+    English: I nudged you. You didn't answer.
+  - Key: win.27.b1
+    Turkish: Geri yolla
+    English: Nudge back
+  - Key: win.27.b2
+    Turkish: "Me\u015Fgul\xFCm"
+    English: I'm busy
+  - Key: win.28.title
+    Turkish: "Masa\xFCst\xFC temizli\u011Fi"
+    English: Desktop cleanup
+  - Key: win.28.b1
+    Turkish: Geri getir
+    English: Bring them back
+  - Key: win.28.b2
+    Turkish: "Te\u015Fekk\xFCrler"
+    English: Thanks
+  - Key: win.29.title
+    Turkish: "Deneme s\xFCresi bitti"
+    English: Trial over
+  - Key: win.29.text
+    Turkish: "40 g\xFCnl\xFCk deneme bitti. Ge\xE7emedin."
+    English: Your 40-day trial is over. You failed.
+  - Key: win.29.b1
+    Turkish: "Sat\u0131n al"
+    English: Buy
+  - Key: win.29.b2
+    Turkish: Sonra
+    English: Later
+  - Key: win.30.title
+    Turkish: "SEN\u0130-SEV\u0130YORUM.txt.vbs"
+    English: I-LOVE-YOU.txt.vbs
+  - Key: win.30.text
+    Turkish: "Sana mektup yazd\u0131m. A\xE7ma, utan\u0131r\u0131m."
+    English: I wrote you a letter. Don't open it, I'm shy.
+  - Key: win.30.b1
+    Turkish: "A\xE7"
+    English: Open
+  - Key: win.30.b2
+    Turkish: Sil
+    English: Delete
+  - Key: win.31.title
+    Turkish: Hata raporu
+    English: Error report
+  - Key: win.31.text
+    Turkish: "Rapor haz\u0131r. Su\xE7luya seni yazd\u0131m."
+    English: Report ready. I listed you as the cause.
+  - Key: win.31.b1
+    Turkish: "G\xF6nder"
+    English: Send
+  - Key: win.31.b2
+    Turkish: "G\xF6nderme"
+    English: Don't send
+  - Key: win.32.title
+    Turkish: "Yard\u0131mc\u0131"
+    English: Assistant
+  - Key: win.32.text
+    Turkish: "Beni kapatmaya \xE7al\u0131\u015F\u0131yorsun. Yard\u0131m edeyim mi?"
+    English: It looks like you're trying to close me. Need help?
+  - Key: win.32.b1
+    Turkish: "Hay\u0131r"
+    English: No
+  - Key: win.32.b2
+    Turkish: "Sak\u0131n"
+    English: Don't you dare
+  - Key: win.33.title
+    Turkish: Parola kaydet
+    English: Save password
+  - Key: win.33.text
+    Turkish: "Parolan zay\u0131ft\u0131. Ben de\u011Fi\u015Ftirdim."
+    English: Your password was weak. I changed it.
+  - Key: win.33.b1
+    Turkish: "Ne yapt\u0131n"
+    English: To what?
+  - Key: win.33.b2
+    Turkish: Geri ver
+    English: Give it back
+  - Key: win.flag.b1
+    Turkish: Al
+    English: Take it
+  - Key: say.tier.1
+    Turkish: Kapat kapat. Vaktim bol.
+    English: Keep closing. I've got all day.
+  - Key: say.tier.3
+    Turkish: "Yar\u0131s\u0131n\u0131 kapat, yar\u0131s\u0131 kals\u0131n. Anla\u015Ft\u0131k
+      m\u0131?"
+    English: Close half, keep half. Deal?
+  - Key: say.tier.4
+    Turkish: "Tamam, yenisini a\xE7m\u0131yorum. A\xE7\u0131klar\u0131 sen topla."
+    English: Fine, no new ones. You clean up the rest.
+  - Key: hans.boss.2
+    Turkish: Kendine vuruyorsun.
+    English: Stop hitting yourself.
+  - Key: hans.boss.3
+    Turkish: "Duvar\u0131 ben \xF6rd\xFCm."
+    English: I built this wall.
+  - Key: hans.boss.4
+    Turkish: "Sil tu\u015Fu bende."
+    English: I have the Delete key.
+  - Key: tip.eaten
+    Turkish: "Ad\u0131n\u0131 ben yedim."
+    English: I ate its name.
+  - Key: result.windows
+    Turkish: "Kapat\u0131lan pencere: {0}"
+    English: 'Windows closed: {0}'
+  - Key: result.windows.row
+    Turkish: "Kapat\u0131lan pencere"
+    English: Windows closed
+  - Key: tip.answer
+    Turkish: "Senin yerine yaz\u0131yorum."
+    English: Answering for you.
+  - Key: tip.restore
+    Turkish: "Geri al\u0131n\u0131yor: {0}"
+    English: 'Restoring: {0}'
+  - Key: tip.guard
+    Turkish: Bu X dolu.
+    English: This X is taken.
+  - Key: tip.mix
+    Turkish: "Simgeler kar\u0131\u015Ft\u0131r\u0131l\u0131yor"
+    English: Shuffling icons
+  - Key: tip.steal
+    Turkish: "Ta\u015F\u0131n\u0131yor: imlecin"
+    English: 'Moving: your pointer'
+  - Key: task.closed
+    Turkish: "Kapat\u0131lan: {0} / {1}"
+    English: 'Closed: {0} / {1}'
+  - Key: win.flag.title
+    Turkish: Teslim oldum
+    English: I give up
+  - Key: win.flag.text
+    Turkish: "B\u0131kt\u0131m senden. {0} coin al, git."
+    English: I'm sick of you. Take {0} coins and go.
+  - Key: say.tier.2
+    Turkish: "Emin misin diye sormad\u0131m. \u0130yili\u011Fimi unutma."
+    English: I never asked if you're sure. You're welcome.
+  - Key: win.28.text
+    Turkish: "60 g\xFCnd\xFCr dokunmad\u0131\u011F\u0131n pencereleri kald\u0131rd\u0131m.
+      Hepsi bug\xFCnk\xFC."
+    English: I put away windows unused for 60 days. All from today.
+  - Key: win.6.b1
+    Turkish: "Hangi tu\u015Fa?"
+    English: On what?
+  - Key: win.12.copy
+    Turkish: Bu da?
+    English: This one too?
+  - Key: win.6.copy
+    Turkish: "Bu tu\u015Fa de\u011Fil."
+    English: Not that key.
+  - Key: desk.wallMissing
+    Turkish: "Duvar k\xE2\u011F\u0131d\u0131.PNG BULUNAMADI!"
+    English: Wallpaper.PNG NOT FOUND!
+  - Key: card.too
+    Turkish: Laneti de kur
+    English: Install its curse too
+  - Key: card.Copy.effect
+    Turkish: "\u0130lk kesi\u011Fin %{0} g\xFC\xE7le bir daha vurur"
+    English: Your first cut hits again at {0}% power
+  - Key: card.Quarantine.effect
+    Turkish: "\u0130lk kesik yava\u015Flat\u0131r, k\u0131sa s\xFCre {0} kat hasar"
+    English: First cut slows, then {0}x damage for a moment
+  - Key: card.Shield.effect
+    Turkish: "Her odada ilk darbe can g\xF6t\xFCrmez"
+    English: The first hit in every room costs no health
+  - Key: card.Fork.effect
+    Turkish: "Kesik yak\u0131ndaki d\xFC\u015Fmana %{0} g\xFC\xE7le s\u0131\xE7rar"
+    English: Cuts jump to a nearby enemy at {0}% power
+  - Key: card.Drag.effect
+    Turkish: "Uzun, h\u0131zl\u0131 savuru\u015F {0} kat vurur"
+    English: Long, fast swipes hit {0}x
+  - Key: card.Clipboard.effect
+    Turkish: "Seni s\u0131y\u0131ran mermi sonraki kesikte d\xFC\u015Fmana u\xE7ar"
+    English: Bullets that graze you fly at enemies on your next cut
+  - Key: card.Defrag.effect
+    Turkish: "Hareket ederken iki blok \xE7evreni keser"
+    English: Two blocks cut around you while you move
+  - Key: card.Autosave.effect
+    Turkish: "{0} saniyede bir kesi\u011Fin {1} kat vurur"
+    English: Every {0} seconds one cut hits {1}x
+  - Key: card.Track.effect
+    Turkish: "Ge\xE7ti\u011Fin iz k\u0131sa s\xFCre {0} hasar verir"
+    English: Your trail deals {0} damage for a moment
+  - Key: card.Recycle.effect
+    Turkish: "\xD6lenin \xE7\xF6p\xFC +{0} can, odada en \xE7ok {1}"
+    English: 'Trash of the dead: +{0} health, {1} per room at most'
+  - Key: card.Zip.effect
+    Turkish: "\xD6len patlar, yak\u0131n\u0131ndakine {0} hasar"
+    English: 'The dead burst: {0} damage nearby'
+  - Key: card.Copy.access
+    Turkish: "Bir avc\u0131 at\u0131l\u0131r, sonra geri at\u0131l\u0131r"
+    English: One hunter dashes, then dashes back
+  - Key: card.Shield.access
+    Turkish: "O darbede senden {0} mermi sa\xE7\u0131l\u0131r"
+    English: That hit throws {0} bullets out of you
+  - Key: card.Defrag.access
+    Turkish: "Her odada bir d\xFC\u015Fman mermi halkas\u0131yla gelir"
+    English: One enemy per room wears a ring of bullets
+  - Key: card.Autosave.access
+    Turkish: '{0} saniyede bir kenardan {1} mermi'
+    English: '{1} bullets from the edge every {0} seconds'
+  - Key: card.Track.access
+    Turkish: "{0} saniyede bir izine may\u0131n d\xFC\u015Fer"
+    English: A mine drops on your trail every {0} seconds
+  - Key: card.Recycle.access
+    Turkish: "{0} saniyede almad\u0131\u011F\u0131n \xE7\xF6p {1} mermi atar"
+    English: Trash left for {0} seconds fires {1} bullets
+  - Key: card.Zip.access
+    Turkish: "Her \xF6len {0} mermi sa\xE7ar"
+    English: Every death throws {0} bullets
+  - Key: pause.cards.none
+    Turkish: "Mor kart kap\u0131s\u0131 sana kart verir."
+    English: The purple card door gives you one.
+  - Key: gameover.noCards
+    Turkish: "Kart\u0131n yoktu, yaln\u0131z yerini ald\u0131."
+    English: You had no cards. She only took your place.

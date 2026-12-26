@@ -1,0 +1,33 @@
+1=b
+2=a
+3=a
+4=a
+5=b
+6=a
+7=a
+8=a
+9=c
+10=c
+11=c
+12=a
+13=a
+14=a
+15=a
+16=c
+17=b
+18=a
+19=b
+20=a
+21=a
+22=b
+23=a
+24=a
+25=b
+YENI=N1,N8,N5
+ITIRAZ K1: Eski açılışta yapımcı adları ve "Mağara Jam XP 2023" yazısı da var; 3 sn'de okunmaz, sahnedeki özgün 4 sn kalsın (tıkla geçilir).
+ITIRAZ K6: Opak pencere altındaki düşmanı saklar; inmeden 0,45-0,6 sn boş çerçeve görünmeli ve iniş altındaki düşmanları dışarı itmeli, yoksa görünmeyen yerden hasar gelir.
+GEREKCE 7: Kendi gri oda önerimden vazgeçtim; Hansette'nin seçme sahnesi griyi zaten kullanıyor, dökülen bloklar ise kılıcı can çubuğuna bağlıyor ve vuranı da gösteriyor.
+GEREKCE 4: Düşen üç düğme yazı okutmadan kalan kesiği söylüyor; dövüşte sayaç okunmaz.
+GEREKCE 11: İki ayrı kart laneti kendi kartı yapıyor (Ada "curse gibi" dedi) ve seçince kopması bedeli kimin aldığını gösteriyor.
+GEREKCE 21: Çim dalgası gözü son kesikten kapıya taşıyor ve Ada'nın en sevdiği şeyi, canlı zemini kullanıyor.
+GEREKCE 19: Denemesi beş zeminde yapılmış tek seçenek; kenarsız imlecin ucu 4. bölümün beyazında kaybolabilir.

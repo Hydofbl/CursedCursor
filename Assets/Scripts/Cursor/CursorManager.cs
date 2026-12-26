@@ -9,7 +9,6 @@ public class CursorManager : MonoBehaviour
 
     [Tooltip("Seconds without damage after getting hit")]
     [SerializeField] private float invulnerableTime = 1f;
-    [SerializeField] private float blinkInterval = 0.1f;
 
     public int CursorHealth;
     public int CursorDamage;
@@ -25,11 +24,15 @@ public class CursorManager : MonoBehaviour
     public float StrokeSpeed { get; private set; }
     // The last movement without a stop, for enemies that copy it.
     public Vector2 LastStroke { get; private set; }
-    public bool IsBlunt => Time.time < _bluntUntil;
-    private float _bluntUntil, _movedAt, _tilt, _tiltSpeed, _stretch, _stretchSpeed;
+    private float _movedAt;
+    private Spring _tilt, _stretch;
     private Vector2 _strokeFrom;
     private Transform _picture;
     private Vector2 _shown;
+    // From the hand to the sword. Not zero while something holds the sword back.
+    private Vector2 _lag;
+    private bool _held, _returning, _ghost, _red;
+    private float _heldFor;
 
     private SpriteRenderer _spriteRenderer;
     private float _invulnerableTimer;
@@ -70,37 +73,54 @@ public class CursorManager : MonoBehaviour
         _spriteRenderer.enabled = false;
         _spriteRenderer = picture;
         _picture = picture.transform;
-        Outline(picture);
+        Dress(picture);
         gameObject.AddComponent<RunPowers>();
     }
 
-    // A thick white rim: the sword is the smallest thing on the screen and has to be found at once.
-    private readonly SpriteRenderer[] _rim = new SpriteRenderer[8];
+    // A white rim behind the sword that turns red after a hit, a hard shadow, and the plain arrow of the hand.
+    private SpriteRenderer _rim, _shadow, _hand;
+    // The tip of the drawn arrow lies this far from its middle.
+    private static readonly Vector2 ShadowOffset = new(.055f, -.055f), HandTip = new(-.18f, .3f);
+    private const float HandSize = .6f;
 
-    private void Outline(SpriteRenderer picture)
+    private void Dress(SpriteRenderer picture)
     {
-        var shader = Resources.Load<Shader>("Torn");
-        if (!shader) return;
-        var white = new Material(shader) { hideFlags = HideFlags.DontSave };
-        white.SetFloat("_Tear", 0f);
-        // Five pixels on a full HD screen, whatever size the drawing has.
-        float wide = .045f / Mathf.Max(.01f, picture.transform.lossyScale.x);
-        for (int i = 0; i < _rim.Length; i++)
-        {
-            var edge = _rim[i] = new GameObject("Rim").AddComponent<SpriteRenderer>();
-            edge.transform.SetParent(picture.transform, false);
-            edge.transform.localPosition = Quaternion.Euler(0f, 0f, i * 45f) * Vector3.right * wide;
-            edge.sprite = picture.sprite;
-            edge.sharedMaterial = white;
-            edge.sortingLayerID = picture.sortingLayerID;
-            edge.sortingOrder = 39;
-        }
+        var drawn = VirusArt.Get("cursor_rim");
+        if (drawn) _rim = Behind(picture, "Rim", drawn, 39);
+        _shadow = Behind(picture, "Shadow", drawn ? drawn : picture.sprite, 38);
+        _shadow.color = new Color(.04f, 0f, .08f, .6f);
+
+        _hand = new GameObject("Hand").AddComponent<SpriteRenderer>();
+        _hand.sprite = VirusArt.Get("cursor_plain");
+        _hand.sharedMaterial = picture.sharedMaterial;
+        _hand.sortingLayerID = picture.sortingLayerID;
+        _hand.sortingOrder = 41;
+        _hand.enabled = false;
+        _hand.transform.localScale = Vector3.one * HandSize;
+    }
+
+    private static SpriteRenderer Behind(SpriteRenderer picture, string name, Sprite sprite, int order)
+    {
+        var view = new GameObject(name).AddComponent<SpriteRenderer>();
+        view.transform.SetParent(picture.transform, false);
+        // Pixel on pixel with the sword, whatever the import scale is.
+        view.transform.localScale = Vector3.one * (sprite.pixelsPerUnit / picture.sprite.pixelsPerUnit);
+        view.sprite = sprite;
+        view.sharedMaterial = picture.sharedMaterial;
+        view.sortingLayerID = picture.sortingLayerID;
+        view.sortingOrder = order;
+        return view;
     }
 
     private void LateUpdate()
     {
-        foreach (var edge in _rim) if (edge && edge.enabled != _spriteRenderer.enabled) edge.enabled = _spriteRenderer.enabled;
+        bool seen = _spriteRenderer.enabled;
+        if (_rim) _rim.enabled = seen;
+        _shadow.enabled = seen;
+        _hand.enabled = seen && _hasSample && _lag.magnitude > VirusTuning.I.SwordApart;
     }
+
+    private void OnDestroy() { if (_hand) Destroy(_hand.gameObject); }
 
     private void Start()
     {
@@ -122,11 +142,11 @@ public class CursorManager : MonoBehaviour
         if (_invulnerableTimer > 0f)
         {
             _invulnerableTimer -= Time.deltaTime;
-            // Half faded, never gone: the player must find the pointer most of all right after a hit.
-            var tint = _spriteRenderer.color;
-            tint.a = _invulnerableTimer <= 0f || Mathf.Repeat(_invulnerableTimer, blinkInterval * 2f) < blinkInterval ? 1f : .45f;
-            _spriteRenderer.color = tint;
+            if (_invulnerableTimer <= 0f) _red = false;
         }
+        // One steady colour for as long as nothing can hurt. It never blinks.
+        if (_rim) _rim.color = _red ? (Color)Fx.Danger : Color.white;
+        else _spriteRenderer.color = _red ? new Color(1f, .55f, .55f) : Color.white;
     }
 
     private void SampleMouse(Vector2 pixel)
@@ -134,48 +154,88 @@ public class CursorManager : MonoBehaviour
         // The picture always follows the hand. Only strokes and hits wait during a pan.
         _shown = _camera.ScreenToWorldPoint(pixel);
         _pixel = pixel;
-        if ((!Application.isFocused && !QuickTest.Driven) || !_camera.pixelRect.Contains(pixel) || !CombatActive)
+        if ((!Application.isFocused && !QuickTest.Driven) || !_camera.pixelRect.Contains(pixel) || !CombatActive || !DungeonController.Instance.CurrentRoom)
         {
-            _hasSample = false;
+            _hasSample = _held = _returning = _ghost = false;
+            _lag = Vector2.zero;
             StrokeStart = StrokeEnd = transform.position;
             return;
         }
 
+        var t = VirusTuning.I;
         var room = DungeonController.Instance.CurrentRoom;
-        Vector2 end = (Vector2)_camera.ScreenToWorldPoint(pixel) - GameFeel.Instance.ShakeOffset;
+        Vector2 hand = _shown - GameFeel.Instance.ShakeOffset;
+        // Project both endpoints through this frame's camera. A pan or shake isn't a swipe.
+        bool known = _hasSample && room == _sampleRoom && Screen.width == _screenWidth && Screen.height == _screenHeight;
+        bool moved = known && pixel != _previousMouse;
+        Vector2 before = known ? (Vector2)_camera.ScreenToWorldPoint(_previousMouse) - GameFeel.Instance.ShakeOffset : hand;
+        Vector2 start = before + _lag, end;
+        _returning = false;
+        if (known) end = Follow(start, before, hand);
+        else
+        {
+            start = end = RoomLayout.FreeSpot(hand, t.SwordRadius);
+            _held = _ghost = false;
+        }
+        _lag = end - hand;
         transform.position = end;
         StrokeStart = StrokeEnd = end;
         if ((end - Trail[_trail % Trail.Length]).sqrMagnitude > .45f * .45f) Trail[++_trail % Trail.Length] = end;
-        // Project both endpoints through this frame's camera. A pan or shake isn't a swipe.
-        if (_hasSample && room && room == _sampleRoom && pixel != _previousMouse &&
-            Screen.width == _screenWidth && Screen.height == _screenHeight)
-        {
-            Vector2 start = (Vector2)_camera.ScreenToWorldPoint(_previousMouse) - GameFeel.Instance.ShakeOffset;
-            MoveDirection = (end - start).normalized;
-            StrokeStart = start;
-            StrokeSpeed = Vector2.Distance(start, end) / Mathf.Max(.001f, Time.unscaledDeltaTime);
-            if (Time.time - _movedAt > .12f) _strokeFrom = start;
-            _movedAt = Time.time;
-            LastStroke = end - _strokeFrom;
-            RunPowers.I.Stroke(start, end);
-            if (room.Layout && room.Layout.Cross(start, end, VirusTuning.I.LevelDamage[VirusTuning.LevelIndex]))
-                _bluntUntil = Time.time + VirusTuning.I.BluntTime;
-            if (!IsBlunt) BaseEnemyManager.Sweep(room, start, end, _swipeRadius, CursorDamage);
-            // More than a second of swinging at nothing.
-            if (Time.time - BaseEnemyManager.LastHit < 1f || room.EnemiesLeft == 0) _air = 0f;
-            else if (StrokeSpeed > 14f && (_air += Time.deltaTime) > 1.2f) { _air = 0f; RunHud.Say("miss"); }
-        }
+
         _sampleRoom = room;
         _previousMouse = pixel;
         _screenWidth = Screen.width;
         _screenHeight = Screen.height;
         _hasSample = true;
+        if (!moved || _returning) return;
+
+        float dt = Mathf.Max(.001f, Time.unscaledDeltaTime);
+        if ((end - start).sqrMagnitude > 1e-6f)
+        {
+            MoveDirection = (end - start).normalized;
+            StrokeStart = start;
+            StrokeSpeed = Vector2.Distance(start, end) / dt;
+            if (Time.time - _movedAt > .12f) _strokeFrom = start;
+            _movedAt = Time.time;
+            LastStroke = end - _strokeFrom;
+            RunPowers.I.Stroke(start, end);
+            if (room.Layout) room.Layout.Burn(start, end, t.LevelDamage[VirusTuning.LevelIndex]);
+            BaseEnemyManager.Sweep(room, start, end, _swipeRadius, CursorDamage);
+        }
+        // What stops the sword is opened by the hand.
+        float speed = Vector2.Distance(before, hand) / dt;
+        if (room.Layout) room.Layout.Cut(before, hand, end, speed);
+        ArenaAds.Cut(before, hand, end, speed);
+    }
+
+    // Where the sword gets to while the hand goes from before to hand.
+    private Vector2 Follow(Vector2 from, Vector2 before, Vector2 hand)
+    {
+        var t = VirusTuning.I;
+        float dt = Mathf.Min(Time.unscaledDeltaTime, .05f), step = t.SwordReturn * dt;
+        if (_ghost)
+        {
+            _returning = true;
+            Vector2 way = Vector2.MoveTowards(from, hand, step);
+            if ((way - hand).sqrMagnitude < .0025f && (RoomLayout.FreeSpot(hand, t.SwordRadius) - hand).sqrMagnitude < .0025f) _ghost = false;
+            return way;
+        }
+        Vector2 end = RoomLayout.SwordPath(from, hand, t.SwordRadius, out _held);
+        // Around the corner, or the wall is gone: a fast walk back to the hand.
+        if (_lag.magnitude > t.SwordApart && Vector2.Distance(from, end) > Vector2.Distance(before, hand) * 1.5f + .05f)
+        {
+            _returning = true;
+            end = RoomLayout.SwordPath(from, Vector2.MoveTowards(from, hand, step), t.SwordRadius, out _held);
+        }
+        // Auto Play aims straight through walls. It would stand there for ever.
+        _heldFor = _held && (end - hand).magnitude > t.SwordApart ? _heldFor + dt : 0f;
+        if (QuickTest.Driven && _heldFor > 1.5f) { _ghost = true; _heldFor = 0f; }
+        return end;
     }
 
     // The last places of the pointer, half a unit apart. A hung computer prints them all.
     private readonly Vector2[] Trail = new Vector2[10];
     private int _trail;
-    private float _air;
 
     private float _spared;
     internal void Spare(float seconds) => _spared = Time.time + seconds;
@@ -225,7 +285,15 @@ public class CursorManager : MonoBehaviour
     internal void Settle()
     {
         _shown = _camera.ScreenToWorldPoint(_pixel);
-        _picture.position = _shown - GameFeel.Instance.ShakeOffset;
+        Place();
+    }
+
+    private void Place()
+    {
+        Vector2 hand = _shown - GameFeel.Instance.ShakeOffset;
+        _picture.position = hand + _lag;
+        _shadow.transform.position = hand + _lag + ShadowOffset;
+        _hand.transform.position = hand - HandTip * HandSize;
     }
 
     // The room slides past below the pointer, which leans against it.
@@ -233,29 +301,37 @@ public class CursorManager : MonoBehaviour
 
     private void MovePicture()
     {
+        var t = VirusTuning.I;
         Vector2 velocity = (StrokeEnd - StrokeStart) / Mathf.Max(.001f, Time.unscaledDeltaTime);
-        float dt = Mathf.Min(Time.unscaledDeltaTime, .025f);
-        Spring(ref _tilt, ref _tiltSpeed, Mathf.Clamp(-(velocity.x + Drift.x * .35f) * 1.1f, -18f, 18f), dt);
-        Spring(ref _stretch, ref _stretchSpeed, Mathf.Clamp01(velocity.magnitude / 34f) * .18f, dt);
-        _picture.position = _shown - GameFeel.Instance.ShakeOffset;
+        float dt = Time.unscaledDeltaTime, press = _held ? Mathf.Clamp01(_lag.magnitude * 2f) : 0f;
+        // The tip turns into the swing and swings past once when the hand stops.
+        float swing = Side(velocity) * Mathf.Clamp01(velocity.magnitude / t.SwingSpeed) * t.SwingTilt;
+        float target = swing + Side(-_lag) * press * t.PressTilt + Mathf.Clamp(Drift.x * -.385f, -18f, 18f);
+        float tilt = _tilt.Step(target * Juice.Motion, t.SwingHertz, t.SwingDamping, dt);
+        float stretch = _stretch.Step((Mathf.Clamp01(velocity.magnitude / 34f) * .18f - press * t.PressSquash) * Juice.Motion, 5f, .55f, dt);
         float idle = Mathf.Sin(Mathf.Floor(Juice.Beat * 4f) * .25f * Mathf.PI * .5f) * 1.5f * Juice.Motion * (1f - Mathf.Clamp01(velocity.magnitude * .2f));
-        _picture.localRotation = Quaternion.Euler(0f, 0f, _tilt + idle);
-        _picture.localScale = new Vector3(1f - _stretch * .8f, 1f + _stretch, 1f);
-        _spriteRenderer.color = IsBlunt ? new Color(.55f, .55f, .62f) : Color.white;
+        _picture.localRotation = Quaternion.Euler(0f, 0f, tilt + idle);
+        _picture.localScale = new Vector3(1f - stretch * .8f, 1f + stretch, 1f);
+        Place();
     }
 
-    private static void Spring(ref float value, ref float speed, float target, float dt)
-    {
-        const float frequency = 31f, damping = .55f;
-        speed += (frequency * frequency * (target - value) - 2f * damping * frequency * speed) * dt;
-        value += speed * dt;
-    }
+    // -1 to 1: how far to the left of the resting sword a direction points.
+    private float Side(Vector2 way) => way.sqrMagnitude < 1e-6f ? 0f : Mathf.Sin(Vector2.SignedAngle(transform.up, way) * Mathf.Deg2Rad);
 
+    // Only the health. Whoever gives it shows where it came from.
     internal void Heal(int amount)
     {
         CursorHealth = Mathf.Min(_maxHealth, CursorHealth + amount);
         IngameUIManager.Instance.SetHealth(CursorHealth, _maxHealth);
         Fx.Shards(transform.position, Fx.Mint, 6, Vector2.zero, 3f);
+    }
+
+    // For the boss test scenes.
+    internal void SetPower(int health, int damage)
+    {
+        CursorHealth = _maxHealth = health;
+        CursorDamage = damage;
+        IngameUIManager.Instance.SetHealth(CursorHealth, _maxHealth);
     }
 
     public int ApplyCoinGain(int coin)
@@ -264,9 +340,10 @@ public class CursorManager : MonoBehaviour
         return QuickTest.Enabled ? coin * QuickTest.CoinMultiplier : coin;
     }
 
-    public void TakeDamage(int damage)
+    // by: text key of what did it. source: where the red line starts.
+    public void TakeDamage(int damage, string by = null, Transform source = null)
     {
-        if (_invulnerableTimer > 0f || Time.time < _spared || !CombatActive || damage <= 0)
+        if (_invulnerableTimer > 0f || _returning || Time.time < _spared || !CombatActive || damage <= 0)
         {
             return;
         }
@@ -278,7 +355,16 @@ public class CursorManager : MonoBehaviour
             RunPowers.I.Blocked();
             return;
         }
-        CursorHealth = Mathf.Max(0, CursorHealth - damage);
+        var t = VirusTuning.I;
+        Vector2 at = transform.position;
+        int lost = Mathf.Min(CursorHealth, damage);
+        _red = true;
+        CursorHealth -= lost;
+        GameFeel.Instance.Number(at + Vector2.up * t.NumberHeight, "-" + damage, NumberKind.Hurt);
+        IngameUIManager.Instance.Spill(lost);
+        Sfx.Play(Sound.Hurt, .8f);
+        LevelAudio.Instance.Duck(.25f, t.HurtMute);
+        if (source) Fx.Line(source.position, at, .06f, t.HurtLine, Fx.Danger);
         DungeonController.Instance.CurrentRoom.Decay.Break(transform.position, VirusTuning.I.HurtRotRadius);
         if (CursorHealth == 0 && RunProgress.TryRestore())
         {
@@ -286,8 +372,6 @@ public class CursorManager : MonoBehaviour
             _invulnerableTimer = 2f;
             Bullets.I.Clear();
         }
-        if (CursorHealth > 0 && CursorHealth <= VirusTuning.I.RestoreHealth) RunHud.Say("low");
-        else if (CursorHealth > 0) RunHud.Say("hurt");
         IngameUIManager.Instance.SetHealth(CursorHealth, _maxHealth);
         IngameUIManager.Instance.ShowDamage();
 
@@ -298,6 +382,8 @@ public class CursorManager : MonoBehaviour
         else
         {
             _invulnerableTimer = 0f;
+            RunProgress.KilledBy = by;
+            RunProgress.Killer = BaseEnemyManager.Striker;
             _spriteRenderer.enabled = false;
             GameFeel.Instance.PlayCursorDeath(transform.position);
             GameManager.Instance.ChangeState(GameState.GameOver);
@@ -313,6 +399,7 @@ public class CursorManager : MonoBehaviour
                 if (door.IsOpen && door.HasNextRoom && door.Armed)
                 {
                     DungeonController.Instance.CurrentRoom = door.ConnectedRoom;
+                    if (DungeonController.Instance.CurrentRoom == door.ConnectedRoom) door.Pass();
                 }
             }
         }

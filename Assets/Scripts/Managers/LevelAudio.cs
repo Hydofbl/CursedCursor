@@ -46,15 +46,17 @@ public class LevelAudio : MonoBehaviour
     {
         bool ducked = Time.unscaledTime < _duckUntil;
         float goal = ducked ? Mathf.Min(_duck, GetMusicVolume()) : GetMusicVolume();
-        musicSource.volume = Mathf.MoveTowards(musicSource.volume, goal, (ducked ? 4f : musicFadeSpeed) * Time.unscaledDeltaTime);
+        musicSource.volume = Mathf.MoveTowards(musicSource.volume, goal, (ducked ? 8f : musicFadeSpeed) * Time.unscaledDeltaTime);
     }
 
     private float _duck, _duckUntil;
 
     internal void Duck(float volume, float seconds)
     {
-        _duck = volume;
-        _duckUntil = Time.unscaledTime + seconds;
+        // A short one never ends a longer one.
+        bool ducked = Time.unscaledTime < _duckUntil;
+        _duck = ducked ? Mathf.Min(_duck, volume) : volume;
+        _duckUntil = Mathf.Max(ducked ? _duckUntil : 0f, Time.unscaledTime + seconds);
     }
 
     // The music makes room for the result and game over sounds

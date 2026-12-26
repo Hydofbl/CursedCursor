@@ -5,53 +5,78 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Windows that behave like a virus. They open on top of whatever the player looks at, every closed one brings
-// more, and they never repeat by themselves. The way out is the verb of the game: a fast stroke cuts them for good.
+// Windows that behave like a virus. They come in waves as soon as the desktop is there, and closing them brings more.
+// Every single one is real: it stays until the player closes it. After enough of them she gives up and pays.
 public sealed class PopupStorm : MonoBehaviour
 {
     // Balance values, all of them guesses until somebody plays.
     [Serializable]
     public class Tuning
     {
-        [Tooltip("Seconds until the first window, normally and after a loss")] public float First = 2.5f, FirstAfterLoss = 4f;
-        [Tooltip("Seconds without any answer until one more opens")] public float Patience = 9f;
-        [Tooltip("How many open by themselves while nobody touches them")] public int Lonely = 3;
-        [Tooltip("New windows for the first, second, third... closed one")] public int[] Answer = { 1, 2, 2, 3 };
-        [Tooltip("Windows she owns per level, and after a loss. When they run out she gives up.")] public int[] Stock = { 14, 18, 22, 26 };
-        public int StockAfterLoss = 7;
-        [Tooltip("Most windows at once per level, and after a loss")] public int[] Most = { 7, 9, 10, 12 };
-        public int MostAfterLoss = 4;
-        [Tooltip("After this many closed ones a single word takes over every name on the desktop")] public int Spread = 8;
-        [Tooltip("From this many closed ones on, some X buttons step aside once")] public int Dodge = 5;
-        [Tooltip("Speed of a cut in pixels per second")] public float CutSpeed = 2200f;
-        [Tooltip("A new window ignores clicks for this long")] public float Deaf = .25f;
+        [Tooltip("Most windows at once, one entry per level")] public int[] Crowd = { 10, 14, 18, 24 };
+        [Tooltip("Closed windows until she gives up, one entry per level")] public int[] GiveUp = { 15, 22, 34, 45 };
+        [Tooltip("Coins in her last window, one entry per level")] public int[] Reward = { 10, 15, 20, 30 };
+        [Tooltip("New windows for each closed one, one entry per level")] public float[] Answers = { .5f, .67f, .75f, 1f };
+        [Tooltip("After the waves: seconds between two windows nobody asked for, one entry per level")] public float[] Every = { 6f, 5f, 4f, 3f };
+        [Tooltip("When each wave comes, in seconds, and how many windows it brings")]
+        public float[] WaveAt = { .5f, 2.4f, 4.3f, 7.1f, 9.5f, 11.9f, 16f, 17.1f };
+        public int[] Wave = { 1, 1, 2, 5, 3, 6, 2, 4 };
+        [Tooltip("This wave comes as one stack of the same window")] public int StackWave = 3;
+        [Tooltip("Copies in the stack at the end of a conversation")] public int PileCopies = 4;
+        [Tooltip("The conversation in the messenger stays free for so many seconds")] public float TalkFree = 12f;
+        [Tooltip("With a full desktop one window twitches every so many seconds")] public float Twitch = 2f;
+        [Tooltip("Seconds between the windows of a wave, and inside a stack")] public float Gap = .24f, StackGap = .1f;
+        [Tooltip("From one window of a stack to the next, in pixels. The next X lies close to the hand")] public Vector2 Stair = new(34f, -44f);
+        [Tooltip("Seconds until the answer to a closed window, and between two answers")] public float Answer = .6f, AnswerGap = .3f;
+        [Tooltip("After so many closed windows she takes a breath of so many seconds")] public int BreathAfter = 10;
+        public float Breath = 3f;
+        [Tooltip("A new window keeps clicks for this long and answers them afterwards")] public float DeafTime = .2f;
+        [Tooltip("Closed faster than this nobody can have read it")] public float Quick = 1f;
+        [Tooltip("Windows closer than this are pushed when one closes, and how hard")] public float PushReach = 300f, Push = 150f;
+        [Tooltip("The cleanup: seconds until the folder bursts by itself")] public float FolderHolds = 6f;
+        [Tooltip("The update window comes back after so many seconds")] public float UpdateBack = 10f;
+        [Tooltip("The bouncing window: pixels per second")] public float BounceSpeed = 210f;
+        [Tooltip("The sticky window: seconds it hangs on the pointer")] public float Sticks = 1.5f;
+        [Tooltip("The shutdown window: seconds on its clock, and how long the screen is black")] public float Shutdown = 60f, Black = 1.1f;
     }
 
     private sealed class Popup
     {
-        public RectTransform Body, Close;
+        public RectTransform Body, Close, Coin, Bar;
         public CanvasGroup Fade;
         public Vector2 Size, From, Home, Speed;
-        public RectTransform Icon;
-        public TMP_Text Text;
-        public readonly List<Image> Buttons = new();
-        public Spring Hop;
-        public float Bumped;
-        public int Beat;
-        public bool Changed;
-        public float Mute;
-        public Spring In, Turn;
-        public float Age, Wait, Shown;
-        public bool Leaving, Coward, Dodged, Eaten;
-        public RectTransform Coin;
+        public Spring In, Turn, PushX, PushY;
+        public float Tilt;
+        public float Age, Clock;
+        // Copy: one of a stack or a small one that came out of another. It brings nobody along.
+        public bool Leaving, Eaten, Restored, Copy, Small, Asked, Away, Mail;
         // What it is, whose turn it is in a conversation, and how often its button has to be hit.
         public string Key;
-        public int Chain, Step, Hits, Need;
-        // The same window standing behind it: pictures only, the front one is real.
-        public readonly List<(RectTransform Body, float At)> Copies = new();
+        public int Id, Chain, Step, Presses, Need, Ad, Pick, Pitch;
+        public Kind Kind;
+        public TMP_Text Title, Text;
+        public string TitleWas, TextWas;
+        public Vector2 Goal => Away ? AwayTo : Home;
+        public Vector2 AwayTo;
     }
 
-    private sealed class Half { public RectTransform Body; public Vector2 Speed; public float Age, Spin; }
+    // A window in the recycle bin.
+    internal readonly struct Closed
+    {
+        internal readonly string Key;
+        internal readonly int Ad;
+        internal Closed(string key, int ad) { Key = key; Ad = ad; }
+        internal string Name => TitleOf(Key, Ad);
+    }
+
+    private readonly struct Stay
+    {
+        internal readonly string Key;
+        internal readonly int Ad;
+        internal readonly Vector2 Home;
+        internal readonly bool Small;
+        internal Stay(string key, int ad, Vector2 home, bool small) { Key = key; Ad = ad; Home = home; Small = small; }
+    }
 
     // One advert: picture, second drawing, and its texts in pixels of the picture (x, y from the top left, w, h, size).
     internal sealed class Advert
@@ -72,44 +97,70 @@ public sealed class PopupStorm : MonoBehaviour
         new() { Art = "ad6_bekleme_a", Other = "ad6_bekleme_b", W = 840, H = 520, Texts = new[] { ("ad.6.a", new Rect(26, 20, 520, 140), 48f, true), ("ad.6.b", new Rect(56, 396, 208, 104), 36f, false), ("ad.6.c", new Rect(316, 336, 208, 164), 36f, false), ("ad.6.d", new Rect(576, 276, 208, 224), 36f, false) } },
         new() { Art = "ad3_klasor_a", Other = "ad3_klasor_b", W = 840, H = 520, Texts = new[] { ("ad.3.a", new Rect(30, 16, 780, 84), 48f, false), ("ad.3.b", new Rect(512, 190, 280, 142), 36f, false) } }
     };
-    private static readonly Dictionary<string, int> LastLine = new(StringComparer.Ordinal);
-    private readonly List<Popup> _open = new();
-    private readonly List<Half> _halves = new();
-    private readonly List<(float At, Vector2 Where, string Key)> _due = new();
+    private const int Steps = 4, Chains = 4, Kept = 5, FirstId = 1;
+    private const string Pile = "pile", Flag = "win.flag";
+    // The last closed windows, newest first.
+    internal static readonly List<Closed> History = new();
+    // What stood open when the player left, and how far she is from giving up. Both survive a run.
+    private static readonly List<Stay> _stayed = new();
+    private static int _advert, _talk, _spent, _trial;
+    private static bool _calm, _paid;
+
+    private struct Order { public float At; public Vector2 Where; public string Key; public int Ad; public bool Copy, Small, Restored; }
+
+    private readonly List<Popup> _open = new(), _leaving = new();
+    private readonly List<Order> _due = new();
+    private readonly List<int> _bag = new();
     private readonly Vector3[] _corners = new Vector3[4];
     private TMP_FontAsset _font;
-    private Action<string> _say;
+    private Action<string, object> _say;
     private Func<RectTransform> _keepClear;
-    private Func<bool> _wait;
     private Tuning _t;
-    private RectTransform _rect;
-    private Vector2 _last;
-    private int _closed, _cut, _level, _next, _lonely, _serial, _stock, _most;
+    private RectTransform _rect, _black;
+    private Popup _folder;
+    private Image _folderFace;
+    private int _level, _made, _most, _id = FirstId, _wave, _streak;
     // Own clock: stands still while the player is inside the photo.
-    private float _now, _lineAt, _lastTouch;
-    private bool _beaten;
+    private float _now, _tide, _nextAt, _breathUntil, _blackUntil, _owed, _lastClose = -9f, _loudAt = -9f, _twitchAt;
+    private bool _begun;
 
-    internal bool Beaten => _beaten;
-    internal int Count => _open.Count;
+    internal bool Beaten => _calm && _open.Count == 0;
+    internal event Action Changed;
+    // Where her last window stood and how many coins were in it.
+    internal event Action<Vector3, int> Paid;
+    // For the counter in the taskbar. No limit: she has nothing left.
+    internal int ClosedCount => Mathf.Min(_spent, Limit);
+    internal int Limit => _calm && _open.Count == 0 ? 0 : Of(_t.GiveUp);
+    internal DesktopHand Hand;
+    internal Func<RectTransform> Avoid, Free;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Forget() { LastLine.Clear(); _advert = _talk = 0; }
+    private static void Forget() { History.Clear(); _stayed.Clear(); _advert = _talk = _spent = _trial = 0; _calm = _paid = false; }
 
-    internal void Build(TMP_FontAsset font, int level, bool afterLoss, Action<string> say, Func<RectTransform> keepClear, Func<bool> wait)
+    internal void Build(TMP_FontAsset font, int level, Action<string, object> say, Func<RectTransform> keepClear, Func<bool> wait)
     {
         _font = font;
         _say = say;
         _keepClear = keepClear;
-        _wait = wait;
+        // As bad as the player has seen it, not only as this run is.
         _level = Mathf.Clamp(level, 1, 4);
         _t = VirusTuning.I.Popups;
         _rect = (RectTransform)transform;
-        _stock = afterLoss ? _t.StockAfterLoss : _t.Stock[_level - 1];
-        _most = afterLoss || Juice.Motion <= 0f ? _t.MostAfterLoss : _t.Most[_level - 1];
-        _next = UnityEngine.Random.Range(0, Kinds.Length);
-        _last = Mouse();
-        _lastTouch = _now;
-        _due.Add((_now + (afterLoss ? _t.FirstAfterLoss : _t.First), Vector2.positiveInfinity, null));
+        _most = Of(_t.Crowd);
+    }
+
+    private int Row => Mathf.Clamp(Mathf.Max(_level, RunProgress.Deepest + 1), 1, 4) - 1;
+    private T Of<T>(T[] list) => list[Mathf.Min(Row, list.Length - 1)];
+
+    // She does not wait for anybody. What stood open last time stands there again.
+    internal void Begin()
+    {
+        if (_begun) return;
+        _begun = true;
+        for (int i = 0; i < _stayed.Count; i++)
+            _due.Add(new Order { At = _now + .3f + i * .08f, Where = _stayed[i].Home, Key = _stayed[i].Key, Ad = _stayed[i].Ad, Copy = true, Small = _stayed[i].Small });
+        _tide = _stayed.Count > 0 ? -.08f * _stayed.Count - 1f : 0f;
+        _stayed.Clear();
     }
 
     private Vector2 Mouse()
@@ -118,27 +169,112 @@ public sealed class PopupStorm : MonoBehaviour
         return at;
     }
 
+    // ------------------------------------------------ for the taskbar and for her pointer
+
+    internal int Count => _open.Count;
+    internal int Shown(int index) => _open[index].Id;
+    internal string NameOf(int id) => Find(id) is { } popup ? TitleOf(popup.Key, popup.Ad) : "";
+    internal string PictureOf(int id) => Find(id) is { } popup ? ArtOf(popup.Key) : null;
+    private Popup Find(int id) { foreach (var popup in _open) if (popup.Id == id) return popup; return null; }
+
+    internal void Front(int id)
+    {
+        var popup = Find(id);
+        if (popup == null) return;
+        popup.Body.SetAsLastSibling();
+        popup.Turn.Speed = 90f * Juice.Motion;
+        popup.PushY.Speed = 500f * Juice.Motion;
+        Sfx.Play(Sound.Pop, .3f, 1.1f);
+    }
+
+    // All of them at once, thrown out from the middle.
+    internal void Burst()
+    {
+        foreach (var popup in _open)
+        {
+            Vector2 way = popup.Home.sqrMagnitude > 1f ? popup.Home.normalized : Vector2.up;
+            popup.PushX.Speed = way.x * 1500f * Juice.Motion;
+            popup.PushY.Speed = way.y * 1500f * Juice.Motion;
+            popup.Turn.Speed = UnityEngine.Random.Range(-160f, 160f) * Juice.Motion;
+        }
+        Sfx.Play(Sound.Swoosh, .4f, .8f);
+    }
+
+    internal RectTransform Toy(Vector2 awayFrom, out int id)
+    {
+        id = 0;
+        int start = _open.Count > 0 ? UnityEngine.Random.Range(0, _open.Count) : 0;
+        for (int i = 0; i < _open.Count; i++)
+        {
+            var popup = _open[(start + i) % _open.Count];
+            if (popup.Away || popup.Age < 1f || popup.Kind == Kind.Bounce || (popup.Home - awayFrom).sqrMagnitude < 300f * 300f) continue;
+            id = popup.Id;
+            return popup.Body;
+        }
+        return null;
+    }
+
+    internal void Shift(int id, Vector2 delta)
+    {
+        if (Find(id) is { } popup) Move(popup, delta);
+    }
+
+    // The last one the player got rid of. It counts as a new one.
+    internal bool Bring(Vector2 at)
+    {
+        if (History.Count == 0 || _calm || _open.Count >= _most) return false;
+        var old = History[0];
+        History.RemoveAt(0);
+        return Open(at, old.Key, old.Ad, true) != null;
+    }
+
     // ------------------------------------------------ opening
 
-    // How each single window behaves. Hits: its button wants to be pressed that often. Grey: only the X works.
-    private enum Kind { Plain, Grey, Hits, Flip, Long }
-    private static readonly (Kind Kind, int Need)[] Kinds =
+    // How a window behaves. Presses: its button wants to be hit that often, the numbers stand in its text too.
+    // 6 and 12 come as stacks only. Grey: only the X works. Flip: the first button hangs upside down. The others are named after what they do.
+    private enum Kind { Plain, Grey, Presses, Flip, Printer, Frozen, Update, Mail, Toolbar, Scan, Bounce, Sticky, Shutdown, Nudge, Cleanup, Trial, Love, Report, Helper, Password, Flag }
+    private static readonly (int Text, Kind Kind, int Need, string Art)[] Kinds =
     {
-        (Kind.Plain, 0), (Kind.Hits, 5), (Kind.Grey, 0), (Kind.Plain, 0), (Kind.Flip, 0), (Kind.Long, 0), (Kind.Hits, 4),
-        (Kind.Plain, 0), (Kind.Grey, 0), (Kind.Plain, 0), (Kind.Flip, 0), (Kind.Hits, 10), (Kind.Plain, 0), (Kind.Plain, 0)
+        (1, Kind.Plain, 0, null), (23, Kind.Scan, 0, "pop_scan"), (7, Kind.Presses, 5, "pop_press"), (18, Kind.Printer, 0, "pop_printer"), (5, Kind.Grey, 0, "pop_next"), (21, Kind.Mail, 0, "pop_mail"),
+        (19, Kind.Frozen, 0, "pop_frozen"), (10, Kind.Flip, 0, "pop_flip"), (24, Kind.Bounce, 0, "pop_logo"), (14, Kind.Plain, 0, "pop_terms"), (20, Kind.Update, 0, "pop_update"),
+        (3, Kind.Plain, 0, "pop_cousin"), (27, Kind.Nudge, 0, "pop_nudge"), (22, Kind.Toolbar, 3, "pop_toolbar"), (15, Kind.Plain, 0, "pop_copy"), (30, Kind.Love, 0, "pop_mail"),
+        (9, Kind.Presses, 10, "pop_count"), (28, Kind.Cleanup, 0, "pop_folder"), (13, Kind.Plain, 0, "pop_usb"), (32, Kind.Helper, 0, "pop_clip"), (16, Kind.Plain, 0, "pop_disk"), (31, Kind.Report, 0, "pop_report"),
+        (17, Kind.Plain, 0, "pop_last"), (25, Kind.Sticky, 0, "pop_sticky"), (29, Kind.Trial, 0, "pop_trial"), (33, Kind.Password, 0, "pop_pass"), (26, Kind.Shutdown, 0, "pop_off")
     };
-    private static readonly int[] KindText = { 2, 7, 5, 12, 10, 14, 8, 1, 6, 4, 11, 9, 13, 3 };
-    private const int Steps = 4, Chains = 4;
-    private static int _talk;
 
-    // She opens with a question, then mixes. Never two adverts at once and never two conversations.
+    // The drawing that belongs to a window, or null. The fights use it too.
+    internal static string ArtOf(string key)
+    {
+        if (key == Flag) return "pop_flag";
+        if (key.StartsWith("chain.", StringComparison.Ordinal)) return key[6] switch { '1' => "pop_ask", '2' => "pop_new", '3' => "pop_poll", _ => "pop_prize" };
+        if (key == "win.6") return "pop_keys";
+        if (key == "win.12") return "pop_bar";
+        foreach (var kind in Kinds) if (key == "win." + kind.Text) return kind.Art;
+        return null;
+    }
+
+    private static string TitleOf(string key, int ad) => Localization.Get(key == "ad" ? Adverts[ad].Texts[0].Key : TitleKey(key));
+
+    // She starts with a question, then mixes. Every joke once before any of them comes again.
     private string Pick()
     {
-        _serial++;
-        bool talking = _open.Exists(p => p.Chain > 0) || _due.Exists(d => d.Key != null && d.Key[0] != 'w');
-        if (_serial % 6 == 1 && !talking) return "chain." + (1 + _talk++ % Chains) + ".1";
-        if (_serial % 3 == 0 && !_open.Exists(p => p.Key == "ad")) return "ad";
-        return "win." + KindText[_next++ % Kinds.Length];
+        bool talking = _open.Exists(p => p.Chain > 0) || _due.Exists(d => d.Key != null && d.Key[0] == 'c');
+        if (_made % 7 == 1 && !talking) return "chain." + (1 + _talk++ % Chains) + ".1";
+        if (_made % 4 == 2 && !_open.Exists(p => p.Key == "ad")) return "ad";
+        for (int tries = 0; tries < Kinds.Length; tries++)
+        {
+            if (_bag.Count == 0) for (int i = Kinds.Length - 1; i >= 0; i--) _bag.Add(i);
+            // Nearly in the order of the list, so the strongest ones come early, but not the same every time.
+            int at = Mathf.Max(0, _bag.Count - 1 - UnityEngine.Random.Range(0, 4)), row = _bag[at];
+            _bag.RemoveAt(at);
+            // These need something to work with.
+            if (Kinds[row].Kind == Kind.Cleanup && (_open.Count < 6 || _folder != null)) continue;
+            if (Kinds[row].Kind == Kind.Sticky && WindowTally.Session < 5) continue;
+            if (Kinds[row].Kind == Kind.Shutdown && _open.Exists(p => p.Kind == Kind.Shutdown)) continue;
+            string key = "win." + Kinds[row].Text;
+            if (Localization.Has(key + ".text")) return key;
+        }
+        return "win.1";
     }
 
     // One beside the pointer, the next one anywhere, and always the emptiest of a few places.
@@ -146,16 +282,34 @@ public sealed class PopupStorm : MonoBehaviour
     {
         Vector2 room = _rect.rect.size * .5f - new Vector2(200f, 150f), best = near;
         float least = float.MaxValue;
-        bool anywhere = _serial % 2 == 0;
-        for (int i = 0; i < 8; i++)
+        bool anywhere = _made % 3 != 0;
+        for (int i = 0; i < 24; i++)
         {
-            Vector2 at = anywhere ? Vector2.Scale(room, new Vector2(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f))) : Vector2.Lerp(near, Vector2.zero, .25f) + UnityEngine.Random.insideUnitCircle * (260f + i * 60f);
+            Vector2 at = anywhere ? Vector2.Scale(room, new Vector2(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f))) : Vector2.Lerp(near, Vector2.zero, .25f) + UnityEngine.Random.insideUnitCircle * (300f + i * 60f);
             at = new Vector2(Mathf.Clamp(at.x, -room.x, room.x), Mathf.Clamp(at.y, -room.y, room.y));
             float cover = 0f;
+            // Never right under the hand: a click in full swing would hit it.
+            if ((at - near).sqrMagnitude < 240f * 240f) cover += 5e5f;
             foreach (var popup in _open)
             {
                 Vector2 d = popup.Home - at;
                 cover += Mathf.Max(0f, 384f - Mathf.Abs(d.x)) * Mathf.Max(0f, 230f - Mathf.Abs(d.y));
+                // Its X is the only way to get rid of it.
+                Vector2 cross = d + popup.Close.anchoredPosition;
+                if (Mathf.Abs(cross.x) < 225f && Mathf.Abs(cross.y) < 135f) cover += 1e6f;
+            }
+            // A stack that is still on its way has its places already.
+            foreach (var due in _due)
+            {
+                if (float.IsInfinity(due.Where.x)) continue;
+                Vector2 d = due.Where - at;
+                cover += Mathf.Max(0f, 384f - Mathf.Abs(d.x)) * Mathf.Max(0f, 230f - Mathf.Abs(d.y));
+            }
+            // What he has to say comes first.
+            if (_now < _t.TalkFree && _keepClear?.Invoke() is { } play && play && play.parent is RectTransform talk && talk != _rect)
+            {
+                Vector2 d = (Vector2)_rect.InverseTransformPoint(talk.TransformPoint(talk.rect.center)) - at;
+                cover += 6f * Mathf.Max(0f, talk.rect.width * .5f + 200f - Mathf.Abs(d.x)) * Mathf.Max(0f, talk.rect.height * .5f + 110f - Mathf.Abs(d.y));
             }
             var shop = Avoid?.Invoke();
             if (shop)
@@ -164,6 +318,13 @@ public sealed class PopupStorm : MonoBehaviour
                 Vector2 d = (Vector2)_rect.InverseTransformPoint(shop.TransformPoint(shop.rect.center)) - at;
                 cover += .5f * Mathf.Max(0f, shop.rect.width * .5f + 192f - Mathf.Abs(d.x)) * Mathf.Max(0f, shop.rect.height * .5f + 103f - Mathf.Abs(d.y));
             }
+            var free = Free?.Invoke();
+            if (free)
+            {
+                // The joke in the wallpaper wants to be read.
+                Vector2 d = (Vector2)_rect.InverseTransformPoint(free.position) - at;
+                cover += 2f * Mathf.Max(0f, free.rect.width * .5f + 200f - Mathf.Abs(d.x)) * Mathf.Max(0f, free.rect.height * .5f + 110f - Mathf.Abs(d.y));
+            }
             if (cover >= least) continue;
             least = cover;
             best = at;
@@ -171,134 +332,101 @@ public sealed class PopupStorm : MonoBehaviour
         return best;
     }
 
-    private Popup Open(Vector2 at, string key)
+    private Vector2 Inside(Vector2 at, Vector2 half)
     {
-        if (_open.Count >= _most || _stock <= 0) return null;
+        Vector2 room = _rect.rect.size * .5f;
+        return new Vector2(Mathf.Clamp(at.x, half.x - room.x + 8f, room.x - half.x - 8f), Mathf.Clamp(at.y, half.y - room.y + 66f, room.y - half.y - 8f));
+    }
+
+    // An answer in a conversation always comes. Everything else has to fit into the crowd.
+    private Popup Open(Vector2 at, string key, int ad = -1, bool restored = false, bool copy = false, bool small = false)
+    {
+        bool reply = key != null && (key[0] == 'c' || key == Flag);
+        if (!reply && !restored && _open.Count >= _most) return null;
+        _made++;
         key ??= Pick();
-        _stock--;
-        var popup = new Popup { Key = key, Coward = key[0] != 'c' && _closed >= _t.Dodge && UnityEngine.Random.value < .3f };
-        bool pile = key.EndsWith("pile", StringComparison.Ordinal);
-        if (key == "ad") MakeAdvert(popup); else MakeError(popup, pile);
+        var popup = new Popup { Key = key, Restored = restored, Copy = copy, Small = small, Id = _id++, Pitch = _made % 5 };
+        if (key == "ad") MakeAdvert(popup, ad >= 0 ? ad : _advert++ % Adverts.Length); else MakeError(popup);
         if (float.IsInfinity(at.x)) at = Place(Mouse());
-        Vector2 half = popup.Size * .5f, room = _rect.rect.size * .5f, step = new(at.x > 0f ? -32f : 32f, -30f), tail = Vector2.zero;
-        int copies = pile ? Juice.Motion > 0f ? 9 : 3 : 0;
-        // The whole stack is placed as one thing, or its line would break at the edge.
-        tail = step * copies;
-        half += new Vector2(Mathf.Abs(tail.x), Mathf.Abs(tail.y)) * .5f;
-        at -= tail * .5f;
-        at = new Vector2(Mathf.Clamp(at.x, half.x - room.x + 8f, room.x - half.x - 8f), Mathf.Clamp(at.y, half.y - room.y + 66f, room.y - half.y - 8f));
-        popup.Home = Clear(at, half) + tail * .5f;
+        Vector2 half = popup.Size * .5f;
+        popup.Home = copy && !small ? Inside(at, half) : Clear(Inside(at, half), half);
         popup.From = popup.Home + new Vector2(0f, -26f);
         popup.In.Value = Juice.Motion > 0f ? 0f : 1f;
         popup.Body.anchoredPosition = popup.Home;
         popup.Body.localScale = Vector3.one * .01f;
-        if (copies > 0) Stack(popup, copies, step);
         _open.Add(popup);
-        if (popup.Wait <= 0f) Sfx.Play(Sound.Pop, .35f, 1.1f + .08f * (_serial % 5), 0f, true);
+        Arrive(popup);
+        Changed?.Invoke();
+        // The computer has printed the same thing nine times.
+        if (!restored && !copy && key.EndsWith(Pile, StringComparison.Ordinal)) Stack(popup.Home, key, -1, _t.PileCopies);
         return popup;
     }
 
-    internal DesktopHand Hand;
-    internal Func<RectTransform> Avoid;
+    private static readonly float[] Notes = { 1f, 1.122f, 1.26f, 1.498f, 1.682f };
 
-    // The windows play their own jokes. Two at a time, or it is only noise.
-    private void Live(Popup popup, float now, ref int acting)
+    // It is seen now. Four windows still ring one by one; a crowd is a tune of short notes with a bell in between.
+    private void Arrive(Popup popup)
     {
-        if (popup.Copies.Count > 0 || popup.Key == "ad") return;
-        // Left alone for long: the window has something else to say.
-        if (!popup.Changed && popup.Chain == 0 && popup.Age > 8f && now > _changeAt)
+        if (_open.Count <= 4 || _now - _loudAt > 2f) { _loudAt = _now; Sfx.Play(Sound.Message, .4f, 1f, 0f, true); }
+        else Sfx.Play(Sound.Pop, .22f, Notes[popup.Pitch], 0f, true);
+        Shove(popup, .5f);
+        if (popup.Kind == Kind.Nudge && !popup.Copy) Shake();
+        if (popup.Kind == Kind.Cleanup && !popup.Copy) Sweep(popup);
+    }
+
+    // The same window again and again, each one real. She clicks them into place if her pointer is free.
+    private void Stack(Vector2 from, string key, int ad, int count)
+    {
+        Vector2 room = _rect.rect.size * .5f, step = _t.Stair;
+        if (from.x + step.x * count > room.x - 200f) step.x = -step.x;
+        float gap = Juice.Motion > 0f ? _t.StackGap : 0f, at = gap;
+        if (gap > 0f && Hand) Hand.Stamp(_rect.TransformPoint(from + step + new Vector2(140f, 87f)), _rect.TransformVector(step), count, TitleOf(key, Mathf.Max(0, ad)));
+        for (int i = 1; i <= count; i++)
         {
-            popup.Changed = true;
-            _changeAt = now + 3f;
-            string line = Line(UnityEngine.Random.value < .5f ? "idle" : "wait");
-            if (line == null) return;
-            popup.Text.textWrappingMode = TextWrappingModes.Normal;
-            popup.Text.text = Localization.Get(line);
-            popup.Turn.Speed = 90f;
-            popup.Mute = now + .238f;
-            Sfx.Play(Sound.Tick, .3f, .8f, 0f, true);
-        }
-        if (popup.Mute > 0f)
-        {
-            // The buttons belonged to the old question. One is left and it has nothing to say either.
-            if (now < popup.Mute) return;
-            popup.Mute = 0f;
-            for (int i = 0; i < popup.Buttons.Count; i++)
-            {
-                var button = popup.Buttons[i];
-                if (i > 0) { button.gameObject.SetActive(false); continue; }
-                button.rectTransform.anchoredPosition = new Vector2(0f, button.rectTransform.anchoredPosition.y);
-                button.transform.localScale = Vector3.one;
-                foreach (var label in button.GetComponentsInChildren<TMP_Text>()) label.text = "...";
-            }
-            Sfx.Play(Sound.Tick, .3f, .6f, 0f, true);
-        }
-        if (popup.Changed || popup.Key is not ("win.8" or "win.11" or "win.1" or "win.12") || ++acting > 2) return;
-        int beat = (int)(now / .119f);
-        if (beat == popup.Beat) return;
-        popup.Beat = beat;
-        switch (popup.Key)
-        {
-            case "win.8":
-                // Knock, knock.
-                int knock = beat % 20;
-                popup.Home += Vector2.right * (knock is 0 or 2 ? 8f : knock is 1 or 3 ? -8f : 0f);
-                if (knock is 0 or 2) Sfx.Play(Sound.Thud, .16f, 1.5f, 0f, true);
-                break;
-            case "win.11":
-                popup.Icon.localRotation = Quaternion.Euler(0f, 0f, -90f * Mathf.Min(4, beat % 12));
-                break;
-            default:
-                // She counts out who it is going to be.
-                for (int i = 0; i < popup.Buttons.Count; i++)
-                    popup.Buttons[i].transform.localScale = Vector3.one * (beat / 2 % popup.Buttons.Count == i ? .9f : 1f);
-                break;
+            _due.Add(new Order { At = _now + at, Where = from + step * i, Key = key, Ad = ad, Copy = true });
+            // Stumbles, pours, and catches its breath before the last one.
+            at += i < 3 ? gap * 1.6f : i == count - 1 ? gap * 3f : gap * .7f;
         }
     }
 
-    private float _changeAt;
-
-    // Something drives past below. True when a window was hit.
-    internal bool Bump(float x, float top)
+    // Small ones that come out of another window and fly apart.
+    private void Spill(Popup from, string key, int count)
     {
-        bool any = false;
-        Vector2 mouse = Mouse();
+        for (int i = 0; i < count; i++)
+        {
+            float angle = (i + .5f) / count * Mathf.PI * 2f;
+            _due.Add(new Order { At = _now + .12f + i * .09f, Where = from.Home + new Vector2(Mathf.Cos(angle) * 330f, Mathf.Sin(angle) * 200f), Key = key, Ad = -1, Copy = true, Small = true });
+        }
+    }
+
+    private void OnEnable() => Localization.LanguageChanged += Relabel;
+    private void OnDisable() => Localization.LanguageChanged -= Relabel;
+
+    // Another language: the same windows at the same places, written anew.
+    private void Relabel()
+    {
         foreach (var popup in _open)
         {
-            Vector2 half = popup.Size * .5f, d = mouse - popup.Home;
-            if (_now < popup.Bumped || popup.Home.y - half.y > top || Mathf.Abs(x - popup.Home.x) > half.x) continue;
-            popup.Bumped = _now + 6f;
-            // Never below the pointer: somebody may be about to click there.
-            if (Mathf.Abs(d.x) < half.x + 10f && Mathf.Abs(d.y) < half.y + 10f) continue;
-            popup.Hop.Speed = 820f;
-            popup.Turn.Speed = x < popup.Home.x ? -90f : 90f;
-            any = true;
+            int order = popup.Body.GetSiblingIndex();
+            Destroy(popup.Body.gameObject);
+            popup.Presses = 0;
+            popup.Coin = popup.Bar = null;
+            if (popup.Key == "ad") MakeAdvert(popup, popup.Ad); else MakeError(popup);
+            popup.Body.SetSiblingIndex(order);
+            popup.Body.anchoredPosition = popup.Goal;
+            popup.Body.localScale = Vector3.one * Mathf.Max(.01f, popup.In.Value);
         }
-        if (any) Sfx.Play(Sound.Thud, .3f, 1.2f, 0f, true);
-        return any;
+        if (_folder != null) _folderFace = null;
+        Changed?.Invoke();
     }
 
-    // The computer hangs and prints the same window again and again: stumbles, pours, holds its breath, and the last one is real.
-    private void Stack(Popup popup, int copies, Vector2 step)
+    // From the recycle bin. It brings nobody along when it is closed again.
+    internal void Reopen(int index)
     {
-        // Her fist stamps them, if it is free. It needs a moment to get there.
-        Vector2 first = popup.Home - step * copies;
-        float at = Juice.Motion > 0f && Hand && Hand.Stamp(_rect.TransformPoint(first + new Vector2(popup.Size.x * .5f - 60f, popup.Size.y * .5f)), _rect.TransformVector(step), copies) ? DesktopHand.Way : 0f;
-        for (int i = 0; i < copies; i++)
-        {
-            var copy = UiKit.Box(transform, "Copy", 0, 0, popup.Size.x, popup.Size.y, Color.clear);
-            copy.anchoredPosition = popup.Home - step * (copies - i);
-            Face(copy, popup.Size.x, popup.Size.y, Title(popup.Key));
-            // Never an empty window: that looks like something that failed to load.
-            UiKit.Picture(copy, "Icon", -popup.Size.x / 2 + 52, 8, 58, 58, VirusArt.Get("uyari icon"));
-            UiKit.Label(copy, _font, "<b>" + Localization.Get(popup.Key) + "</b>", 36, 8, popup.Size.x - 122, 78, 40, UiKit.Ink, TextAlignmentOptions.Left);
-            copy.gameObject.SetActive(Juice.Motion <= 0f);
-            popup.Copies.Add((copy, at));
-            at += i < 2 ? .119f : .06f;
-        }
-        popup.Body.SetAsLastSibling();
-        popup.Wait = Juice.Motion > 0f ? at + .18f : 0f;
-        popup.Body.gameObject.SetActive(popup.Wait <= 0f);
+        if (index < 0 || index >= History.Count) return;
+        var old = History[index];
+        History.RemoveAt(index);
+        Open(Vector2.zero, old.Key, old.Ad, true);
     }
 
     // The button that starts the game is the one thing she never covers: she wants you to come.
@@ -329,6 +457,15 @@ public sealed class PopupStorm : MonoBehaviour
         return best;
     }
 
+    private void Move(Popup popup, Vector2 delta)
+    {
+        Vector2 room = _rect.rect.size * .5f, to = popup.Home + delta;
+        // The title bar stays within reach.
+        to = new Vector2(Mathf.Clamp(to.x, -room.x, room.x), Mathf.Clamp(to.y, 80f - room.y - popup.Size.y * .5f, room.y - popup.Size.y * .5f));
+        popup.From += to - popup.Home;
+        popup.Home = to;
+    }
+
     private RectTransform Shell(Popup popup, float w, float h)
     {
         popup.Size = new Vector2(w, h);
@@ -338,10 +475,9 @@ public sealed class PopupStorm : MonoBehaviour
         popup.Fade = popup.Body.gameObject.AddComponent<CanvasGroup>();
         popup.Body.gameObject.AddComponent<PopupGrip>().Moved = (delta, down) =>
         {
-            _lastTouch = _now;
-            if (down) popup.Body.SetAsLastSibling();
-            popup.Home += delta;
-            foreach (var copy in popup.Copies) copy.Body.anchoredPosition += delta;
+            if (popup.Away) return;
+            if (down) { popup.Body.SetAsLastSibling(); popup.Tilt = 0f; }
+            Move(popup, delta);
         };
         return popup.Body;
     }
@@ -353,7 +489,7 @@ public sealed class PopupStorm : MonoBehaviour
         // A bit larger than it looks.
         picture.raycastPadding = Vector4.one * -7f;
         popup.Close = picture.rectTransform;
-        Click(picture, () => Close(popup, false));
+        Click(picture, () => Ask(popup, 0));
         Springy.Add(picture, .12f);
     }
 
@@ -366,91 +502,175 @@ public sealed class PopupStorm : MonoBehaviour
         button.onClick.AddListener(() => act());
     }
 
-    private static string Title(string key) => Localization.Get(key.EndsWith("pile", StringComparison.Ordinal) ? key : key + ".title");
+    private static string TitleKey(string key)
+    {
+        string title = key + ".title";
+        return key.EndsWith(Pile, StringComparison.Ordinal) && !Localization.Has(title) ? key : title;
+    }
 
-    private void Face(RectTransform body, float w, float h, string title)
+    private TMP_Text Face(RectTransform body, float w, float h, string title)
     {
         string frame = _level == 1 ? "literally bos frame" : _level == 2 ? "ds_literally bos frame" : _level == 3 ? "ds_mini frame" : "menu_frame";
         UiKit.Window(body, "Window", 0, 0, w, h, frame, .4f, UiKit.Paper);
-        var bar = UiKit.Label(body, _font, "<b>" + title + "</b>", -22, h / 2 - 25, w - 84, 34, 24, _level == 2 ? UiKit.Dark : Color.white, TextAlignmentOptions.Left);
+        var bar = UiKit.Title(body, _font, title, -22, h / 2 - 25, w - 84, 34, 24, _level == 2 ? UiKit.Dark : Color.white, TextAlignmentOptions.Left);
         bar.textWrappingMode = TextWrappingModes.NoWrap;
+        return UiKit.Fit(bar, 18f);
     }
 
-    private void MakeError(Popup popup, bool pile)
+    // Three sizes: small ones out of others, the usual one, and a big one with a drawing.
+    private void MakeError(Popup popup)
     {
-        string key = popup.Key, buttons = key;
+        string key = popup.Key, buttons = key, art = ArtOf(key);
         var parts = key.Split('.');
-        var (kind, need) = (Kind.Plain, 0);
+        bool pile = key.EndsWith(Pile, StringComparison.Ordinal);
+        popup.Kind = Kind.Plain;
+        popup.Need = 0;
         if (parts[0] == "chain")
         {
             popup.Chain = parts[1][0] - '0';
             popup.Step = pile ? Steps + 1 : parts[2][0] - '0';
-            // The stack answers with the last thing the player said.
-            if (pile) buttons = "chain." + popup.Chain + "." + Steps;
+            if (pile && !Localization.Has(key + ".b1")) buttons = "chain." + popup.Chain + "." + Steps;
         }
-        else (kind, need) = Kinds[Array.IndexOf(KindText, int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture))];
-        popup.Need = need;
+        else if (key == Flag) popup.Kind = Kind.Flag;
+        else
+        {
+            int text = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture), row = Array.FindIndex(Kinds, k => k.Text == text);
+            if (row >= 0) { popup.Kind = Kinds[row].Kind; popup.Need = Kinds[row].Need; }
+        }
+        // A copy is only the window, without its tricks.
+        if (popup.Copy && popup.Kind != Kind.Grey) { popup.Kind = Kind.Plain; popup.Need = 0; }
+        var drawing = art == null ? null : VirusArt.Get(art);
+        bool big = drawing && !popup.Small;
         int count = 1;
         while (count < 3 && Localization.Has(buttons + ".b" + (count + 1))) count++;
-        float w = count == 3 ? 470f : 384f, h = 206f;
+        if (popup.Small) count = 1;
+        float w = popup.Small ? 300f : big ? 560f : count == 3 ? 470f : 400f, h = popup.Small ? 170f : big ? 290f : 214f;
         var body = Shell(popup, w, h);
-        Face(body, w, h, Title(key));
-        popup.Icon = UiKit.Picture(body, "Icon", -w / 2 + 52, 8, 58, 58, VirusArt.Get("uyari icon")).rectTransform;
-        var text = popup.Text = UiKit.Label(body, _font, pile ? "<b>" + Localization.Get(key) + "</b>" : Localization.Get(key + ".text"), 36, 8, w - 122, 78, pile ? 40 : 26, UiKit.Ink, TextAlignmentOptions.Left);
-        // This one does not fit, and that is all it has to say.
-        if (kind == Kind.Long) text.textWrappingMode = TextWrappingModes.NoWrap;
+        popup.TitleWas = popup.Small && key == "win.33" ? "********" : Localization.Get(TitleKey(key));
+        if (popup.Kind == Kind.Trial) popup.TitleWas += " (" + UiKit.Number(41 + _trial++) + ")";
+        popup.Title = Face(body, w, h, popup.TitleWas);
+        float face = popup.Small ? 54f : big ? 176f : 58f, left = -w / 2 + face * .5f + (big ? 18f : 22f);
+        UiKit.Picture(body, "Icon", left, big ? 10 : 8, face, face, drawing ? drawing : VirusArt.Get("uyari icon"));
+        popup.TextWas = pile ? Localization.Get(key) : key == Flag ? Localization.Format(key + ".text", Of(_t.Reward)) : Localization.Get(key + (popup.Copy && Localization.Has(key + ".copy") ? ".copy" : ".text"));
+        float from = left + face * .5f + 14f, room = w / 2 - 20f - from;
+        popup.Text = UiKit.Fit(UiKit.Label(body, _font, popup.TextWas, from + room * .5f, big ? 22 : 8, room, popup.Small ? 62 : big ? 130 : 90, popup.Small ? 21 : big ? 30 : 26, UiKit.Ink, TextAlignmentOptions.Left), popup.Small ? 16f : 20f);
+        if (popup.Kind is Kind.Update or Kind.Scan)
+        {
+            var well = UiKit.Box(body, "Well", from + room * .5f, -44, room, 24, Color.white);
+            popup.Bar = UiKit.Box(well, "Bar", 0, 0, 0, 18, new Color32(65, 200, 60, 255));
+            popup.Bar.pivot = popup.Bar.anchorMin = popup.Bar.anchorMax = new Vector2(0f, .5f);
+            popup.Bar.anchoredPosition = new Vector2(3f, 0f);
+        }
         Cross(popup, w / 2 - 28, h / 2 - 25, 36);
-        float wide = count == 1 ? 188f : count == 2 ? 170f : 138f;
+        float wide = popup.Small ? 130f : big ? Mathf.Min(230f, (w - 60f) / Mathf.Max(2, count) - 8f) : count == 1 ? 200f : count == 2 ? 178f : 138f;
         for (int i = 0; i < count; i++)
         {
-            string caption = Localization.Get(buttons + ".b" + (i + 1));
-            var button = UiKit.XpButton(body, _font, "B" + i, (i - (count - 1) * .5f) * (wide + 8f), -h / 2 + 38, wide, 46, caption, 22);
+            int number = i + 1;
+            string caption = Localization.Get(buttons + ".b" + number);
+            var button = UiKit.XpButton(body, _font, "B" + i, (i - (count - 1) * .5f) * (wide + 8f), -h / 2 + (popup.Small ? 32 : 38), wide, popup.Small ? 38 : 46, caption, popup.Small ? 19 : 22);
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             var label = button.GetComponentInChildren<TMP_Text>();
-            popup.Buttons.Add(button.GetComponent<Image>());
-            if (kind == Kind.Grey) { button.interactable = false; label.color = new Color32(120, 118, 105, 255); }
-            if (kind == Kind.Flip && i == 0) button.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
-            button.onClick.AddListener(() => Press(popup, label, caption));
+            if (popup.Kind == Kind.Grey) { button.interactable = false; label.color = new Color32(110, 108, 96, 255); }
+            if (popup.Kind == Kind.Flip && i == 0) button.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
+            button.onClick.AddListener(() => Press(popup, label, caption, number));
         }
     }
 
-    private void Press(Popup popup, TMP_Text label, string caption)
+    private void Press(Popup popup, TMP_Text label, string caption, int number)
     {
-        if (popup.Leaving || popup.Age < _t.Deaf) return;
-        if (++popup.Hits >= popup.Need) { Close(popup, true); return; }
-        // It counts, it shakes, it does not leave.
-        _lastTouch = _now;
-        label.text = int.TryParse(caption, out _) ? (popup.Hits + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)
-            : caption + " " + popup.Hits.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        popup.Turn.Speed = (popup.Hits % 2 == 0 ? 160f : -160f) * Juice.Motion;
-        Sfx.Play(Sound.Thud, .4f, 1f + popup.Hits * .08f);
+        if (popup.Leaving || popup.Away) return;
+        switch (popup.Kind)
+        {
+            case Kind.Presses:
+                if (++popup.Presses >= popup.Need) break;
+                // It counts, it shakes, it does not leave.
+                label.text = int.TryParse(caption, out _) ? (popup.Presses + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    : caption + " " + popup.Presses.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                Rattle(popup);
+                return;
+            case Kind.Frozen when popup.Presses == 0:
+                // Goes white first, like everything that does not answer.
+                popup.Presses = 1;
+                popup.Clock = 1f;
+                popup.Bar = UiKit.Box(popup.Body, "White", 0, -21, popup.Size.x - 10f, popup.Size.y - 54f, new Color(1f, 1f, 1f, .72f));
+                Rattle(popup);
+                return;
+            case Kind.Toolbar when number == 2 && ++popup.Presses < popup.Need:
+                UiKit.Box(popup.Body, "Toolbar", 0, popup.Size.y * .5f - 44f - 24f * popup.Presses, popup.Size.x - 12f, 22f, popup.Presses == 1 ? new Color32(240, 200, 60, 255) : new Color32(150, 210, 90, 255));
+                Rattle(popup);
+                return;
+            case Kind.Nudge when number == 1 && popup.Presses++ == 0:
+                Shake();
+                return;
+            case Kind.Password when number == 1: Spill(popup, popup.Key, 1); break;
+            case Kind.Love when number == 1: Spill(popup, popup.Key, 5); break;
+            case Kind.Mail: Spill(popup, popup.Key, number == 1 ? 7 : 1); break;
+            case Kind.Scan when number == 2: Spill(popup, popup.Key, 3); break;
+            case Kind.Printer: Spill(popup, popup.Key, 3); break;
+            case Kind.Update: _due.Add(new Order { At = _now + _t.UpdateBack, Where = popup.Home, Key = popup.Key, Ad = -1 }); break;
+        }
+        Ask(popup, number);
     }
 
-    private static int _advert;
-
-    private void MakeAdvert(Popup popup)
+    private static void Rattle(Popup popup)
     {
-        var ad = Adverts[_advert++ % Adverts.Length];
+        popup.Turn.Speed = (popup.Presses % 2 == 0 ? 160f : -160f) * Juice.Motion;
+        Sfx.Play(Sound.Tick, .4f, 1f + popup.Presses * .08f);
+    }
+
+    // A nudge: everything rattles, in turn, and the crowd loosens.
+    private void Shake()
+    {
+        for (int i = 0; i < _open.Count; i++)
+        {
+            var popup = _open[i];
+            popup.PushX.Speed = (i % 2 == 0 ? 1100f : -1100f) * Juice.Motion;
+            popup.PushY.Speed = UnityEngine.Random.Range(-700f, 700f) * Juice.Motion;
+            popup.Turn.Speed = (i % 2 == 0 ? -190f : 190f) * Juice.Motion;
+        }
+        Sfx.Play(Sound.Thud, .5f, 1.2f);
+    }
+
+    // The neighbours feel it when one lands or goes.
+    private void Shove(Popup middle, float share)
+    {
+        if (Juice.Motion <= 0f) return;
+        foreach (var popup in _open)
+        {
+            if (popup == middle) continue;
+            Vector2 way = popup.Home - middle.Home;
+            float far = way.magnitude;
+            if (far > _t.PushReach || far < 1f) continue;
+            way *= _t.Push * share * (1f - far / _t.PushReach) * 6f / far;
+            popup.PushX.Speed += way.x;
+            popup.PushY.Speed += way.y;
+        }
+    }
+
+    private static readonly float[] StampX = { 128f, 232f, 336f, 440f, 544f };
+    private const float StampY = 256f, StampDown = 118f;
+
+    private void MakeAdvert(Popup popup, int index)
+    {
+        popup.Ad = index;
+        var ad = Adverts[index];
         // Drawn at half of its pixels.
         const float s = .5f;
         float aw = ad.W * s, ah = ad.H * s, w = aw + 12f, h = ah + 54f;
         var body = Shell(popup, w, h);
         UiKit.Window(body, "Window", 0, 0, w, h, "literally bos frame", .4f, Color.white);
-        UiKit.Label(body, _font, "<b>" + Localization.Get("ad.title") + "</b>", -22, h / 2 - 25, w - 84, 34, 22, Color.white, TextAlignmentOptions.Left);
+        popup.Title = UiKit.Title(body, _font, Localization.Get("ad.title"), -22, h / 2 - 25, w - 84, 34, 22, Color.white, TextAlignmentOptions.Left);
         var picture = UiKit.Picture(body, "Advert", 0, -21, aw, ah, VirusArt.Get(ad.Art));
         if (ad.Other != null) picture.gameObject.AddComponent<TwoFrames>().Other = VirusArt.Get(ad.Other);
         Vector2 In(float x, float y) => new(x * s - aw / 2, ah / 2 - y * s);
         foreach (var text in ad.Texts)
         {
             var at = In(text.At.center.x, text.At.center.y);
-            var label = UiKit.Label(picture.transform, _font, "<b>" + Localization.Get(text.Key) + "</b>", at.x, at.y, text.At.width * s, text.At.height * s, text.Size * s, text.White ? Color.white : UiKit.Dark, TextAlignmentOptions.Center);
-            label.enableAutoSizing = true;
-            label.fontSizeMax = text.Size * s;
-            label.fontSizeMin = 14f;
+            UiKit.Fit(UiKit.Title(picture.transform, _font, Localization.Get(text.Key), at.x, at.y, text.At.width * s, text.At.height * s, text.Size * s, text.White ? Color.white : UiKit.Dark, TextAlignmentOptions.Center), 14f);
         }
         if (ad.Art == "ad1_kart")
             // The loyalty card is honest: it counts what this player really closed.
-            for (int i = 0; i < Mathf.Min(10, _closed); i++)
+            for (int i = 0; i < Mathf.Min(10, WindowTally.Session); i++)
             {
                 var at = In(StampX[i % 5], i < 5 ? StampY : StampY + StampDown);
                 UiKit.Picture(picture.transform, "Stamp", at.x, at.y, 52, 52, VirusArt.Get("ad1_damga")).rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 37 % 36 - 18);
@@ -462,54 +682,141 @@ public sealed class PopupStorm : MonoBehaviour
             popup.Coin = coin.rectTransform;
         }
         Cross(popup, w / 2 - 28, h / 2 - 25, 36);
-        // Who clicks an advert gets what an advert gives.
-        Click(picture, () => Close(popup, true));
+        Click(picture, () => Ask(popup, 0));
+    }
+
+    // ------------------------------------------------ the cleanup
+
+    // Everything flies into one folder. It gets thicker with each one, and it does not hold.
+    private void Sweep(Popup folder)
+    {
+        _folder = folder;
+        folder.Clock = _t.FolderHolds;
+        folder.Body.SetAsLastSibling();
+        _folderFace = folder.Body.Find("Icon").GetComponent<Image>();
+        foreach (var popup in _open)
+        {
+            if (popup == folder || popup.Kind == Kind.Shutdown) continue;
+            popup.Away = true;
+            popup.AwayTo = folder.Home + _folderFace.rectTransform.anchoredPosition;
+            popup.Clock = 0f;
+            popup.Fade.blocksRaycasts = false;
+        }
+        Sfx.Play(Sound.Swoosh, .5f, 1.3f);
+    }
+
+    private void Unpack()
+    {
+        _folder = null;
+        foreach (var popup in _open)
+        {
+            if (!popup.Away) continue;
+            popup.Away = false;
+            popup.Fade.blocksRaycasts = true;
+            // Tidied up means: nothing is where it was.
+            if (popup.Kind != Kind.Bounce)
+            {
+                Vector2 was = popup.Home, half = popup.Size * .5f;
+                for (int i = 0; i < 6 && (popup.Home - was).sqrMagnitude < 200f * 200f; i++)
+                    popup.Home = popup.From = Clear(Inside(Vector2.Scale(_rect.rect.size * .5f, new Vector2(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f))), half), half);
+                popup.Tilt = Juice.Motion > 0f ? UnityEngine.Random.Range(-6f, 6f) : 0f;
+            }
+            Vector2 way = popup.Home - popup.AwayTo;
+            // Starts in the folder and overshoots its old place.
+            popup.PushX.Value = -way.x;
+            popup.PushY.Value = -way.y;
+            popup.Turn.Speed = UnityEngine.Random.Range(-420f, 420f);
+            if (Juice.Motion <= 0f) popup.PushX.Value = popup.PushY.Value = 0f;
+        }
+        Sfx.Play(Sound.Death, .5f, 1.2f);
     }
 
     // ------------------------------------------------ closing
 
-    private void Close(Popup popup, bool believed)
+    // The click counts at once. A window that has just opened keeps it for a moment and then obeys.
+    private void Ask(Popup popup, int number)
     {
-        if (popup.Leaving || popup.Age < _t.Deaf) return;
+        if (popup.Leaving || popup.Asked || popup.Away) return;
+        popup.Pick = number;
+        if (popup.Copy || popup.Age >= _t.DeafTime) Close(popup); else popup.Asked = true;
+    }
+
+    private void Close(Popup popup)
+    {
+        if (popup.Leaving) return;
+        bool quick = popup.Age < _t.Quick && !popup.Copy;
         popup.Leaving = true;
-        popup.Speed = Vector2.zero;
+        popup.Mail = popup.Kind == Kind.Report && popup.Pick > 0;
         popup.Age = 0f;
         _open.Remove(popup);
         _leaving.Add(popup);
         popup.Fade.blocksRaycasts = false;
-        _closed++;
-        _cut = 0;
-        _lastTouch = _now;
-        Sfx.Play(Sound.Tick, .4f, 1f);
-        if (_beaten) return;
-        Gone(popup);
-        int more = _t.Answer[Mathf.Min(_closed, _t.Answer.Length) - 1] + (believed ? 1 : 0);
-        float at = _now + .16f;
-        if (popup.Chain > 0 && popup.Step <= Steps)
+        popup.Body.localScale = new Vector3(1.03f, .97f, 1f);
+        // Fast hands play a scale.
+        _streak = _now - _lastClose < .8f ? Mathf.Min(_streak + 1, 10) : 0;
+        _lastClose = _now;
+        Sfx.Play(Sound.Tick, .45f, Mathf.Pow(1.0595f, Mathf.Min(_streak, 8)));
+        if (_streak == 9) Sfx.Play(Sound.Cut, .5f);
+        Shove(popup, 1f);
+        if (popup == _folder) Unpack();
+        if (popup.Kind == Kind.Flag)
         {
-            // Whatever the answer was, she has heard something else in it.
-            Vector2 next = popup.Home + new Vector2(popup.Home.x > 0f ? -32f : 32f, -30f);
-            _due.Add((at, next, "chain." + popup.Chain + (popup.Step == Steps ? ".pile" : "." + (popup.Step + 1))));
-            more = Mathf.Min(more - 1, 1);
+            if (!_paid)
+            {
+                _paid = true;
+                GameDataManager.Instance.AddCoin(Of(_t.Reward));
+                Sfx.Play(Sound.Bought, .6f);
+                Paid?.Invoke(_rect.TransformPoint(popup.Home), Of(_t.Reward));
+            }
+            Finish();
+            Changed?.Invoke();
+            return;
         }
-        for (int i = 0; i < more; i++) _due.Add((at + .12f + i * .119f, i == 0 && popup.Chain == 0 ? popup.Home + new Vector2(-32f, -30f) : Vector2.positiveInfinity, null));
-        if (_closed == _t.Spread) Spread();
-        Nag(_closed % 6 == 0 ? "rage" : "close");
-        Finished();
+        WindowTally.Count();
+        if (!popup.Copy)
+        {
+            History.Insert(0, new Closed(popup.Key, popup.Ad));
+            if (History.Count > Kept) History.RemoveAt(Kept);
+        }
+        Changed?.Invoke();
+        if (_calm) return;
+        int limit = Of(_t.GiveUp);
+        _spent++;
+        if (popup.Chain > 0 && popup.Step <= Steps && !popup.Restored && !popup.Copy)
+        {
+            // Whatever the answer was, she has heard something else in it. It goes on in the same place.
+            Vector2 next = popup.Home + new Vector2(popup.Home.x > 0f ? -32f : 32f, -30f);
+            _due.Add(new Order { At = _now + _t.Answer, Where = next, Ad = -1, Key = "chain." + popup.Chain + "." + (popup.Step == Steps ? Pile : (popup.Step + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)) });
+        }
+        if (_spent >= limit)
+        {
+            // That was enough. Nothing new comes; what is open stays for the player.
+            _calm = true;
+            _due.Clear();
+            _say?.Invoke("say.tier.4", null);
+            return;
+        }
+        if (!popup.Restored)
+            // The last third thins out: the player sees the desktop come back.
+            for (_owed += Of(_t.Answers) * (_spent * 3 >= limit * 2 ? .5f : 1f); _owed >= 1f; _owed -= 1f)
+                _due.Add(new Order { At = _now + _t.Answer + _t.AnswerGap * _owed, Where = Vector2.positiveInfinity, Ad = -1 });
+        if (_spent % _t.BreathAfter == 0) _breathUntil = _now + _t.Breath;
+        // At most one sentence for one click.
+        if (_spent == limit / 4) _say?.Invoke("say.tier.1", null);
+        else if (_spent == limit / 2) _say?.Invoke("say.tier.2", null);
+        else if (_spent == limit * 3 / 4) _say?.Invoke("say.tier.3", null);
+        else if (quick && _spent % 5 == 2) _say?.Invoke("say.quick", null);
+        else if (_spent % 12 == 0) _say?.Invoke("say.close6", WindowTally.Session);
     }
 
-    // Out of windows: everything the player closed falls off the desktop like a won game of solitaire.
-    private void Finished()
+    // Out of windows: one sentence and a won game of solitaire.
+    private void Finish()
     {
-        if (_beaten || _stock > 0 || _open.Count > 0) return;
-        _beaten = true;
-        _due.Clear();
-        Sfx.Play(Sound.Bought, .7f, 1f, .4f);
-        Nag("clear", true);
+        _say?.Invoke("say.clear", null);
         if (Juice.Motion <= 0f) return;
         var art = VirusArt.Get("trail_" + _level);
         Vector2 room = _rect.rect.size * .5f;
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < 7 && art; i++)
             _cards.Add(new Card { Art = art, Wait = .4f + i * .22f, At = new Vector2(Mathf.Lerp(-room.x * .5f, room.x * .6f, i / 6f), room.y - 160f), Speed = new Vector2((i % 2 == 0 ? -1f : 1f) * (360f + i * 45f), 60f) });
     }
 
@@ -539,102 +846,36 @@ public sealed class PopupStorm : MonoBehaviour
         }
     }
 
-    private static readonly float[] StampX = { 128f, 232f, 336f, 440f, 544f };
-    private const float StampY = 256f, StampDown = 118f;
-
-    // The copies behind a window go one by one, from the front.
-    private void Gone(Popup popup)
-    {
-        for (int i = popup.Copies.Count - 1, n = 0; i >= 0; i--, n++) _rest.Add((popup.Copies[i].Body, _now + .045f * (n + 1)));
-        popup.Copies.Clear();
-    }
-
-    private readonly List<(RectTransform Body, float At)> _rest = new();
-
-    // One word on every icon, every button and the clock. It runs outwards from the pointer and back again.
-    private sealed class Word { public TMP_Text Label; public string Was; public float On, Off; public bool Set; }
-    private readonly List<Word> _words = new();
-    private string _word;
-
-    private void Spread()
-    {
-        if (_words.Count > 0) return;
-        _word = Localization.Get("spread." + (1 + (_level - 1) % 3));
-        var keep = _keepClear?.Invoke();
-        Vector2 mouse = Input.mousePosition;
-        foreach (var label in transform.parent.GetComponentsInChildren<TMP_Text>(false))
-        {
-            int length = label.GetParsedText().Length;
-            if (length < 2 || length > 22 || keep && label.transform.IsChildOf(keep)) continue;
-            // Prices stay prices.
-            if (label.text.IndexOfAny(Digits) >= 0 && !label.text.Contains(':')) continue;
-            float d = ((Vector2)label.transform.position - mouse).magnitude / Mathf.Max(1f, Screen.height);
-            _words.Add(new Word { Label = label, On = _now + .2f + d * .9f, Off = _now + 6.2f + d * .9f });
-        }
-    }
-
-    private static readonly char[] Digits = "0123456789".ToCharArray();
-
-    private void Words()
-    {
-        for (int i = _words.Count - 1; i >= 0; i--)
-        {
-            var word = _words[i];
-            if (!word.Label) { _words.RemoveAt(i); continue; }
-            if (!word.Set && _now >= word.On)
-            {
-                word.Set = true;
-                word.Was = word.Label.text;
-                word.Label.text = word.Was.StartsWith("<b>", StringComparison.Ordinal) ? "<b>" + _word + "</b>" : _word;
-                if (i % 4 == 0) Sfx.Play(Sound.Tick, .15f, 1.4f, 0f, true);
-            }
-            if (_now < word.Off) continue;
-            Return(word);
-            _words.RemoveAt(i);
-        }
-    }
-
-    private void Return(Word word)
-    {
-        // Something else may have written there in the meantime.
-        if (word.Set && word.Label && word.Label.text.Contains(_word)) word.Label.text = word.Was;
-    }
-
-    private void OnDisable()
-    {
-        foreach (var word in _words) Return(word);
-        _words.Clear();
-    }
-
-    private readonly List<Popup> _leaving = new();
-
-    // Everything goes with the player into the photo.
+    // Everything goes with the player into the photo. What was open waits here, and three of them come along into the fight.
     internal void Give(List<Transform> things)
     {
-        _due.Clear();
-        _beaten = true;
+        _stayed.Clear();
+        WindowTally.Left.Clear();
         foreach (var popup in _open)
         {
-            foreach (var copy in popup.Copies) things.Add(copy.Body);
             things.Add(popup.Body);
+            if (popup.Kind == Kind.Flag) continue;
+            if (WindowTally.Left.Count < 3 && !popup.Small && popup.Key.StartsWith("win.", StringComparison.Ordinal) && !WindowTally.Left.Contains(popup.Key)) WindowTally.Left.Add(popup.Key);
+            else _stayed.Add(new Stay(popup.Key, popup.Ad, popup.Home, popup.Small));
         }
-        foreach (var rest in _rest) if (rest.Body) things.Add(rest.Body);
+        // Whoever came back from a run has a virus that is rested again.
+        if (_calm) { _calm = false; _spent = 0; }
+        _due.Clear();
         enabled = false;
     }
 
-    // Somebody knocked at the snail. The door answers.
+    // Somebody knocked at the snail. The cousin who knows computers answers.
     internal void Knock(Vector2 at)
     {
-        if (_beaten || _open.Exists(p => p.Key == "win.8")) return;
-        _lastTouch = _now;
-        Open(at, "win.8");
+        if (!_begun || _calm || _open.Exists(p => p.Key == "win.3")) return;
+        Open(at, "win.3");
     }
 
     // A window that nobody has answered for a while. Something may move in.
     internal RectTransform Lonely(float age, out Vector2 size)
     {
         foreach (var popup in _open)
-            if (popup.Age > age && popup.Key != "ad" && popup.Copies.Count == 0 && !popup.Eaten)
+            if (popup.Age > age && popup.Key != "ad" && !popup.Copy && !popup.Away && !popup.Eaten)
             {
                 popup.Eaten = true;
                 size = popup.Size;
@@ -644,214 +885,198 @@ public sealed class PopupStorm : MonoBehaviour
         return null;
     }
 
-    // A bought upgrade frightens two of them.
-    internal void Scare(int count)
-    {
-        for (int i = 0; i < count && _open.Count > 0; i++) Slice(_open[^1], new Vector2(1f, .3f), _open[^1].Home);
-    }
-
-    // ------------------------------------------------ cutting
-
-    private static bool Hits(Popup popup, Vector2 a, Vector2 b)
-    {
-        // Through the inner part of the window, not only past its edge.
-        Vector2 half = popup.Size * .5f - Vector2.one * 26f;
-        for (int i = 0; i <= 12; i++)
-        {
-            Vector2 at = Vector2.Lerp(a, b, i / 12f), p = at - popup.Home;
-            if (Mathf.Abs(p.x) < half.x && Mathf.Abs(p.y) < half.y) return true;
-            foreach (var copy in popup.Copies)
-            {
-                p = at - copy.Body.anchoredPosition;
-                if (copy.Body.gameObject.activeSelf && Mathf.Abs(p.x) < half.x && Mathf.Abs(p.y) < half.y) return true;
-            }
-        }
-        return false;
-    }
-
-    private void Slice(Popup popup, Vector2 way, Vector2 through)
-    {
-        _open.Remove(popup);
-        Gone(popup);
-        way = way.normalized;
-        float angle = Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg;
-        Vector2 across = new(-way.y, way.x);
-        if (Juice.Motion > 0f)
-            for (int side = -1; side <= 1; side += 2)
-            {
-                // Each half is the whole window behind a turned mask that ends at the cut.
-                const float big = 900f;
-                var mask = UiKit.Box(transform, "Half", 0, 0, big, big, Color.white);
-                mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-                mask.pivot = new Vector2(.5f, side > 0 ? 0f : 1f);
-                mask.anchoredPosition = through;
-                mask.localRotation = Quaternion.Euler(0f, 0f, angle);
-                var copy = (RectTransform)Instantiate(popup.Body.gameObject, mask).transform;
-                foreach (var part in copy.GetComponentsInChildren<MonoBehaviour>(true)) if (part is Springy || part is Button || part is PopupGrip) Destroy(part);
-                copy.anchorMin = copy.anchorMax = new Vector2(.5f, side > 0 ? 0f : 1f);
-                copy.localRotation = Quaternion.Euler(0f, 0f, -angle);
-                copy.localScale = Vector3.one;
-                copy.anchoredPosition = Quaternion.Euler(0f, 0f, -angle) * (popup.Home - through);
-                copy.GetComponent<CanvasGroup>().blocksRaycasts = false;
-                _halves.Add(new Half { Body = mask, Speed = across * (side * 210f) + way * 260f + Vector2.up * 160f, Spin = side * 70f });
-            }
-        Destroy(popup.Body.gameObject);
-        Sfx.Play(Sound.Cut, .8f, 1f + Mathf.Min(_cut, 6) * .06f);
-    }
-
-    private void Cut(Vector2 from, Vector2 to)
-    {
-        Vector2 way = to - from;
-        bool any = false;
-        for (int i = _open.Count - 1; i >= 0; i--)
-        {
-            var popup = _open[i];
-            if (popup.Age < .15f || !Hits(popup, from, to)) continue;
-            Vector2 through = popup.Home + Vector2.ClampMagnitude(Vector2.Perpendicular(way.normalized) * Vector2.Dot(from - popup.Home, Vector2.Perpendicular(way.normalized)), 70f);
-            Slice(popup, way, through);
-            any = true;
-            _cut++;
-        }
-        if (!any) return;
-        _lastTouch = _now;
-        // A cut brings nothing back. That is the whole trick.
-        if (_cut == 1 || _cut % 5 == 0) Nag("rage");
-        Finished();
-    }
-
-    // ------------------------------------------------ her voice
-
-    internal void Nag(string group, bool now = false)
-    {
-        if (!now && _now < _lineAt) return;
-        _lineAt = _now + 4f;
-        string line = Line(group);
-        if (line != null) _say?.Invoke(line);
-    }
-
-    // The next line of a group, never the same twice in a row. Counts what the text table has.
+    // The next line of a group, for the windows of a level. Null when the text table has none.
     internal static string Line(string group)
     {
         int count = 0;
         while (Localization.Has("nag." + group + "." + (count + 1))) count++;
-        if (count == 0) return null;
-        LastLine.TryGetValue(group, out int last);
-        int pick = last == 0 ? UnityEngine.Random.Range(1, count + 1) : (last - 1 + UnityEngine.Random.Range(1, Mathf.Max(2, count))) % count + 1;
-        LastLine[group] = pick;
-        return "nag." + group + "." + pick;
+        return count == 0 ? null : "nag." + group + "." + UnityEngine.Random.Range(1, count + 1);
+    }
+
+    // ------------------------------------------------ every frame
+
+    private void Tide(float dt)
+    {
+        if (!_begun || _calm || _now < _breathUntil || _folder != null || _now - _lastClose < _t.Answer) return;
+        _tide += dt;
+        if (_wave < _t.WaveAt.Length)
+        {
+            if (_tide < _t.WaveAt[_wave]) return;
+            int count = Mathf.Min(_t.Wave[_wave++], _most - _open.Count - _due.Count);
+            _nextAt = _tide + Of(_t.Every);
+            if (_wave - 1 == _t.StackWave && count > 1)
+            {
+                // One joke, many times, in one line.
+                string key = "win." + (UnityEngine.Random.value < .5f ? 6 : 12);
+                Vector2 at = Place(Mouse());
+                // Always downwards, so that every X and every title stays in sight.
+                at.y = Mathf.Max(at.y, 190f - _rect.rect.height * .5f - _t.Stair.y * count);
+                Open(at, key);
+                Stack(at, key, -1, count - 1);
+            }
+            else for (int i = 0; i < count; i++) _due.Add(new Order { At = _now + i * _t.Gap, Where = Vector2.positiveInfinity, Ad = -1 });
+            return;
+        }
+        if (_tide < _nextAt || _spent * 3 >= Of(_t.GiveUp) * 2) return;
+        _nextAt = _tide + Of(_t.Every);
+        Open(Vector2.positiveInfinity, null);
+    }
+
+    // What some of them do while they are open.
+    private void Act(Popup popup, float dt)
+    {
+        switch (popup.Kind)
+        {
+            case Kind.Frozen when popup.Presses == 1 && popup.Clock > 0f:
+                if ((popup.Clock -= dt) > 0f) break;
+                popup.Presses = 2;
+                if (popup.Bar) Destroy(popup.Bar.gameObject);
+                popup.Bar = null;
+                break;
+            case Kind.Update when popup.Bar:
+            {
+                // Runs to 99, thinks, and falls back.
+                float t = Mathf.Repeat(popup.Age, 7f), share = t < 3f ? Mathf.Floor(t * 8f) / 24f * .99f : t < 6f ? .99f : .12f;
+                popup.Bar.sizeDelta = new Vector2((((RectTransform)popup.Bar.parent).sizeDelta.x - 6f) * share, 18f);
+                break;
+            }
+            case Kind.Scan when popup.Bar && popup.Clock < 1f:
+                popup.Clock = Mathf.Min(1f, popup.Clock + dt / 2.6f);
+                popup.Bar.sizeDelta = new Vector2((((RectTransform)popup.Bar.parent).sizeDelta.x - 6f) * popup.Clock, 18f);
+                int found = Mathf.RoundToInt(312f * popup.Clock * popup.Clock);
+                if (found == popup.Presses && popup.Clock < 1f) break;
+                popup.Presses = found;
+                popup.Text.text = popup.TextWas.Replace("312", UiKit.Number(found));
+                break;
+            case Kind.Bounce when Juice.Motion > 0f:
+            {
+                if (popup.Speed == Vector2.zero) popup.Speed = new Vector2(1f, .72f) * _t.BounceSpeed;
+                Vector2 room = _rect.rect.size * .5f - popup.Size * .5f, to = popup.Home + popup.Speed * dt;
+                float low = 58f - room.y;
+                bool side = Mathf.Abs(to.x) > room.x, end = to.y > room.y || to.y < low;
+                // So close to the corner. It turns round just before.
+                bool corner = Mathf.Abs(to.x) > room.x - 10f && (to.y > room.y - 10f || to.y < low + 10f);
+                if (side || corner) popup.Speed.x = -popup.Speed.x;
+                if (end || corner) popup.Speed.y = -popup.Speed.y;
+                if (side || end || corner) { popup.Turn.Speed = 80f; Sfx.Play(Sound.Tick, .2f, .8f, 0f, true); }
+                popup.Home = popup.From = new Vector2(Mathf.Clamp(to.x, -room.x, room.x), Mathf.Clamp(to.y, low, room.y));
+                break;
+            }
+            case Kind.Sticky when popup.Age < _t.Sticks && Juice.Motion > 0f:
+                popup.Home = popup.From = Inside(Mouse() + new Vector2(60f, -140f), popup.Size * .5f);
+                break;
+            case Kind.Shutdown:
+            {
+                int left = Mathf.Max(0, Mathf.CeilToInt(_t.Shutdown - popup.Clock));
+                popup.Clock += dt;
+                int now = Mathf.Max(0, Mathf.CeilToInt(_t.Shutdown - popup.Clock));
+                if (now != left || popup.Presses == 0) popup.Title.text = popup.TitleWas + " 0:" + now.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+                popup.Presses = 1;
+                if (now > 0) break;
+                popup.Clock = 0f;
+                _black = UiKit.Box(transform, "Off", 0, 0, _rect.rect.width + 40f, _rect.rect.height + 40f, Color.black);
+                _blackUntil = _now + _t.Black;
+                Sfx.Play(Sound.Curse, .5f, .9f);
+                break;
+            }
+            case Kind.Helper when !popup.Eaten && popup.Presses == 0:
+                // Once, and only once: she pulls it away from the hand.
+                if ((Mouse() - popup.Home - popup.Close.anchoredPosition).sqrMagnitude > 90f * 90f || popup.Age < .5f) break;
+                popup.Presses = 1;
+                Vector2 way = popup.Home.x > 0f ? Vector2.left : Vector2.right, was = popup.Home;
+                Move(popup, way * 110f);
+                popup.PushX.Value = was.x - popup.Home.x;
+                Sfx.Play(Sound.Swoosh, .3f, 1.4f);
+                break;
+            case Kind.Cleanup when popup == _folder:
+                if ((popup.Clock -= dt) <= 0f) { Unpack(); break; }
+                if (!_folderFace) break;
+                float full = 1f - popup.Clock / _t.FolderHolds;
+                if (full > .35f && VirusArt.Get("pop_folder_full") is { } fat && _folderFace.sprite != fat) { _folderFace.sprite = fat; popup.Turn.Speed = 140f; Sfx.Play(Sound.Thud, .4f, .8f); }
+                // The seams give: it swells and trembles harder and harder.
+                _folderFace.rectTransform.localScale = Vector3.one * (1f + full * .35f + Mathf.Sin(popup.Age * 38f) * .05f * full * Juice.Motion);
+                break;
+        }
     }
 
     private void Update()
     {
+        if (Portal.Open) return;
         float dt = Mathf.Min(Time.unscaledDeltaTime, .034f);
-        Vector2 mouse = Mouse();
-        if (Portal.Open) { _last = mouse; return; }
-        // Her hand is busy showing something else first.
-        if (_open.Count == 0 && _closed == 0 && _wait()) { _last = mouse; return; }
         float now = _now += dt;
         Cards(dt);
-        if ((mouse - _last).magnitude / Mathf.Max(.001f, Time.unscaledDeltaTime) > _t.CutSpeed) Cut(_last, mouse);
-        for (int i = _due.Count - 1; i >= 0; i--)
+        if (_black)
         {
-            if (now < _due[i].At) continue;
+            _black.SetAsLastSibling();
+            if (now < _blackUntil) return;
+            Destroy(_black.gameObject);
+            _black = null;
+        }
+        Tide(dt);
+        if (Juice.Motion > 0f && _open.Count > 3 && now >= _twitchAt)
+        {
+            _twitchAt = now + _t.Twitch;
+            var one = _open[UnityEngine.Random.Range(0, _open.Count)];
+            one.PushY.Speed += 260f;
+            one.Turn.Speed += UnityEngine.Random.value < .5f ? 70f : -70f;
+        }
+        for (int i = 0; i < _due.Count; i++)
+        {
+            if (now < _due[i].At || _folder != null) continue;
             var due = _due[i];
-            _due.RemoveAt(i);
-            Open(due.Where, due.Key);
+            _due.RemoveAt(i--);
+            Open(due.Where, due.Key, due.Ad, due.Restored, due.Copy, due.Small);
         }
-        // Nobody answers: she tries again, a little closer each time, and then complains.
-        if (!_beaten && _due.Count == 0 && now - _lastTouch > _t.Patience)
+        if (_calm && _open.Count == 0 && _leaving.Count == 0 && _spent > 0 && !_paid && now - _lastClose > 1.2f && _due.Count == 0 && Localization.Has(Flag + ".text")) Open(Vector2.zero, Flag);
+        for (int i = 0; i < _open.Count; i++)
         {
-            _lastTouch = now;
-            if (_lonely++ < _t.Lonely) Open(Vector2.positiveInfinity, null);
-            Nag(_lonely % 2 == 1 ? "idle" : "wait");
-        }
-        Words();
-        for (int i = _rest.Count - 1; i >= 0; i--)
-        {
-            if (now < _rest[i].At) continue;
-            if (_rest[i].Body) Destroy(_rest[i].Body.gameObject);
-            _rest.RemoveAt(i);
-        }
-        int acting = 0;
-        foreach (var popup in _open)
-        {
-            popup.Shown += dt;
-            foreach (var copy in popup.Copies)
-                if (!copy.Body.gameObject.activeSelf && popup.Shown >= copy.At)
-                {
-                    copy.Body.gameObject.SetActive(true);
-                    Sfx.Play(Sound.Pop, .3f, 1f, 0f, true);
-                }
-            if (popup.Wait > 0f)
-            {
-                if ((popup.Wait -= dt) > 0f) continue;
-                popup.Body.gameObject.SetActive(true);
-                Sfx.Play(Sound.Pop, .55f, .8f);
-            }
-            // Nobody touched the stack: it is taken back from the far end.
-            if (popup.Copies.Count > 0 && popup.Age > 1.9f + .06f * (9 - popup.Copies.Count))
-            {
-                Destroy(popup.Copies[0].Body.gameObject);
-                popup.Copies.RemoveAt(0);
-            }
+            var popup = _open[i];
             popup.Age += dt;
-            float t = popup.In.Step(1f, 5.5f, .5f, dt);
-            popup.Body.localScale = new Vector3(Mathf.LerpUnclamped(.5f, 1f, t), Mathf.LerpUnclamped(.08f, 1f, t), 1f);
-            popup.Body.anchoredPosition = Vector2.LerpUnclamped(popup.From, popup.Home, t) + new Vector2(0f, popup.Hop.Step(0f, 5f, .35f, dt));
-            if (popup.Age > 1f && Juice.Motion > 0f) Live(popup, now, ref acting);
-            popup.Body.localRotation = Quaternion.Euler(0f, 0f, popup.Turn.Step(0f, 4f, .3f, dt));
-            if (popup.Coin)
-            {
-                // The coin runs from the pointer, straight into the fist at the end.
-                Vector2 near = popup.Body.InverseTransformPoint(Input.mousePosition);
-                bool chased = (near - popup.Coin.anchoredPosition).sqrMagnitude < 90f * 90f;
-                float x = popup.Coin.anchoredPosition.x;
-                x = Mathf.MoveTowards(x, chased ? 214f : 60f, dt * (chased ? 520f : 90f));
-                popup.Coin.anchoredPosition = new Vector2(x, 4f + Mathf.Abs(Mathf.Sin(x * .06f)) * 14f);
-            }
-            if (!popup.Coward || popup.Dodged) continue;
-            Vector2 cross = popup.Home + popup.Close.anchoredPosition;
-            if ((mouse - cross).sqrMagnitude > 70f * 70f) continue;
-            // Once per window the X steps to the other end of the bar. It is honest after that.
-            popup.Dodged = true;
-            popup.Close.anchoredPosition = new Vector2(-popup.Close.anchoredPosition.x, popup.Close.anchoredPosition.y);
-            popup.Close.GetComponent<Springy>().Knock(4f, 300f);
-            popup.Turn.Speed = 120f * Juice.Motion;
-            Nag("close");
+            if (popup.Asked && popup.Age >= _t.DeafTime) { popup.Asked = false; Close(popup); i--; continue; }
+            Act(popup, dt);
+            float t = popup.In.Step(1f, 5.5f, .5f, dt), far = 0f;
+            if (popup.Away) far = popup.Clock = Mathf.Min(1f, popup.Clock + dt * 3.2f);
+            far *= far;
+            Vector2 at = Vector2.LerpUnclamped(popup.From, popup.Home, t) + new Vector2(popup.PushX.Step(0f, 4f, .35f, dt), popup.PushY.Step(0f, 4f, .35f, dt));
+            popup.Body.localScale = new Vector3(Mathf.LerpUnclamped(.5f, 1f, t), Mathf.LerpUnclamped(.08f, 1f, t), 1f) * (1f - .97f * far);
+            popup.Body.anchoredPosition = popup.Away ? Vector2.Lerp(at, popup.AwayTo, far) : at;
+            popup.Body.localRotation = Quaternion.Euler(0f, 0f, popup.Turn.Step(popup.Tilt, 4f, .3f, dt) + far * 200f);
+            if (!popup.Coin) continue;
+            // The coin runs from the pointer, straight into the fist at the end.
+            Vector2 near = popup.Coin.parent.InverseTransformPoint(Input.mousePosition);
+            bool chased = (near - popup.Coin.anchoredPosition).sqrMagnitude < 90f * 90f;
+            float x = Mathf.MoveTowards(popup.Coin.anchoredPosition.x, chased ? 214f : 60f, dt * (chased ? 520f : 90f));
+            popup.Coin.anchoredPosition = new Vector2(x, 4f + Mathf.Abs(Mathf.Sin(x * .06f)) * 14f);
         }
         for (int i = _leaving.Count - 1; i >= 0; i--)
         {
-            // Squeezed into its own X.
+            // Squeezed into its own X. The report folds itself and flies down to the taskbar.
             var popup = _leaving[i];
             popup.Age += dt;
-            float t = Mathf.Clamp01(popup.Age / .13f), k = Juice.Motion > 0f ? t * t : 1f;
-            popup.Body.localScale = new Vector3(1f - .9f * k, 1f - k, 1f);
-            popup.Body.anchoredPosition = popup.Home + new Vector2(popup.Size.x * .45f, popup.Size.y * .4f) * k;
+            float t = Mathf.Clamp01((popup.Age - .03f) / (popup.Mail ? .5f : .11f)), k = Juice.Motion > 0f ? t * t : 1f;
+            if (popup.Mail)
+            {
+                popup.Body.localScale = new Vector3(1f - .8f * k, 1f - .85f * k, 1f);
+                popup.Body.anchoredPosition = Vector2.Lerp(popup.Home, new Vector2(popup.Home.x * .3f, -_rect.rect.height * .5f), k) + new Vector2(0f, Mathf.Sin(t * Mathf.PI) * 90f);
+                popup.Body.localRotation = Quaternion.Euler(0f, 0f, 35f * k);
+            }
+            else
+            {
+                popup.Body.localScale = t <= 0f ? new Vector3(1.03f, .97f, 1f) : new Vector3(1f - .9f * k, 1f - k, 1f);
+                popup.Body.anchoredPosition = popup.Home + new Vector2(popup.Size.x * .45f, popup.Size.y * .4f) * k;
+            }
             if (t < 1f) continue;
             Destroy(popup.Body.gameObject);
             _leaving.RemoveAt(i);
         }
-        for (int i = _halves.Count - 1; i >= 0; i--)
-        {
-            var half = _halves[i];
-            half.Age += dt;
-            half.Speed.y -= 2600f * dt;
-            half.Body.anchoredPosition += half.Speed * dt;
-            half.Body.localRotation *= Quaternion.Euler(0f, 0f, half.Spin * dt);
-            if (half.Age < 1.1f) continue;
-            Destroy(half.Body.gameObject);
-            _halves.RemoveAt(i);
-        }
-        _last = mouse;
     }
 }
 
-// Lets a window be dragged by any empty part, as every real one can.
 public sealed class PopupGrip : MonoBehaviour, IDragHandler, IPointerDownHandler
 {
     internal Action<Vector2, bool> Moved;
     public void OnPointerDown(PointerEventData data) => Moved?.Invoke(Vector2.zero, true);
-    public void OnDrag(PointerEventData data) => Moved?.Invoke(data.delta / Mathf.Max(.01f, transform.lossyScale.x), false);
+    public void OnDrag(PointerEventData data) => Moved?.Invoke(data.delta / Mathf.Max(.01f, transform.parent.lossyScale.x), false);
 }
 
 // Two drawings in steps, like the banners of that time. Every one keeps its own time.

@@ -55,6 +55,80 @@ public abstract class BaseEnemyManager : MonoBehaviour
     private Vector2 _lastCut;
 
     protected virtual bool IsDangerous => false;
+    // Text key of the end window when this body took the last health.
+    protected virtual string By => "by.enemy";
+
+    // Whose hit is being counted right now: the picture and its place in VirusArt.Heads (-1: a guardian).
+    // Only set while CursorManager.TakeDamage runs, so whoever reads it there never gets an old one.
+    internal readonly struct Culprit
+    {
+        internal readonly Sprite Face;
+        internal readonly int Head;
+        internal Culprit(Sprite face, int head) { Face = face; Head = head; }
+    }
+    internal static Culprit? Striker;
+
+    internal static Culprit? Of(Transform source)
+    {
+        if (!source || !source.TryGetComponent<BaseEnemyManager>(out var enemy) || !enemy.Visual) return null;
+        return new Culprit(enemy.Visual.Portrait, System.Array.IndexOf(VirusArt.I.Heads, enemy.Visual.Head));
+    }
+
+    private void Strike()
+    {
+        Striker = Of(transform);
+        CursorManager.Instance.TakeDamage(Stats.CurrentDamage, By, transform);
+        Striker = null;
+        if (CursorManager.CombatActive) Struck();
+    }
+
+    // Its body has touched the player.
+    protected virtual void Struck() { }
+
+    // ------------------------------------------------ thrown back
+
+    private float _restUntil;
+    // Still flying back or standing still after it.
+    protected bool Resting => Time.time < _restUntil;
+    protected virtual bool Pushable => true;
+    // Drops the attack it was about to make.
+    protected virtual void Interrupt() { }
+
+    protected void Shove(Vector2 to, float seconds, float rest)
+    {
+        if (CurrentState == EnemyState.Die || !isActiveAndEnabled) return;
+        _restUntil = Time.time + seconds + rest;
+        StartCoroutine(Fly(InBounds(to), seconds));
+    }
+
+    private System.Collections.IEnumerator Fly(Vector2 to, float seconds)
+    {
+        Vector2 from = Body.position;
+        for (float age = 0f; age < seconds && CurrentState != EnemyState.Die;)
+        {
+            yield return new WaitForFixedUpdate();
+            age += Time.fixedDeltaTime;
+            // All of its speed at once, then it slides to a stop.
+            float left = 1f - Mathf.Clamp01(age / seconds);
+            Vector2 next = Vector2.Lerp(from, to, 1f - left * left * left);
+            Body.MovePosition(Room.Layout ? Room.Layout.Slide(Body.position, next, _radius * .7f) : next);
+        }
+    }
+
+    // The restore point throws everybody away from the player.
+    internal static void PushAway(Room room, Vector2 at)
+    {
+        var t = VirusTuning.I.Fight;
+        for (int i = Active.Count - 1; i >= 0; i--)
+        {
+            var enemy = Active[i];
+            if (enemy.Room != room || enemy.CurrentState == EnemyState.Die || !enemy.Pushable) continue;
+            Vector2 way = enemy.Body.position - at;
+            way = way.sqrMagnitude > .0001f ? way.normalized : Vector2.up;
+            enemy.Interrupt();
+            enemy.Shove(enemy.Body.position + way * t.RestorePush, t.RestoreTime, .2f);
+        }
+    }
 
     protected virtual void Awake()
     {
@@ -94,7 +168,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
         switch (CurrentState)
         {
             case EnemyState.Idle:
-                if (_stateTimer >= ChaseTime && InRange)
+                if (_stateTimer >= ChaseTime && InRange && !Resting)
                 {
                     _stateTimer = 0f;
                     CurrentState = EnemyState.PreAttack;
@@ -165,6 +239,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
     // Kinematic bodies don't push each other out of the way.
     protected void Steer(Vector2 velocity, float speed)
     {
+        if (Resting) return;
         Vector2 separation = Vector2.zero;
         foreach (var other in Active)
         {
@@ -199,7 +274,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
             if (offset.sqrMagnitude <= reach * reach) continue;
             float t = Mathf.Clamp01(Vector2.Dot(offset, stroke) / lengthSquared);
             if ((offset - stroke * t).sqrMagnitude > reach * reach) continue;
-            if (enemy.IsDangerous) CursorManager.Instance.TakeDamage(enemy.Stats.CurrentDamage);
+            if (enemy.IsDangerous) enemy.Strike();
             else enemy.GetHit(damage);
             if (!CursorManager.CombatActive) break;
         }
@@ -232,7 +307,11 @@ public abstract class BaseEnemyManager : MonoBehaviour
             return;
         }
         if (RunPowers.I) hitDamage = RunPowers.I.ModifyHit(hitDamage);
-        if (_slowRemaining > 0f) hitDamage = Mathf.RoundToInt(hitDamage * VirusTuning.I.QuarantineBonus);
+        if (_slowRemaining > 0f)
+        {
+            hitDamage = Mathf.RoundToInt(hitDamage * VirusTuning.I.QuarantineBonus);
+            RunHud.PowerHit(RunProgress.Permission.Quarantine);
+        }
         Vector2 direction = CursorManager.Instance.MoveDirection;
         ApplyHit(hitDamage, direction);
         if (RunPowers.I) RunPowers.I.AfterHit(this, hitDamage);
@@ -241,6 +320,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
         if (RunProgress.Quarantine) _slowRemaining = 1.2f;
         if (RunProgress.Copy)
         {
+            RunHud.PowerHit(RunProgress.Permission.Copy);
             _echoDamage = Mathf.Max(1, hitDamage / 2);
             _echoDirection = direction;
             _echoAt = Time.time + .18f;
@@ -253,6 +333,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
         _lastCut = direction;
         Visual.ShowHealth((float)Stats.CurrentHealth / Stats.MaxHealth);
         Visual.PlayHit(direction);
+        GameFeel.Instance.Number((Vector2)transform.position + Vector2.up * (_radius + .15f), hitDamage, NumberKind.Hit, this);
         if (echo) GameFeel.Instance.PlayCopyHit(transform.position, direction);
         else GameFeel.Instance.PlayEnemyHit(transform.position, direction);
 
@@ -275,13 +356,14 @@ public abstract class BaseEnemyManager : MonoBehaviour
         int coins = CursorManager.Instance.ApplyCoinGain(Mathf.RoundToInt(
             Stats.CurrentCoinAward * (Room.Role == RoomRole.Risk ? VirusTuning.I.RiskCoinMultiplier : 1f)));
         GameDataManager.Instance.AddCoin(coins);
-        Fx.Coin(transform.position, coins);
+        Fx.Coins(transform.position, coins, VirusTuning.I.Fight.CoinsOut);
+        GameFeel.Instance.Number((Vector2)transform.position + Vector2.up * (_radius + .15f), coins, NumberKind.Coin);
         IngameUIManager.Instance.SetCurrentEnemy(DungeonController.Instance.CurrentEnemyCount);
 
         bool guardianDefeated = Room.Role == RoomRole.Guardian && Room.SpawnedEnemyCount == 0;
-        GameFeel.Instance.PlayEnemyDeath(transform.position, guardianDefeated,
-            Room.SpawnedEnemyCount <= 0 && Room.Status == RoomStatus.cleared);
-        if (!guardianDefeated && Room.SpawnedEnemyCount <= 0 && Room.Status == RoomStatus.cleared) CleanTruck.Send(Room);
+        bool roomDone = Room.SpawnedEnemyCount <= 0 && Room.Status == RoomStatus.cleared;
+        GameFeel.Instance.PlayEnemyDeath(transform.position, guardianDefeated, roomDone);
+        if (roomDone && !guardianDefeated) Fx.Remains.SelectAll(Room, transform.position);
 
         Destroy(gameObject);
     }
@@ -295,7 +377,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
 
         if (IsDangerous)
         {
-            CursorManager.Instance.TakeDamage(Stats.CurrentDamage);
+            Strike();
         }
     }
 
@@ -303,7 +385,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
     {
         if (IsDangerous && collision.gameObject.CompareTag("Cursor"))
         {
-            CursorManager.Instance.TakeDamage(Stats.CurrentDamage);
+            Strike();
         }
     }
 }

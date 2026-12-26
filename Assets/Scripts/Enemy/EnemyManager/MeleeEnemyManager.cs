@@ -28,6 +28,7 @@ public class MeleeEnemyManager : BaseEnemyManager
     protected override bool IsChasing => base.IsChasing && _phase != ShadowPhase.Returning;
     protected override bool InRange => _phase == ShadowPhase.Returning ||
         (InBounds(CursorManager.Instance.transform.position) - Body.position).sqrMagnitude <= strikeRange * strikeRange;
+    protected override string By => "by.hunter";
     protected override bool IsDangerous => CurrentState == EnemyState.Attack;
 
     protected override void Awake()
@@ -87,6 +88,7 @@ public class MeleeEnemyManager : BaseEnemyManager
         {
             Visual.Tint = Color.white;
             _shadow.Return();
+            GameFeel.Instance.Curse(RunProgress.Permission.Copy, transform.position);
         }
         else
         {
@@ -110,7 +112,7 @@ public class MeleeEnemyManager : BaseEnemyManager
             Steer(gap.normalized * Mathf.Clamp(gap.magnitude - 1.35f, -1f, 1f), chaseSpeed);
             return;
         }
-        if (CurrentState != EnemyState.Attack) return;
+        if (CurrentState != EnemyState.Attack || Resting) return;
         if (Body.position == _dashTarget)
         {
             EndAttack();
@@ -127,6 +129,30 @@ public class MeleeEnemyManager : BaseEnemyManager
             return;
         }
         Body.MovePosition(next);
+    }
+
+    // It bounces off the player and stands still, so one corner is never two hits.
+    protected override void Struck()
+    {
+        if (CurrentState != EnemyState.Attack) return;
+        Vector2 away = -ToCursor;
+        if (away.sqrMagnitude < .0001f) away = Body.position - _dashTarget;
+        if (away.sqrMagnitude < .0001f) away = Vector2.up;
+        EndAttack();
+        var t = VirusTuning.I.Fight;
+        Visual.Kick(20f);
+        Shove(Body.position + away.normalized * t.BounceBack, t.BounceTime, t.BounceRest);
+    }
+
+    protected override void Interrupt()
+    {
+        if (CurrentState == EnemyState.Attack) { EndAttack(); return; }
+        if (CurrentState != EnemyState.PreAttack) return;
+        Visual.Warning = 0f;
+        Visual.Tint = Color.white;
+        _telegraph.enabled = false;
+        // The hunter with a shadow keeps its way back and warns once more.
+        base.EndAttack();
     }
 
     protected override void EndAttack()

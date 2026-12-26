@@ -37,3 +37,9 @@
 | D033 | Geçici, Ada onayı bekliyor | Kapatılamayan engel pencerelerden X kaldırıldı (basılamayan düğme yanıltıyordu). Eski çizimler `_ToDelete/` içinde. | Oyuncu gözü ve art director | 2026-12-25 |
 | D034 | Geçici, Ada onayı bekliyor | Masaüstü pencere savaşı coin vermez. | Producer kartı, varsayılan | 2026-12-25 |
 | D035 | Geçici, Ada onayı bekliyor | Son masaüstü: Hansette oyundan çıkıp masaüstüne simge olarak yerleşiyor, eli simgeyi gezdiriyor; tünelden kırık imleçler düşüp Başlat düğmesine yürüyor. Yeni hikâye ayrıntısıdır. Geri alması kolay: `RecoveryDesktop.Ending()` içindeki `EndDesktop.Attach` satırı. | Feel director önerisi | 2026-12-25 |
+| D036 | Kabul | Ada, 2026-12-25: oyun testi turunda tasarım kararları ekibe ve Claude'a bırakıldı. Denenir, Ada görüp seçer, sonra Oğuzhan üstünden geçer. | Ada | 2026-12-25 |
+| D037 | Kabul | Kreatif ekibin oylaması uygulanır (11 oy). Ayrıntı: `Docs/production/jobs/2026-12-25-oyun-testi-yapim.md`. D012 değişir: el gecikmez, kılıç duvarda durur. D032 değişir: oyundaki pencere en önde, duvar ve ödüllü. D015 değişir: geçilmez çit ve pencere serbest. | Ada | 2026-12-25 |
+| D038 | Kabul | Sıraç'a yeni söz yazmak serbest; 4. bölümde Ada'nın piksel kafaları dövüşte kullanılır. | Ada | 2026-12-25 |
+| D039 | Kabul | Windows XP havası korunur: mavi başlık, bej pencere, XP düğmeleri ve XP kart ikonları. Arayüz yenilemesi bunun içinde kalır. | Ada | 2026-12-26 |
+| D040 | Kabul | Masaüstündeki küçük pencereler ekranda kalır, tek tek kapatılır ve rahatsızlık artar. Doz oyuncuyla ayarlanır. | Ada | 2026-12-26 |
+| D041 | Kabul | Sanat turu kapandı. Kalan teknik işler Hidayet'e, oyun tasarımı Oğuzhan'a devredildi. | Ada | 2026-12-26 |

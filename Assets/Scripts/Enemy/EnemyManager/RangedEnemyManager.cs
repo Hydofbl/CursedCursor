@@ -1,14 +1,11 @@
 using UnityEngine;
 
-// Charges a projectile over its head, then throws it at the cursor
+// Holds a red cross over its head, then throws that same cross at the cursor
 public class RangedEnemyManager : BaseEnemyManager
 {
     [Header("Projectile")]
-    [SerializeField] private EnemyProjectile projectilePrefab;
     [SerializeField] private Vector2 chargeOffset = new Vector2(0f, 0.9f);
 
-    private EnemyProjectile _projectile;
-    private Vector3 _projectileScale;
     [SerializeField] private float strafeSpeed = 2.1f;
     [SerializeField] private float preferredDistance = 4.5f;
     private float _side = 1f;
@@ -24,31 +21,96 @@ public class RangedEnemyManager : BaseEnemyManager
         Steer(toward * Mathf.Clamp(gap.magnitude - preferredDistance, -1f, 1f) + tangent * (_side * .7f), strafeSpeed);
     }
 
+    private readonly SpriteRenderer[] _held = new SpriteRenderer[2];
+    private int _count;
+    private float _size;
+
+    private Vector2 Place(int i) => (Vector2)transform.position + chargeOffset + Vector2.right * ((i - (_count - 1) * .5f) * .5f);
+
     protected override void StartPreAttack()
     {
-        // Destroyed together with the enemy if it dies before throwing
-        _projectile = Instantiate(projectilePrefab, (Vector2)transform.position + chargeOffset, Quaternion.identity, transform);
-        _projectileScale = _projectile.transform.localScale;
-        _projectile.transform.localScale = Vector3.zero;
+        // The clipboard permission teaches every thrower a second shot.
+        _count = RunProgress.Has(RunProgress.Permission.Clipboard) ? 2 : 1;
+        var picture = VirusArt.Get("shot_x");
+        _size = picture ? Bullets.Native(picture) * VirusTuning.I.Fight.ShotScale : 1f;
+        for (int i = 0; i < _count; i++)
+        {
+            if (!_held[i])
+            {
+                // A child, so it is gone together with an enemy that dies before throwing.
+                _held[i] = new GameObject("Held").AddComponent<SpriteRenderer>();
+                _held[i].transform.SetParent(transform, false);
+                _held[i].sortingLayerName = "Foreground";
+                _held[i].sortingOrder = 8;
+            }
+            _held[i].sprite = picture ? picture : VirusArt.Get("bullet");
+            _held[i].enabled = true;
+            Show(i, 0f);
+        }
+    }
+
+    private void Show(int i, float size)
+    {
+        var body = _held[i].transform;
+        body.SetPositionAndRotation(Place(i), Quaternion.Euler(0f, 0f, Bullets.Turn));
+        body.localScale = Vector3.one * (_size * size / transform.lossyScale.x);
     }
 
     protected override void UpdatePreAttack(float progress)
     {
-        _projectile.transform.localScale = _projectileScale * progress;
         Visual.Warning = progress;
+        var cursor = CursorManager.Instance;
+        bool cut = progress >= VirusTuning.I.Fight.CrossFrom && cursor.StrokeStart != cursor.StrokeEnd && cursor.StrokeSpeed > 5f;
+        for (int i = 0; i < _count; i++)
+        {
+            Show(i, progress + Mathf.Sin(progress * Mathf.PI) * .2f);
+            if (!cut || Bullets.Distance(Place(i), cursor.StrokeStart, cursor.StrokeEnd) > VirusTuning.I.Fight.CrossReach) continue;
+            Visual.Warning = 0f;
+            GameFeel.Instance.PlayBlocked(Place(i), cursor.MoveDirection);
+            StartCoroutine(Fall());
+            EndAttack();
+            return;
+        }
+    }
+
+    // Cut before it was thrown: it comes down on its own thrower.
+    private System.Collections.IEnumerator Fall()
+    {
+        var t = VirusTuning.I.Fight;
+        int count = _count;
+        for (float age = 0f; age < t.CrossFall; age += Time.deltaTime)
+        {
+            float k = age / t.CrossFall;
+            // A small hop first, then its whole weight.
+            for (int i = 0; i < count; i++)
+            {
+                _held[i].transform.localPosition = (Vector3)(chargeOffset / transform.lossyScale.x) * (1f + .9f * k - 1.7f * k * k);
+                _held[i].transform.localRotation = Quaternion.Euler(0f, 0f, 200f * k * k);
+            }
+            yield return null;
+        }
+        Drop();
+        Fx.Shards(transform.position, Fx.Paper, 6, Vector2.down, 4f);
+        TakePower(Mathf.Max(1, Mathf.RoundToInt(VirusTuning.I.LevelHealth[VirusTuning.LevelIndex] * t.CrossShare)), Vector2.down);
+    }
+
+    private void Drop()
+    {
+        foreach (var held in _held) if (held) held.enabled = false;
     }
 
     protected override void StartAttack()
     {
-        _projectile.transform.localScale = _projectileScale;
         Visual.Warning = 0f;
-
-        Vector2 direction = CursorManager.Instance.transform.position - _projectile.transform.position;
-        Destroy(_projectile.gameObject);
-        _projectile = null;
-        // The clipboard permission teaches every thrower a second shot.
-        int count = RunProgress.Has(RunProgress.Permission.Clipboard) ? 2 : 1;
-        Bullets.I.Fan((Vector2)transform.position + chargeOffset, direction, count, 12f, Stats.CurrentProjectileSpeed, Stats.CurrentDamage);
+        Drop();
+        var by = new Shooter(ShotShape.Cross, transform, "by.bullet", true);
+        for (int i = 0; i < _count; i++)
+        {
+            Vector2 aim = (Vector2)CursorManager.Instance.transform.position - Place(i);
+            // Two of them open a little, so standing still is not the answer to both.
+            Bullets.I.Fan(Place(i), Quaternion.Euler(0f, 0f, (_count - 1) * (i == 0 ? 6f : -6f)) * aim, 1, 0f, Stats.CurrentProjectileSpeed, Stats.CurrentDamage, by);
+        }
+        if (_count > 1) GameFeel.Instance.Curse(RunProgress.Permission.Clipboard, transform.position);
         Visual.Kick();
         LevelAudio.Instance.PlayProjectileThrow();
 

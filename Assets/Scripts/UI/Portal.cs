@@ -24,6 +24,9 @@ public sealed class Portal : MonoBehaviour
     private Image _front, _back;
     private RectTransform[] _bars;
     private CanvasGroup _fade;
+    private Image _pointer;
+    private bool _sword;
+    private Spring _drawn;
     private float _k;
 
     internal static Sprite Floor(int level)
@@ -75,6 +78,39 @@ public sealed class Portal : MonoBehaviour
         _live._paper.gameObject.SetActive(false);
     }
 
+    // The plain arrow of the desktop goes in, a sword comes out.
+    private void Pointer()
+    {
+        _pointer = UiKit.Picture(transform, "Pointer", 0, 0, 0, 0, VirusArt.Get("cursor_plain"));
+        _pointer.rectTransform.sizeDelta = Vector2.one * (RecoveryDesktop.PointerSize * Mathf.Min(Screen.width / 1920f, _k));
+        Cursor.visible = !_pointer.sprite;
+        Update();
+    }
+
+    private void Draw()
+    {
+        if (_sword || !_pointer) return;
+        _sword = true;
+        var sword = VirusArt.I ? VirusArt.I.Pointer : null;
+        if (!sword) return;
+        _pointer.sprite = sword;
+        _pointer.enabled = true;
+        Cursor.visible = false;
+        _drawn.Speed = 9f * Juice.Motion;
+    }
+
+    private void Update()
+    {
+        if (!_pointer) return;
+        var rect = _pointer.rectTransform;
+        rect.SetAsLastSibling();
+        Vector2 tip = _sword ? Vector2.zero : RecoveryDesktop.PointerTip * rect.sizeDelta.x;
+        rect.anchoredPosition = (Vector2)Input.mousePosition - new Vector2(Screen.width, Screen.height) * .5f + tip;
+        float s = 1f + _drawn.Step(0f, 5f, .35f, Mathf.Min(Time.unscaledDeltaTime, .034f));
+        rect.localScale = new Vector3(s, s, 1f);
+        rect.localRotation = Quaternion.Euler(0f, 0f, (1f - s) * 60f);
+    }
+
     private static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
     private static float Late(float t) { t = Mathf.Clamp01(t); return t * t * t; }
     private static float Early(float t) => 1f - Late(1f - Mathf.Clamp01(t));
@@ -106,6 +142,7 @@ public sealed class Portal : MonoBehaviour
         var shade = new Color(light, light, light);
         _back.color = shade;
         bool calm = Juice.Motion <= 0f, full = !_seen && photo && !calm;
+        Pointer();
         _seen = true;
         var load = SceneManager.LoadSceneAsync("Level" + level);
         load.allowSceneActivation = false;
@@ -198,6 +235,7 @@ public sealed class Portal : MonoBehaviour
                 else
                 {
                     // The other side: the floor of the level.
+                    Draw();
                     _front.enabled = false;
                     _back.enabled = true;
                     float p = (g - .14f) / .28f;
@@ -211,12 +249,16 @@ public sealed class Portal : MonoBehaviour
             _back.enabled = true;
             Place(Vector2.zero, screen, 1f, RimPixels * _k, 0f);
         }
+        Draw();
         yield return null;
         load.allowSceneActivation = true;
         while (!load.isDone) yield return null;
         // The first room stands after two frames.
         yield return null;
         yield return null;
+        // From here on the level draws its own.
+        if (_pointer) Destroy(_pointer.gameObject);
+        _pointer = null;
         for (float t = 0f; t < 1f; t += Mathf.Min(Time.unscaledDeltaTime, .034f) / (calm ? .2f : .34f))
         {
             if (calm) _fade.alpha = 1f - t;

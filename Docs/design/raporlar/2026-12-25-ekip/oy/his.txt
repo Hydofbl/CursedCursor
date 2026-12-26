@@ -1,0 +1,33 @@
+1=b
+2=a
+3=b
+4=a
+5=b
+6=a
+7=a
+8=a
+9=c
+10=a
+11=c
+12=a
+13=a
+14=a
+15=c
+16=c
+17=b
+18=a
+19=b
+20=a
+21=a
+22=b
+23=b
+24=a
+25=b
+YENI=N1,N5,N8
+ITIRAZ K6: Duran kılıç pencereyi nasıl keser yazılmamış; elin pencere kenarını hızlı (yaklaşık 8 birim/sn üstü) ve yeniden geçmesi bir kesik sayılsın, yavaş bastırmak sayılmasın.
+ITIRAZ K8: Hasar yanıp sönmesi bugün saniyede 5 (D012 sınırı 3) ve beyaz kenar sönmediği için kılıç parlıyor; ikisi de bu maddeye girsin.
+GEREKCE 3: Duvarın arkasından hızlı çıkan savuruş kesmezse oyuncu "kestim ama olmadı" der; dönüşte hasar almadığı için haksızlık da olmaz.
+GEREKCE 4: Kalan kesik pencerenin kendi düğmelerinden okunur, ek yazı gerekmez.
+GEREKCE 7: Kendi önerim (c) yerine a: canın gittiğini ve kimin vurduğunu kılıcın yanında birlikte gösterir, Ada'nın çubuğa bakması gerekmez.
+GEREKCE 5: Ada "amacı ne, coin mi geliyor" dedi; coin ya da kalp pencerenin üstünde baştan görünür ve can kaynağı da çözülür.
+GEREKCE 22: Dosya odasında klasörün amacı bellidir; duvar ve pencere gelince normal oda zaten dolu.

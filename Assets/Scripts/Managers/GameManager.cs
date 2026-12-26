@@ -25,7 +25,7 @@ public class GameManager : MonoBehaviour
     public GameObject ResultScreen;
     public GameObject GameOverScreen;
 
-    [Tooltip("Seconds between the last hit and the result or game over screen")]
+    [Tooltip("Seconds between the last hit and the game over screen. The result waits for Fight.VictoryAt")]
     [SerializeField] private float screenDelay = 0.7f;
 
     // Flags to check if the game is over or the level end
@@ -212,7 +212,7 @@ public class GameManager : MonoBehaviour
     // Lets the last effect finish before covering the screen
     private IEnumerator ShowScreen(GameObject screen)
     {
-        yield return new WaitForSecondsRealtime(screenDelay);
+        yield return new WaitForSecondsRealtime(IsLevelEnd ? VirusTuning.I.Fight.VictoryAt : screenDelay);
 
         FreezeTime();
         screen.SetActive(true);

@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: SoundBank
   m_EditorClassIdentifier: Assembly-CSharp::SoundBank
   Clips:
-  - {fileID: 8300000, guid: e21f6ab434139524cbafdcaded31e534, type: 3}
+  - {fileID: 8300000, guid: db0d214ea24f9484d94456524204bd42, type: 3}
   - {fileID: 8300000, guid: 74d983018774b2240b79348c6ba2b3f7, type: 3}
   - {fileID: 8300000, guid: 0e8c71a3593bc1c4a8b3a7d8df3f8f16, type: 3}
   - {fileID: 8300000, guid: 914873b2d8f3f45428bc66a2a0d26ce5, type: 3}
   - {fileID: 8300000, guid: da28beee9d77e934d9d1ca1dbb6f8964, type: 3}
   - {fileID: 8300000, guid: eaca9e29e71102e46b769912b2a20b8f, type: 3}
-  - {fileID: 8300000, guid: c0019c4e13762c64eade1625502c7565, type: 3}
+  - {fileID: 8300000, guid: eaca9e29e71102e46b769912b2a20b8f, type: 3}
   - {fileID: 8300000, guid: 1a7b3b4d00209214bbcadfbf0c047ce5, type: 3}
+  - {fileID: 8300000, guid: f59a5be9d3e1c4744aff44313705de33, type: 3}
+  - {fileID: 8300000, guid: 4a58a0bf6909d6f44a502315cd287ec0, type: 3}
+  - {fileID: 8300000, guid: c0019c4e13762c64eade1625502c7565, type: 3}

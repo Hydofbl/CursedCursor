@@ -1,0 +1,33 @@
+1=b
+2=a
+3=a
+4=a
+5=b
+6=a
+7=c
+8=a
+9=c
+10=a
+11=b
+12=a
+13=a
+14=a
+15=a
+16=c
+17=b
+18=a
+19=b
+20=a
+21=a
+22=a
+23=a
+24=a
+25=b
+YENI=N1,N8,N5
+ITIRAZ K6: Oda bitince duvarlığı kalkan pencere aynı opak hâliyle kalırsa "dolu görünen geçiriyor" olur; o anda çerçevesi kesik çizgiye dönüp gölgesi kalkmalı.
+ITIRAZ K15: Parça adları bugünkü 58 px çubuğa okunur boyda sığmaz; çubuk 72 px olmalı (20 px ad + 44 px içerik), yoksa ad yazma işi kâğıtta kalır.
+GEREKCE 7: Ada "bakmam gerekiyor" dedi; kalan canı gözün olduğu yerde, kılıcın altında gösteren tek seçenek bu.
+GEREKCE 11: Lanetin gücün üstüne kapatılamayan pencere olarak açılması bizim dünyamızın dili ve kendi zımbalı kartımdan daha açık; şart, mor pencerenin güç cümlesini hiç örtmemesi.
+GEREKCE 4: Ada'nın istediği otantik arayüz parçası sayaç oluyor; üç düğme, üç kesik, yazı gerekmiyor.
+GEREKCE 1: Ada'nın kendi çizimi olduğu için zemine oturuyor ve oyuncu çitin geçilmediğini zaten biliyor.
+GEREKCE 9: 5=b ile tek kural olur: can azsa pencere kalpli gelir; ikinci bir can sistemi öğretmek gerekmez.

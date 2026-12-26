@@ -21,12 +21,20 @@ public static class RunProgress
     public static int LastEarned { get; private set; }
     public static int LastLevel { get; private set; }
     internal static int LostCards { get; private set; }
+    // Windows closed in the run that was just lost. The count itself starts over at once.
+    internal static int LostWindows { get; private set; }
     // One lost run: where, and whose fault. Memory only, never saved.
     internal struct Loss { public int Level, Head; }
     internal static readonly List<Loss> Album = new();
     internal static readonly int[] Blame = new int[8];
-    // Share of the computer in percent. Four levels and eleven cards end at 96.
-    internal static int VirusShare(int extraCards = 0) => Mathf.Min(96, 4 + VirusTuning.LevelIndex * 16 + (Corruption + extraCards) * 4);
+    // Text key of what took the last health, for the window after a loss. Null when nobody knows.
+    internal static string KilledBy;
+    // Whose hit it was, taken at that moment. Null for the floor, mines and events.
+    internal static BaseEnemyManager.Culprit? Killer;
+    // The picture of it for the same window. Null when there is none, or when it is not sure who it was.
+    internal static Sprite KillerArt { get; private set; }
+    // The furthest level ever reached, 0 to 3. Saved with the coins.
+    internal static int Deepest => GameDataManager.Instance ? GameDataManager.Instance.Deepest : 0;
     // The head that deleted the player, and how often it happened in a row.
     internal static int KillerHead { get; private set; }
     internal static int Deaths { get; private set; }
@@ -65,6 +73,7 @@ public static class RunProgress
     private static void ResetRun(bool lost)
     {
         _permissions = Corruption = 0;
+        WindowTally.Run = 0;
         Array.Clear(_offers, 0, _offers.Length);
         _restored = false;
         _shieldReady = _starterConsumed = false;
@@ -84,16 +93,35 @@ public static class RunProgress
     {
         LastEarned = earned;
         LostCards = _permissions;
+        LostWindows = WindowTally.Run;
         LastLevel = VirusTuning.LevelIndex + 1;
         Deaths++;
         SessionLosses++;
-        // -1 when nobody is left to blame. A wrong face would be a lie.
-        KillerHead = -1;
-        var killer = BaseEnemyManager.Nearest(DungeonController.Instance.CurrentRoom, CursorManager.Instance.transform.position, 40f, null);
-        if (killer) KillerHead = Array.IndexOf(VirusArt.I.Heads, killer.GetComponentInChildren<EnemyVisual>().Head);
+        // -1 when no enemy did it. A wrong face would be a lie.
+        KillerHead = Killer?.Head ?? -1;
         Album.Add(new Loss { Level = LastLevel, Head = KillerHead });
         if (KillerHead >= 0 && KillerHead < Blame.Length) Blame[KillerHead]++;
+        KillerArt = Killer is { Face: not null } killer ? killer.Face : ArtOf(KilledBy);
         ResetRun(true);
+    }
+
+    private static Sprite ArtOf(string by)
+    {
+        string art = by switch
+        {
+            "by.bullet" => "shot_x",
+            "by.mine" => "mine",
+            "by.wall" => "shot_arrow",
+            "by.floor" => "flame_1",
+            "by.boss1" => "boss_error",
+            "by.boss2" => "boss_shadow",
+            "by.boss3" => "boss_firewall",
+            "by.boss4" => "hansette_face_ds",
+            "by.swarm" => "ghost_cursor",
+            "by.select" or "by.crop" => "hans_cross",
+            _ => null
+        };
+        return art == null ? null : VirusArt.Get(art);
     }
 
     // One second chance per run, bought on the desktop.
@@ -108,6 +136,9 @@ public static class RunProgress
     internal static void BeginLevel()
     {
         LastLoss = false;
+        KilledBy = null;
+        Killer = null;
+        if (!BossTest.On) GameDataManager.Instance.Reach(VirusTuning.LevelIndex);
         if (VirusTuning.LevelIndex > 0) Deaths = 0;
         _continue = null;
         Rerolls = GameDataManager.Instance.GetUpgradeLevel(UpgradeType.Reroll);
@@ -124,8 +155,7 @@ public static class RunProgress
         if (!_shieldReady) return false;
         _shieldReady = false;
         _starterConsumed = true;
-        // Said where it happened. The box above keeps the next goal.
-        GameFeel.Instance.Word(CursorManager.Instance.transform.position, Localization.Get("run.blocked"));
+        GameFeel.Instance.Number(CursorManager.Instance.transform.position, "0", NumberKind.Shield);
         return true;
     }
 
@@ -189,6 +219,15 @@ public static class RunProgress
         Deal();
         PermissionPanel.Close();
         PermissionPanel.Open();
+    }
+
+    // Boss test scenes: exactly these cards.
+    internal static void Grant(params Permission[] cards)
+    {
+        _permissions = 0;
+        foreach (var card in cards) _permissions |= 1 << (int)card;
+        Corruption = cards.Length;
+        _shieldReady = Shield;
     }
 
     internal static void Choose(Permission? card)

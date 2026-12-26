@@ -1,0 +1,32 @@
+1=b
+2=a
+3=a
+4=b
+5=b
+6=a
+7=a
+8=a
+9=c
+10=a
+11=a
+12=a
+13=a
+14=a
+15=a
+16=c
+17=a
+18=a
+19=b
+20=a
+21=a
+22=a
+23=a
+24=a
+25=b
+YENI=N1,N8,N5
+ITIRAZ K12: Yön doğru, denemedeki ayar değil: iki_b/malzeme.png'de klasör ve pencerenin greni kafa teninin 2-4 katı (medyan 5,5'e karşı 2,4 L2'de; 5,4'e karşı 1,3 L3'te; kutular elle seçildi), gren azaltılıp kafayla yan yana ölçülmeden oyuna girmesin.
+GEREKCE 1: Çit Ada'nın kendi çizimi, zemine zaten oturuyor ve oyuncu kenarda geçilmediğini görüyor; bej monitör yeni bir malzeme daha ekler.
+GEREKCE 18: Kendi PNG önerimden vazgeçtim; shader tek ayardan düzelir ve hasar aldıkça bozulma Ada'nın kafalarıyla aynı kuraldan gelir.
+GEREKCE 19: Kendi önerimden vazgeçtim; iki_b/imlec.png'de ince çift kenar beş zeminde de okunuyor, beyaz NOT FOUND üstünde de.
+GEREKCE 9: 5b ile aynı pencere işi görür; can kaynağı ve pop-up'ın amacı tek yapımda çözülür.
+GEREKCE 22: Ada klasörü kırmayı değil, kırınca ne olduğunu anlamamayı eleştirdi; "+5" bunu çözer, klasörü kaldırmak talebi aşar.

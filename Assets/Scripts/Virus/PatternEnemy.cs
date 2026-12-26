@@ -45,6 +45,11 @@ public class PatternEnemy : BaseEnemyManager
         }
     }
 
+    // What this one throws.
+    protected virtual Shooter Arm(bool wall = false) =>
+        new(Kind == EnemyKind.Lock ? ShotShape.Star : wall ? ShotShape.Arrow : ShotShape.Cross, transform, wall ? "by.wall" : "by.bullet");
+    protected override string By => "by.enemy";
+
     protected VirusTuning.KindStats Tuning => VirusTuning.I.Of(Kind);
     protected override float ChaseTime => Tuning.Rest;
     protected override float WarningTime => Tuning.Warning;
@@ -121,29 +126,29 @@ public class PatternEnemy : BaseEnemyManager
         {
             case EnemyKind.Spammer:
                 Shoot();
-                Bullets.I.Ring(Me, 12, 3f, damage, Random.value);
+                Bullets.I.Ring(Me, 12, 3f, damage, Random.value, false, Arm());
                 Pose();
                 break;
             case EnemyKind.Eye:
                 for (int i = 0; i < 3; i++)
                 {
                     Shoot();
-                    Bullets.I.Fan(Me, Pointer - Me, 3, 15f, 6f, damage);
+                    Bullets.I.Fan(Me, Pointer - Me, 3, 15f, 6f, damage, Arm());
                     yield return new WaitForSeconds(.25f);
                 }
                 Pose();
                 break;
             case EnemyKind.Gate:
                 Shoot();
-                Bullets.I.Wall(Room, (int)_side, _gap, 2.1f, 3f, damage);
+                Bullets.I.Wall(Room, (int)_side, _gap, 2.1f, 3f, damage, Arm(true));
                 yield return new WaitForSeconds(.35f);
                 Pose();
                 break;
             case EnemyKind.Miner:
                 Shoot();
-                Bullets.I.Mine(_aim, damage);
-                Bullets.I.Mine(InBounds(Me + Random.insideUnitCircle * 2.5f), damage);
-                Bullets.I.Mine((Vector2)Room.transform.position + new Vector2(Random.Range(-5f, 5f), Random.Range(-2f, 2f)), damage);
+                Bullets.I.Mine(_aim, damage, transform);
+                Bullets.I.Mine(InBounds(Me + Random.insideUnitCircle * 2.5f), damage, transform);
+                Bullets.I.Mine((Vector2)Room.transform.position + new Vector2(Random.Range(-5f, 5f), Random.Range(-2f, 2f)), damage, transform);
                 Pose("empty");
                 yield return new WaitForSeconds(.8f);
                 Pose();
@@ -154,7 +159,7 @@ public class PatternEnemy : BaseEnemyManager
                 {
                     if (i % 4 == 0) Shoot();
                     _key = start + i * 17f;
-                    Bullets.I.Ring(Me, 2, 2.8f, damage, (start + i * 17f) / 180f);
+                    Bullets.I.Ring(Me, 2, 2.8f, damage, (start + i * 17f) / 180f, false, Arm());
                     yield return new WaitForSeconds(.11f);
                 }
                 Pose("open");

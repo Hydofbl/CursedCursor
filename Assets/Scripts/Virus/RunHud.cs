@@ -3,21 +3,20 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Chosen cards, the virus level, the boss bar and Hansette's remarks during a run.
+// Shield, key and chosen cards in the bar at the bottom, the boss bar and Hansette's remarks during a run.
 public sealed class RunHud : MonoBehaviour
 {
     private static RunHud _instance;
-    private static readonly Dictionary<string, float> Said = new();
     private readonly List<Image> _cards = new();
-    private readonly RectTransform[] _segments = new RectTransform[5], _bossFill = new RectTransform[3], _bossGhost = new RectTransform[3];
+    private readonly RectTransform[] _bossFill = new RectTransform[3], _bossGhost = new RectTransform[3];
     private RectTransform _boss, _line;
-    private TMP_Text _bossName, _lineText, _virus;
+    private TMP_Text _bossName, _lineText;
     private Image _face;
     private float _lineUntil, _lineAge;
     private int _shown = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Forget() => Said.Clear();
+    private static void Forget() => _nextSay = 0f;
 
     internal static void Attach()
     {
@@ -34,19 +33,68 @@ public sealed class RunHud : MonoBehaviour
         _instance.Build();
     }
 
-    private void OnDestroy() { if (_instance == this) _instance = null; }
+    private void OnDestroy()
+    {
+        if (_instance == this) _instance = null;
+    }
 
-    // Hansette speaks at most every eight seconds, except for bosses.
+    [System.Serializable]
+    public class Tuning
+    {
+        [Header("Balloon over a card: the name of its curse, or of a new card")] public float TagTime = 1.6f;
+        [Tooltip("The same curse says its name again after this many seconds")] public float TagEvery = 5f;
+        [Tooltip("Seconds a new card shows its name")] public float NameTime = 2f;
+        [Tooltip("How far it jumps out of the card")] public float TagJump = 24f;
+        public float TagHertz = 5f, TagDamping = .4f;
+        [Header("A card beats when its power works")] public float PowerBeat = 1.18f;
+        public float PowerHertz = 6f, PowerDamping = .35f;
+        [Header("A new card: the window shrinks into the bar, then Hansette drags hers after it")] public float FlyTime = .24f;
+        public int FlyCopies = 5;
+        public float CopyStay = .06f, CurseDrop = 10f, GrabAt = .2f, CurseGoes = .26f, CurseTime = .22f;
+        [Tooltip("Points the card sinks when the curse sticks to it")] public float Sink = 4f;
+        [Header("Boss bar")] [Tooltip("Points it jumps when a third is gone")] public float BossJump = 16f;
+        [Header("Result")] public float CountTime = .4f;
+        [Tooltip("Seconds between two rows or cards")] public float RowEvery = .07f;
+        [Tooltip("Points the portrait jumps when a row lands")] public float PortraitJump = 6f;
+        [Header("Pause: the curse comes from below")] public float SheetHertz = 5f;
+        public float SheetDamping = .6f;
+        [Header("Loss: she pulls the cards to herself")] public float PullEvery = .09f;
+        public float PullTime = .3f;
+    }
+
+    private static Tuning T => VirusTuning.I.Hud;
+
+    // Speed that carries a spring this far before it turns back
+    internal static float Kick(float far, float hertz, float damping)
+    {
+        float root = Mathf.Sqrt(1f - damping * damping);
+        return far * hertz * Mathf.PI * 2f * Mathf.Exp(damping / root * Mathf.Atan2(root, damping));
+    }
+
+    private const float SayEvery = 25f;
+    private const int LongestLine = 28;
+    private static float _nextSay;
+    private Room _spokeIn;
+
+    // In a fight she speaks once per room at most, and only about the things that matter.
     internal static void Say(string moment)
     {
-        if (!_instance) return;
-        bool urgent = moment.StartsWith("boss", System.StringComparison.Ordinal);
-        // Moments that come again and again have several short lines. She takes the next one.
-        string group = moment switch { "bossHalf" => "half", _ => moment }, key = PopupStorm.Line(group);
-        float pause = key != null ? 14f : 40f;
-        if (!urgent && (Time.unscaledTime < _instance._lineUntil + 4f || (Said.TryGetValue(moment, out float last) && Time.unscaledTime - last < pause))) return;
-        Said[moment] = Time.unscaledTime;
-        _instance._lineText.text = Localization.Get(key ?? "hans." + moment);
+        if (!_instance || GameFeel.BossAlone || Time.unscaledTime < _nextSay) return;
+        bool worth = moment is "low" or "boss" or "bossHalf" or "bossLast" or "install.won" or "install.done" or "pop" or "key" or "shield"
+            || moment == "yes" && RunProgress.Corruption == 1;
+        var room = DungeonController.Instance ? DungeonController.Instance.CurrentRoom : null;
+        if (!worth || !room || room == _instance._spokeIn) return;
+        string key = "hans." + moment, own = key + "." + (VirusTuning.LevelIndex + 1);
+        // Every guardian gets words of its own. The first one has the plain key.
+        string text = Localization.Get(moment == "boss" && Localization.Has(own) ? own : key);
+        if (text.Length > LongestLine)
+        {
+            Debug.LogWarning($"hans.{moment} has {text.Length} letters, a fight has room for {LongestLine}.");
+            return;
+        }
+        _instance._spokeIn = room;
+        _nextSay = Time.unscaledTime + SayEvery;
+        _instance._lineText.text = text;
         _instance._lineUntil = Time.unscaledTime + 4f;
         _instance._lineAge = 0f;
         _instance._line.gameObject.SetActive(true);
@@ -57,28 +105,27 @@ public sealed class RunHud : MonoBehaviour
         var font = IngameUIManager.Instance.HudFont;
         var strip = UiKit.Box(transform, "Cards", 0, 0, 0, 0, Color.clear);
         strip.anchorMin = strip.anchorMax = strip.pivot = Vector2.zero;
-        for (int i = 0; i < 11; i++)
+        _shieldWell = Well(strip, "Shield", 388, 196, "hud.shield", out _shieldState);
+        _shield = UiKit.Box(_shieldWell, "Icon", -60, 0, 60, 60, Color.clear);
+        _bodies[ShieldSlot] = UiKit.Box(_shield, "Body", 0, 0, 0, 0, Color.clear);
+        _shieldIcon = UiKit.Picture(_bodies[ShieldSlot], "Shield", 0, 0, 60, 60, VirusArt.Get("card_Shield"));
+        _strips[ShieldSlot] = UiKit.Box(_bodies[ShieldSlot], "Curse", 0, -33, 60, 8, UiKit.Virus);
+        _keyWell = Well(strip, "Key", 592, 196, "hud.key", out _keyState);
+        _key = UiKit.Box(_keyWell, "Icon", -60, 0, 60, 60, Color.clear);
+        _keyIcon = UiKit.Picture(_key, "Key", 0, 0, 60, 60, VirusArt.Get("key"));
+        _noKey = NoKey(_key);
+        _cardsWell = UiKit.Box(strip, "Cards", 0, IngameUIManager.BarHeight * .5f, 880, IngameUIManager.WellHeight, UiKit.Well);
+        for (int i = 0; i < ShieldSlot; i++)
         {
-            var slot = UiKit.Round(strip, "Card", 0, 29, 46, 46, 6, new Color32(236, 233, 216, 255));
+            var slot = CardSlot(_cardsWell, 0, 0, SlotSize, null, out var icon, out _strips[i]);
+            _bodies[i] = (RectTransform)slot.GetChild(0);
+            _slots.Add(slot);
             _slotItems.Add(Juice.Add(slot, 0f, 0f));
-            _cards.Add(UiKit.Picture(slot, "Icon", 0, 0, 44, 44, null));
+            _cards.Add(icon);
         }
-        // Shield and key: grey until you have them.
-        _shield = Slot(strip, "card_Shield", out _shieldIcon);
-        _key = Slot(strip, "key", out _keyIcon);
-        // How much of the computer she owns. Reads as "something is installing itself".
-        UiKit.Round(strip, "Virus well", 1520, 28, 368, 46, 8, UiKit.Dark);
-        _virus = UiKit.Label(strip, font, "", 1390, 28, 92, 44, 28, Color.white, TextAlignmentOptions.Center);
-        _virus.enableAutoSizing = true;
-        _virus.fontSizeMin = 18;
-        _virus.fontSizeMax = 28;
-        _share = UiKit.Label(strip, font, "", 1660, 28, 80, 44, 26, Color.white, TextAlignmentOptions.Center);
-        for (int i = 0; i < _segments.Length; i++)
-        {
-            UiKit.Round(strip, "Empty", 1456 + i * 36, 28, 32, 32, 4, new Color32(58, 42, 85, 255));
-            _segments[i] = UiKit.Round(strip, "Virus", 1440 + i * 36, 28, 32, 32, 4, UiKit.Virus);
-            _segments[i].pivot = new Vector2(0, .5f);
-        }
+        _noCards = UiKit.Fit(UiKit.Label(_cardsWell, font, "", 0, 0, 800, 44, 26, Faint, TextAlignmentOptions.Left), 20);
+        PlaceCards();
+        for (int i = 0; i < _tags.Length; i++) _tags[i] = MakeTag(strip, font);
 
         // The drawn map replaces the second camera.
         var old = IngameUIManager.Instance.Canvas.Find("Minimap");
@@ -91,8 +138,8 @@ public sealed class RunHud : MonoBehaviour
         _boss.anchorMin = _boss.anchorMax = new Vector2(.5f, 1f);
         UiKit.Window(_boss, "Window", 0, 0, 960, 92, UiKit.LevelFrame, .36f, UiKit.Dark);
         Color ink = level == 1 ? UiKit.Dark : Color.white;
-        _bossName = UiKit.Label(_boss, font, "", -230, 25, 450, 40, 28, ink, TextAlignmentOptions.Left);
-        _bossGoal = UiKit.Label(_boss, font, "", 205, 25, 510, 40, 26, ink, TextAlignmentOptions.Right);
+        _bossName = UiKit.Fit(UiKit.Title(_boss, font, "", -285, 25, 350, 40, 28, ink, TextAlignmentOptions.Left), 22);
+        _bossGoal = UiKit.Fit(UiKit.Title(_boss, font, "", 182, 25, 556, 40, 28, ink, TextAlignmentOptions.Right), 22);
         for (int i = 0; i < 3; i++)
         {
             float left = -464 + i * 311;
@@ -112,8 +159,9 @@ public sealed class RunHud : MonoBehaviour
         note.sprite = UiKit.Sliced("msn notification", new Vector4(150, 60, 130, 130), .5f);
         note.type = Image.Type.Sliced;
         _face = UiKit.Picture(_line, "Face", -198, 8, 104, 104, VirusArt.Get(level >= 2 ? "hansette_face_ds" : "hansette_face"));
-        UiKit.Label(_line, font, "Hansette", 22, 46, 300, 34, 26, new Color32(15, 76, 191, 255), TextAlignmentOptions.Left);
+        UiKit.Title(_line, font, Localization.Get("hans.name"), 22, 46, 300, 34, 26, UiKit.Ink, TextAlignmentOptions.Left);
         _lineText = UiKit.Label(_line, font, "", 58, -8, 372, 76, 28, UiKit.Ink, TextAlignmentOptions.TopLeft);
+        UiKit.Fit(_lineText, 24);
         _lineFade = _line.gameObject.AddComponent<CanvasGroup>();
         _line.gameObject.SetActive(false);
     }
@@ -177,6 +225,8 @@ public sealed class RunHud : MonoBehaviour
             if (!_broken) _broken = UiKit.Box(_boss, "Broken", 0, 0, 306, 30, Color.white);
             _broken.anchoredPosition = new Vector2(-311 + whole * 311, -18);
             _whole = whole;
+            // The whole bar jumps once with every new form.
+            _barY.Speed -= Kick(T.BossJump, 4.5f, .5f) * Juice.Motion;
         }
         if (!_broken) return;
         _brokenAge += dt;
@@ -188,96 +238,423 @@ public sealed class RunHud : MonoBehaviour
         _broken.GetComponent<Image>().color = Color.white;
     }
 
-    // ------------------------------------------------ a chosen card flies to its slot
+    // ------------------------------------------------ the parts of the bar
 
-    private RectTransform _cardFly;
-    private Vector2 _cardFrom;
-    private float _cardAge;
-    private int _cardSlot = -1;
-
-    // from: middle of the picture on the card, in screen pixels.
-    internal static void CardTaken(RunProgress.Permission card, Vector2 from)
-    {
-        if (!_instance) return;
-        var hud = _instance;
-        if (hud._cardFly) Destroy(hud._cardFly.gameObject);
-        hud._cardFly = UiKit.Picture(hud.transform, "Card", 0, 0, 150, 150, VirusArt.Get("card_" + card)).rectTransform;
-        hud._cardFly.anchorMin = hud._cardFly.anchorMax = Vector2.zero;
-        hud._cardFrom = from * (((RectTransform)hud.transform).rect.width / Screen.width);
-        hud._cardAge = 0f;
-        Sfx.Play(Sound.Bought, .4f, 1.26f, .23f);
-        hud._cardSlot = -1;
-        if (card == RunProgress.Permission.Shield) return;
-        int slot = 0;
-        foreach (RunProgress.Permission other in System.Enum.GetValues(typeof(RunProgress.Permission)))
-        {
-            if (other == card) hud._cardSlot = slot;
-            if (RunProgress.Has(other) && other != RunProgress.Permission.Shield) slot++;
-        }
-    }
-
-    private void FlyCard()
-    {
-        if (!_cardFly) return;
-        _cardAge += Time.unscaledDeltaTime;
-        var goal = _cardSlot < 0 ? _shield : (RectTransform)_cards[_cardSlot].transform.parent;
-        float t = Mathf.Clamp01((_cardAge - .1f) / .35f), back = Mathf.Sin(Mathf.Clamp01(_cardAge / .2f) * Mathf.PI) * 30f;
-        float k = t * t * (3f - 2f * t);
-        Vector2 way = (goal.anchoredPosition - _cardFrom).normalized;
-        _cardFly.anchoredPosition = Vector2.Lerp(_cardFrom, goal.anchoredPosition, k) - way * back * Juice.Motion + Vector2.up * (Mathf.Sin(k * Mathf.PI) * 90f * Juice.Motion);
-        float size = Mathf.Lerp(1f, .3f, k), stretch = Mathf.Sin(t * Mathf.PI) * .2f * Juice.Motion;
-        _cardFly.localScale = new Vector3(size * (1f - stretch * .85f), size * (1f + stretch), 1f);
-        _cardFly.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-14f, 0f, k) * Juice.Motion);
-        // The slot stays empty until the card is there.
-        if (_cardSlot >= 0) _cards[_cardSlot].enabled = t >= 1f;
-        if (t < 1f) return;
-        Destroy(_cardFly.gameObject);
-        _cardFly = null;
-        if (_cardSlot >= 0) _slotItems[_cardSlot].Punch(7f); else _shieldItem.Punch(7f);
-    }
-
+    private const float SlotSize = 68f, SlotStep = 76f, CardsLeft = 796f;
+    private const int ShieldSlot = 10;
+    private static readonly Color32 SlotOn = new(236, 233, 216, 255), Faint = new(154, 143, 184, 255);
+    private readonly List<(TMP_Text Label, string Key)> _names = new();
+    private readonly List<RectTransform> _slots = new();
     private readonly List<Juice.Item> _slotItems = new();
-
-    // ------------------------------------------------ the virus label lies for a moment, its number never does
-
-    private float _lieUntil;
-    private bool _won;
-    internal static void Lie(float time) { if (_instance) _instance._lieUntil = Time.unscaledTime + time; }
-
-    private void ShowLie()
-    {
-        bool lie = Time.unscaledTime < _lieUntil;
-        string text = Localization.Get(lie ? "hans.name" : "hud.virus");
-        if (_virus.text != text) _virus.text = text;
-        float jitter = lie ? (((int)(Juice.Beat * 4f) & 1) == 0 ? 2f : -2f) * Juice.Motion : 0f;
-        _virus.rectTransform.anchoredPosition = new Vector2(1390 + jitter, 28);
-    }
-
-    private RectTransform _shield, _key, _fly;
+    // The purple edge of a card is its curse. Ten cards, then the shield.
+    private readonly RectTransform[] _strips = new RectTransform[ShieldSlot + 1];
+    private readonly RectTransform[] _bodies = new RectTransform[ShieldSlot + 1];
+    private readonly Spring[] _beats = new Spring[ShieldSlot + 1], _sinks = new Spring[ShieldSlot + 1];
+    private readonly Spring[] _hops = new Spring[ShieldSlot + 1];
+    private readonly float[] _hopAt = new float[ShieldSlot + 1];
+    private readonly int[] _slotOf = new int[ShieldSlot + 1];
+    private RectTransform _shieldWell, _keyWell, _cardsWell, _shield, _key, _noKey, _fly;
     private Image _shieldIcon, _keyIcon;
-    private TMP_Text _share;
+    private TMP_Text _shieldState, _keyState, _noCards;
     private RoomMap _map;
     private Juice.Item _keyItem, _shieldItem;
     private Vector2 _flyFrom;
-    private float _flyAge;
+    private float _flyAge, _canvasWidth;
     private bool _hadKey, _hadShield;
     private Language _spoken;
-    private static readonly Color32 SlotOn = new(236, 233, 216, 255);
 
     internal static int RoomsEntered => _instance ? _instance._map.Entered : 0;
 
-    private static RectTransform Slot(Transform strip, string sprite, out Image icon)
+    // left: on the 1920 wide canvas. Name above, state below, both beside the picture.
+    private RectTransform Well(Transform strip, string name, float left, float width, string key, out TMP_Text state)
     {
-        var slot = UiKit.Round(strip, sprite, 0, 29, 46, 46, 6, UiKit.Dark);
-        icon = UiKit.Picture(slot, "Icon", 0, 0, 42, 42, VirusArt.Get(sprite) ?? VirusArt.Get("shop_admin"));
+        var font = IngameUIManager.Instance.HudFont;
+        var well = UiKit.Box(strip, name, left + width * .5f, IngameUIManager.BarHeight * .5f, width, IngameUIManager.WellHeight, UiKit.Well);
+        var label = UiKit.Title(well, font, "", 36, IngameUIManager.NameY, 118, 32, IngameUIManager.NameSize, Color.white, TextAlignmentOptions.Left);
+        _names.Add((UiKit.Fit(label, 20), key));
+        state = UiKit.Fit(UiKit.Label(well, font, "", 36, IngameUIManager.StateY, 118, 34, 26, Color.white, TextAlignmentOptions.Left), 20);
+        return well;
+    }
+
+    // A small XP window with the picture of the card. The purple edge below is its curse.
+    // Its only child carries everything, so a beat of the card and a knock on the slot never fight over one scale.
+    internal static RectTransform CardSlot(Transform parent, float x, float y, float size, Sprite art, out Image icon, out RectTransform curse)
+    {
+        var slot = UiKit.Box(parent, "Card", x, y, size, size, Color.clear);
+        var body = UiKit.Box(slot, "Body", 0, 0, 0, 0, Color.clear);
+        float k = size / SlotSize;
+        UiKit.Window(body, "Window", 0, 0, size, size, "mini frame", .12f * k, SlotOn);
+        curse = UiKit.Box(body, "Curse", 0, -27f * k, 60f * k, 8f * k, UiKit.Virus);
+        icon = UiKit.Picture(body, "Icon", 0, IconY * k, 44f * k, 44f * k, art);
         return slot;
     }
 
-    private static void Light(RectTransform slot, Image icon, bool on)
+    // The outline of the missing key
+    private static RectTransform NoKey(Transform parent)
     {
-        slot.GetComponent<Image>().color = on ? SlotOn : UiKit.Dark;
-        icon.color = on ? Color.white : new Color(.45f, .45f, .5f, .6f);
+        var key = UiKit.Box(parent, "No key", 0, 0, 0, 0, Color.clear);
+        UiKit.Round(key, "Bow", -14, 0, 30, 30, 15, Faint);
+        UiKit.Round(key, "Hole", -14, 0, 18, 18, 9, UiKit.Well);
+        UiKit.Box(key, "Shaft", 13, 0, 28, 6, Faint);
+        UiKit.Box(key, "Tooth", 14, -7, 6, 9, Faint);
+        UiKit.Box(key, "Tooth", 24, -8, 6, 11, Faint);
+        key.localRotation = Quaternion.Euler(0f, 0f, -45f);
+        return key;
     }
+
+    // The cards take what a wide screen has to give, the coins stay at its right end.
+    private void PlaceCards()
+    {
+        float canvas = ((RectTransform)transform).rect.width;
+        if (canvas == _canvasWidth) return;
+        _canvasWidth = canvas;
+        float width = Mathf.Max(SlotStep * ShieldSlot + 8f, canvas - CardsLeft - IngameUIManager.CoinWidth - IngameUIManager.Gap * 2f);
+        _cardsWell.sizeDelta = new Vector2(width, IngameUIManager.WellHeight);
+        _cardsWell.anchoredPosition = new Vector2(CardsLeft + width * .5f, IngameUIManager.BarHeight * .5f);
+        for (int i = 0; i < _slots.Count; i++) _slots[i].anchoredPosition = new Vector2(-width * .5f + 8f + SlotSize * .5f + SlotStep * i, 0f);
+        _noCards.rectTransform.anchoredPosition = new Vector2(-width * .5f + 420f, 0f);
+    }
+
+    // Middle of a slot, from the lower left corner of the canvas
+    private static Vector2 At(RectTransform slot) => ((RectTransform)slot.parent).anchoredPosition + slot.anchoredPosition;
+
+    private void ShowCards()
+    {
+        _shown = RunProgress.CardMask;
+        _spoken = Localization.Language;
+        int slot = 0;
+        for (int i = 0; i < _slotOf.Length; i++) _slotOf[i] = -1;
+        foreach (RunProgress.Permission card in System.Enum.GetValues(typeof(RunProgress.Permission)))
+        {
+            if (!RunProgress.Has(card) || card == RunProgress.Permission.Shield) continue;
+            _slotOf[(int)card] = slot;
+            _cards[slot].sprite = VirusArt.Get("card_" + card);
+            _cards[slot].enabled = _cards[slot].sprite;
+            _strips[slot].gameObject.SetActive(true);
+            _slots[slot++].gameObject.SetActive(true);
+        }
+        if (RunProgress.Shield) _slotOf[(int)RunProgress.Permission.Shield] = ShieldSlot;
+        _strips[ShieldSlot].gameObject.SetActive(RunProgress.Shield);
+        // After a loss the window tells where they went.
+        _noCards.gameObject.SetActive(slot == 0 && !RunProgress.Shield && !RunProgress.LastLoss);
+        for (; slot < _slots.Count; slot++) _slots[slot].gameObject.SetActive(false);
+        foreach (var (label, key) in _names) label.text = Localization.Get(key);
+        _noCards.text = Localization.Get("pause.noCards");
+        ShowStates();
+        _map.Relabel();
+    }
+
+    private void ShowStates()
+    {
+        bool owned = RunProgress.Shield || RunProgress.StartShield && RunProgress.Files > 0;
+        _shieldState.text = Localization.Get(_hadShield ? "hud.shield.ready" : owned ? "hud.shield.used" : "hud.key.none");
+        _keyState.text = Localization.Get(_hadKey ? "hud.key.have" : "hud.key.none");
+    }
+
+    // The curse of this card did something just now: its picture jumps, the purple edge below it turns white
+    // and the name of the curse stands over it.
+    internal static void CurseHit(RunProgress.Permission permission)
+    {
+        if (!_instance || !RunProgress.Has(permission)) return;
+        int slot = _instance._slotOf[(int)permission];
+        // Some curses work on every bullet. One jump has to be over before the next.
+        if (slot < 0) return;
+        if (Time.unscaledTime >= _instance._hopAt[slot] + .5f) _instance.Hop(slot);
+        // Nothing is said about a room that is done.
+        if (Time.unscaledTime < _instance._tagAt[slot] || RoomDone) return;
+        if (_instance.Say(slot, "curse." + permission, T.TagTime, true)) _instance._tagAt[slot] = Time.unscaledTime + T.TagEvery;
+    }
+
+    // The power of this card did something just now.
+    internal static void PowerHit(RunProgress.Permission permission)
+    {
+        if (!_instance || !RunProgress.Has(permission)) return;
+        int slot = _instance._slotOf[(int)permission];
+        if (slot < 0) return;
+        ref var beat = ref _instance._beats[slot];
+        // Powers that work many times a second beat again once the last beat is over.
+        if (Mathf.Abs(beat.Value) + Mathf.Abs(beat.Speed) * .02f < .02f) beat.Speed = Kick(T.PowerBeat - 1f, T.PowerHertz, T.PowerDamping) * Juice.Motion;
+    }
+
+    private void MoveBeats()
+    {
+        for (int i = 0; i < _beats.Length; i++)
+        {
+            if (Rest(ref _beats[i], .002f, out float size)) _bodies[i].localScale = Vector3.one * (1f + size);
+            if (Rest(ref _sinks[i], .1f, out float y)) _bodies[i].anchoredPosition = Vector2.up * y;
+        }
+    }
+
+    // One step back to zero. False while there is nothing to move.
+    private static bool Rest(ref Spring spring, float still, out float value)
+    {
+        value = 0f;
+        if (spring.Value == 0f && spring.Speed == 0f) return false;
+        value = spring.Step(0f, T.PowerHertz, T.PowerDamping, Time.unscaledDeltaTime);
+        if (Mathf.Abs(value) + Mathf.Abs(spring.Speed) * .02f < still) { spring = default; value = 0f; }
+        return true;
+    }
+
+    // ------------------------------------------------ a balloon like the ones of the old tray, its tip on the card
+
+    private sealed class Tag
+    {
+        public RectTransform Root, Rim, Plate;
+        public TMP_Text Label;
+        public Spring Pop;
+        public float Age, Time, Half;
+        public int Slot, Row;
+        public bool Curse;
+    }
+
+    private const float TagHeight = 48f, TagRim = 4f, TagMiddle = 40f, TagRow = 62f;
+    private readonly Tag[] _tags = new Tag[2];
+    private readonly float[] _tagAt = new float[ShieldSlot + 1];
+
+    private static bool RoomDone => DungeonController.Instance && DungeonController.Instance.CurrentRoom
+        && DungeonController.Instance.CurrentRoom.Status == RoomStatus.cleared;
+
+    // The root is the tip of the balloon, so it grows out of the card and goes back into it.
+    private static Tag MakeTag(Transform strip, TMP_FontAsset font)
+    {
+        var root = UiKit.Box(strip, "Balloon", 0, 0, 0, 0, Color.clear);
+        var turn = Quaternion.Euler(0f, 0f, 45f);
+        var tag = new Tag { Root = root, Rim = UiKit.Round(root, "Rim", 0, TagMiddle, 100, TagHeight + TagRim * 2f, 16, UiKit.Ink) };
+        UiKit.Box(root, "Tip rim", 0, 17, 24, 24, UiKit.Ink).localRotation = turn;
+        tag.Plate = UiKit.Round(root, "Plate", 0, TagMiddle, 100, TagHeight, 12, UiKit.CurseBack);
+        UiKit.Box(root, "Tip", 0, 18, 16, 16, UiKit.CurseBack).localRotation = turn;
+        tag.Label = UiKit.Title(root, font, "", 0, TagMiddle, 480, TagHeight, 28, Color.white, TextAlignmentOptions.Center);
+        tag.Label.textWrappingMode = TextWrappingModes.NoWrap;
+        root.gameObject.SetActive(false);
+        return tag;
+    }
+
+    // Two balloons at once are enough. The next one gets its turn at the next hit.
+    private bool Say(int slot, string key, float time, bool curse)
+    {
+        Tag free = null, other = null;
+        foreach (var tag in _tags)
+            if (tag.Root.gameObject.activeSelf) other = tag;
+            else free ??= tag;
+        if (free == null) return false;
+        free.Slot = slot;
+        free.Time = time;
+        free.Curse = curse;
+        free.Age = 0f;
+        free.Root.gameObject.SetActive(true);
+        free.Label.text = Localization.Get(key);
+        float width = free.Label.preferredWidth + 40f;
+        free.Half = width * .5f + TagRim;
+        free.Plate.sizeDelta = new Vector2(width, TagHeight);
+        free.Rim.sizeDelta = new Vector2(width + TagRim * 2f, TagHeight + TagRim * 2f);
+        // Only a neighbour that would be covered sends it one row up.
+        free.Row = other != null && other.Row == 0 && Mathf.Abs(SlotX(slot) - SlotX(other.Slot)) < free.Half + other.Half + 8f ? 1 : 0;
+        free.Pop = new Spring { Value = Juice.Motion > 0f ? 0f : 1f };
+        MoveTag(free, 0f);
+        return true;
+    }
+
+    private float SlotX(int slot) => At(slot == ShieldSlot ? _shield : _slots[slot]).x;
+
+    private void MoveTags()
+    {
+        bool done = RoomDone;
+        foreach (var tag in _tags)
+        {
+            if (!tag.Root.gameObject.activeSelf) continue;
+            if (done && tag.Curse) tag.Age = Mathf.Max(tag.Age, tag.Time);
+            MoveTag(tag, Time.unscaledDeltaTime);
+        }
+    }
+
+    private static readonly float SlotTop = IngameUIManager.BarHeight * .5f + SlotSize * .5f;
+
+    private void MoveTag(Tag tag, float dt)
+    {
+        tag.Age += dt;
+        bool leaves = tag.Age >= tag.Time;
+        if (Juice.Motion <= 0f) tag.Pop.Value = 1f;
+        else if (leaves) tag.Pop.Step(0f, 7f, 1f, dt);
+        else tag.Pop.Step(1f, T.TagHertz, T.TagDamping, dt);
+        float pop = Mathf.Max(0f, tag.Pop.Value);
+        if (leaves && (pop < .05f || Juice.Motion <= 0f)) { tag.Root.gameObject.SetActive(false); return; }
+        tag.Root.anchoredPosition = new Vector2(SlotX(tag.Slot), SlotTop + tag.Row * TagRow - T.TagJump * (1f - pop));
+        tag.Root.localScale = Vector3.one * pop;
+    }
+
+    private const float HopHertz = 3.4f, HopDamping = .3f, HopSpeed = 320f, FlashTime = .3f, IconY = -1f;
+
+    // The speed carries the picture ten points up.
+    private void Hop(int slot)
+    {
+        _hopAt[slot] = Time.unscaledTime;
+        _hops[slot].Speed += HopSpeed * Juice.Motion;
+    }
+
+    private void MoveHops()
+    {
+        for (int i = 0; i < _hopAt.Length; i++)
+        {
+            if (_hopAt[i] <= 0f) continue;
+            float age = Time.unscaledTime - _hopAt[i];
+            bool over = age > 1.6f;
+            if (over) { _hops[i] = default; _hopAt[i] = 0f; }
+            float y = over ? 0f : _hops[i].Step(0f, HopHertz, HopDamping, Time.unscaledDeltaTime);
+            (i == ShieldSlot ? _shieldIcon : _cards[i]).rectTransform.anchoredPosition = new Vector2(0f, (i == ShieldSlot ? 0f : IconY) + y);
+            _strips[i].GetComponent<Image>().color = age < FlashTime ? Color.white : UiKit.Virus;
+        }
+    }
+
+    // ------------------------------------------------ a chosen card is minimised like any window: only its title bar travels
+
+    private sealed class Flight
+    {
+        public RunProgress.Permission Card;
+        public RectTransform Power, Curse, CurseBar, Hand;
+        public Vector2 PowerFrom, CurseFrom;
+        public Spring Drop;
+        public float Age;
+        public int Slot, Left;
+        public bool Landed;
+    }
+
+    private const float BarWide = 460f, BarSmall = 56f, BarHigh = 52f, BarLow = 18f;
+    private static readonly Color32 XpBlue = new(3, 78, 230, 255), XpPurple = new(101, 0, 100, 255);
+    private readonly List<(RectTransform Body, float Until)> _copies = new(10);
+    private Flight _flight;
+
+    // power and curse: middle of the two windows, in screen pixels.
+    internal static void CardTaken(RunProgress.Permission card, Vector2 power, Vector2 curse)
+    {
+        if (!_instance) return;
+        var hud = _instance;
+        hud.EndFlight();
+        hud.ShowCards();
+        int slot = hud._slotOf[(int)card];
+        if (slot < 0) return;
+        if (Juice.Motion <= 0f)
+        {
+            hud.Say(slot, "card." + card, T.NameTime, false);
+            Sfx.Play(Sound.Bought, .4f, 1.26f, .23f);
+            return;
+        }
+        float scale = ((RectTransform)hud.transform).rect.width / Screen.width;
+        var fly = hud._flight = new Flight { Card = card, Slot = slot, Left = T.FlyCopies, PowerFrom = power * scale + Vector2.up * 181f, CurseFrom = curse * scale, Drop = new Spring { Value = -T.CurseDrop } };
+        fly.Curse = PermissionPanel.CurseWindow(hud.transform, IngameUIManager.Instance.HudFont, card, 0, 0, RunProgress.Offer.Count > 3 ? 440f : 524f);
+        fly.Power = hud.Bar(XpBlue, card);
+        fly.CurseBar = hud.Bar(XpPurple, null);
+        fly.CurseBar.gameObject.SetActive(false);
+        fly.Hand = UiKit.Picture(hud.transform, "Hand", 0, 0, 84, 84, VirusArt.Get("hans_move")).rectTransform;
+        fly.Curse.anchorMin = fly.Curse.anchorMax = fly.Hand.anchorMin = fly.Hand.anchorMax = Vector2.zero;
+        fly.Hand.gameObject.SetActive(false);
+        hud._bodies[slot].gameObject.SetActive(false);
+        hud._strips[slot].gameObject.SetActive(false);
+        hud.MoveFlight();
+        Sfx.Play(Sound.Bought, .4f, 1.26f, .23f);
+    }
+
+    // Everything hangs from the left end, so the shrinking bar cuts its name off.
+    private RectTransform Bar(Color color, RunProgress.Permission? card)
+    {
+        var bar = UiKit.Round(transform, "Title bar", 0, 0, BarWide, BarHigh, 12, color);
+        bar.anchorMin = bar.anchorMax = Vector2.zero;
+        bar.gameObject.AddComponent<RectMask2D>();
+        if (card == null) return bar;
+        var row = UiKit.Box(bar, "Row", 0, 0, 0, 0, Color.clear);
+        row.anchorMin = row.anchorMax = new Vector2(0f, .5f);
+        UiKit.Picture(row, "Icon", 30, 0, 40, 40, VirusArt.Get("card_" + card));
+        UiKit.Title(row, IngameUIManager.Instance.HudFont, Localization.Get("card." + card), 238, 0, 360, 44, 32, Color.white, TextAlignmentOptions.Left);
+        return bar;
+    }
+
+    private static void Shrink(RectTransform bar, Vector2 from, Vector2 to, float k)
+    {
+        float high = Mathf.Lerp(BarHigh, BarLow, k);
+        bar.anchoredPosition = Vector2.Lerp(from, to, k);
+        bar.sizeDelta = new Vector2(Mathf.Lerp(BarWide, BarSmall, k), high);
+        if (bar.childCount > 0) bar.GetChild(0).localScale = Vector3.one * (high / BarHigh);
+    }
+
+    // The frozen copies a slow computer leaves behind a moving window
+    private void Trail(Flight fly, RectTransform bar, Color color, float t)
+    {
+        if (fly.Left <= 0 || t < 1f - fly.Left / (T.FlyCopies + 1f)) return;
+        fly.Left--;
+        var copy = UiKit.Round(transform, "Copy", bar.anchoredPosition.x, bar.anchoredPosition.y, bar.sizeDelta.x, bar.sizeDelta.y, 12, color);
+        copy.anchorMin = copy.anchorMax = Vector2.zero;
+        copy.SetSiblingIndex(bar.GetSiblingIndex());
+        _copies.Add((copy, Time.unscaledTime + T.CopyStay));
+    }
+
+    private void MoveFlight()
+    {
+        for (int i = _copies.Count - 1; i >= 0; i--)
+        {
+            if (Time.unscaledTime < _copies[i].Until) continue;
+            Destroy(_copies[i].Body.gameObject);
+            _copies.RemoveAt(i);
+        }
+        if (_flight == null) return;
+        var fly = _flight;
+        float dt = Time.unscaledDeltaTime;
+        fly.Age += dt;
+        Vector2 slot = At(fly.Slot == ShieldSlot ? _shield : _slots[fly.Slot]);
+        if (!fly.Landed)
+        {
+            float t = Mathf.Clamp01(fly.Age / T.FlyTime);
+            Shrink(fly.Power, fly.PowerFrom, slot + Vector2.up * 26f, t * t);
+            Trail(fly, fly.Power, XpBlue, t);
+            if (t >= 1f)
+            {
+                fly.Landed = true;
+                fly.Left = T.FlyCopies;
+                fly.Power.gameObject.SetActive(false);
+                _bodies[fly.Slot].gameObject.SetActive(true);
+                (fly.Slot == ShieldSlot ? _shieldItem : _slotItems[fly.Slot]).Punch(7f);
+            }
+        }
+        // Her window stays behind alone, drops a little, and is fetched.
+        Vector2 at = fly.CurseFrom + Vector2.down * (T.CurseDrop + fly.Drop.Value), title = at + Vector2.up * 118f;
+        if (fly.Age < T.CurseGoes)
+        {
+            fly.Curse.anchoredPosition = at;
+            fly.Drop.Step(0f, 5f, .4f, dt);
+            float come = Mathf.Clamp01((fly.Age - T.GrabAt + .1f) / .1f);
+            if (come > 0f && !fly.Hand.gameObject.activeSelf) fly.Hand.gameObject.SetActive(true);
+            fly.Hand.anchoredPosition = title + new Vector2(60f, -10f) + new Vector2(90f, 260f) * ((1f - come) * (1f - come));
+            return;
+        }
+        float k = Mathf.Clamp01((fly.Age - T.CurseGoes) / T.CurseTime);
+        if (!fly.CurseBar.gameObject.activeSelf)
+        {
+            fly.Curse.gameObject.SetActive(false);
+            fly.CurseBar.gameObject.SetActive(true);
+        }
+        Shrink(fly.CurseBar, title, slot + Vector2.down * 27f, k * k);
+        fly.Hand.anchoredPosition = fly.CurseBar.anchoredPosition + new Vector2(60f * (1f - k * k), -10f);
+        if (fly.Landed) Trail(fly, fly.CurseBar, XpPurple, k);
+        if (k < 1f || !fly.Landed) return;
+        EndFlight();
+        Hop(fly.Slot);
+        _sinks[fly.Slot].Speed -= Kick(T.Sink, T.PowerHertz, T.PowerDamping) * Juice.Motion;
+        Say(fly.Slot, "card." + fly.Card, T.NameTime, false);
+        Sfx.Play(Sound.Thud, .3f, 1.4f);
+    }
+
+    // Also when the next card comes before this one has arrived.
+    private void EndFlight()
+    {
+        if (_flight == null) return;
+        _bodies[_flight.Slot].gameObject.SetActive(true);
+        _strips[_flight.Slot].gameObject.SetActive(true);
+        Destroy(_flight.Power.gameObject);
+        Destroy(_flight.Curse.gameObject);
+        Destroy(_flight.CurseBar.gameObject);
+        Destroy(_flight.Hand.gameObject);
+        _flight = null;
+    }
+
+    private static void Light(Image icon, bool on) => icon.color = on ? Color.white : Faint;
 
     // The key flies from the last enemy, which died under the pointer, to its place in the taskbar.
     internal static void KeyTaken()
@@ -293,19 +670,15 @@ public sealed class RunHud : MonoBehaviour
 
     private void ShowStatus()
     {
-        float at = IngameUIManager.Instance.BarEnd + 33f;
-        _shield.anchoredPosition = new Vector2(at, 29);
-        _key.anchoredPosition = new Vector2(at + 52, 29);
-        float cards = Mathf.Max(763f, at + 104f);
-        for (int i = 0; i < _cards.Count; i++) ((RectTransform)_cards[i].transform.parent).anchoredPosition = new Vector2(cards + i * 50, 29);
+        PlaceCards();
         if (_fly)
         {
             // Pops up, hangs a blink, then falls into its slot.
-            _flyAge += Time.unscaledDeltaTime;
+            _flyAge += Mathf.Min(Time.unscaledDeltaTime, .034f);
             float t = Mathf.Clamp01((_flyAge - .35f) / .42f), rise = 1f - Mathf.Pow(1f - Mathf.Clamp01(_flyAge / .18f), 3f);
             t *= t * t;
             Vector2 peak = _flyFrom + Vector2.up * 120f;
-            _fly.anchoredPosition = Vector2.Lerp(Vector2.Lerp(_flyFrom, peak, rise), Vector2.Lerp(peak, _key.anchoredPosition, t), t);
+            _fly.anchoredPosition = Vector2.Lerp(Vector2.Lerp(_flyFrom, peak, rise), Vector2.Lerp(peak, At(_key), t), t);
             _fly.localScale = Vector3.one * Mathf.Lerp(1f + .3f * Mathf.Sin(Mathf.Clamp01(_flyAge / .3f) * Mathf.PI), .45f, t);
             _fly.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(_flyAge * 20f) * 6f * (1f - t) * Juice.Motion);
             if (t >= 1f) { Destroy(_fly.gameObject); _fly = null; }
@@ -313,62 +686,42 @@ public sealed class RunHud : MonoBehaviour
         bool key = DungeonController.Instance.HasKey && !_fly, shield = RunProgress.ShieldReady;
         if (key && !_hadKey) _keyItem.Punch(7f);
         if (shield != _hadShield) _shieldItem.Punch(5f);
-        Light(_key, _keyIcon, _hadKey = key);
-        Light(_shield, _shieldIcon, _hadShield = shield);
+        bool changed = key != _hadKey || shield != _hadShield;
+        _hadKey = key;
+        Light(_shieldIcon, _hadShield = shield);
+        if (_keyIcon.enabled != key)
+        {
+            _keyIcon.enabled = key;
+            _noKey.gameObject.SetActive(!key);
+        }
+        if (changed) ShowStates();
     }
 
-    private static readonly Vector2 Home = new(-290, 152);
+    private static readonly Vector2 Home = new(-290, 190);
     private CanvasGroup _lineFade;
     private TMP_Text _bossGoal;
-    private float _virusShown = -1f;
-    private Spring _virusSpring;
 
     private void Update()
     {
-        int mask = RunProgress.CardMask;
         ShowStatus();
-        ShowLie();
-        FlyCard();
-        if (mask != _shown || _spoken != Localization.Language)
-        {
-            _shown = mask;
-            _spoken = Localization.Language;
-            int slot = 0;
-            foreach (RunProgress.Permission card in System.Enum.GetValues(typeof(RunProgress.Permission)))
-            {
-                // The shield has a slot of its own.
-                if (!RunProgress.Has(card) || card == RunProgress.Permission.Shield) continue;
-                _cards[slot].sprite = VirusArt.Get("card_" + card);
-                _cards[slot].enabled = _cards[slot].sprite;
-                _cards[slot++].transform.parent.gameObject.SetActive(true);
-            }
-            for (; slot < _cards.Count; slot++) _cards[slot].transform.parent.gameObject.SetActive(false);
-            _share.text = Localization.Format("hud.percent", RunProgress.VirusShare());
-            _map.Relabel();
-        }
-        // The last guardian is gone: so is she. The bar runs empty behind the window.
-        bool won = GameManager.Instance.CurrentState == GameState.LevelEnd && VirusTuning.LevelIndex + 1 >= ScenesManager.LevelCount;
-        float level = won ? 0f : RunProgress.VirusShare() / 20f;
-        if (won != _won) { _won = won; _share.text = Localization.Format("hud.percent", won ? 0 : RunProgress.VirusShare()); }
-        // One block is a fifth of the computer.
-        _virusShown = _virusShown < 0f ? level : _virusSpring.Step(level, 4f, .45f, Time.unscaledDeltaTime);
-        if (_virusShown == level) _virusSpring.Value = level;
-        for (int i = 0; i < _segments.Length; i++)
-        {
-            _segments[i].sizeDelta = new Vector2(32f * Mathf.Clamp01(_virusShown - i), 32);
-            _segments[i].gameObject.SetActive(_virusShown > i + .05f);
-        }
+        if (RunProgress.CardMask != _shown || _spoken != Localization.Language) ShowCards();
+        MoveFlight();
+        MoveHops();
+        MoveBeats();
+        MoveTags();
 
         var boss = BossEnemy.Current;
         bool playing = GameManager.Instance.CurrentState == GameState.Gameplay && !RunProgress.Choosing;
+        // The offer needs the whole screen. The map catches up when it is back.
+        if (_map.gameObject.activeSelf == RunProgress.Choosing) _map.gameObject.SetActive(!RunProgress.Choosing);
         MoveBoss(boss, playing);
 
         if (!_line.gameObject.activeSelf) return;
-        _lineAge += Time.unscaledDeltaTime;
+        _lineAge += Mathf.Min(Time.unscaledDeltaTime, .034f);
         if (Time.unscaledTime >= _lineUntil || !playing) { _line.gameObject.SetActive(false); return; }
         // Slides in with one overshoot, and the face hops a few steps while it talks.
         float t = Mathf.Clamp01(_lineAge / .28f), left = 1f - t;
-        _line.anchoredPosition = Home + Vector2.down * (190 * left * left * (1f - 2.6f * t));
+        _line.anchoredPosition = Home + Vector2.down * (214 * left * left * (1f - 2.6f * t));
         _face.rectTransform.anchoredPosition = new Vector2(-198, 8 + (_lineAge < 1.4f ? Mathf.Floor(Mathf.Repeat(_lineAge * 7f, 2f)) * 5f : 0f));
         // Never hides the fight: fades when the pointer or a bullet comes near.
         float fade = Busy() ? .35f : 1f;

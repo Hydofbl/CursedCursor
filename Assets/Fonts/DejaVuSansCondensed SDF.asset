@@ -3447,8 +3447,8 @@ MonoBehaviour:
   fontWeights: []
   normalStyle: 0
   normalSpacingOffset: 0
-  boldStyle: 0.75
-  boldSpacing: 7
+  boldStyle: 0
+  boldSpacing: 0
   italicStyle: 35
   tabSize: 10
   m_fontInfo:
@@ -3509,7 +3509,7 @@ Material:
     m_Floats:
     - _ColorMask: 15
     - _CullMode: 0
-    - _FaceDilate: 0.12
+    - _FaceDilate: 0
     - _GradientScale: 8
     - _MaskSoftnessX: 0
     - _MaskSoftnessY: 0
@@ -3518,7 +3518,7 @@ Material:
     - _PerspectiveFilter: 0.875
     - _ScaleRatioA: 0.875
     - _ScaleRatioB: 1
-    - _ScaleRatioC: 0.6059375
+    - _ScaleRatioC: 0.7109375
     - _ScaleX: 1
     - _ScaleY: 1
     - _ShaderFlags: 0

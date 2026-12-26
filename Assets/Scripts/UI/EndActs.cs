@@ -8,6 +8,8 @@ using UnityEngine.UI;
 // Won: the virus is not deleted, she takes her own picture and leaves. The buttons work from the start.
 public sealed class EndActs : MonoBehaviour
 {
+    // Seconds until the last window has counted its coins, and from then until she takes her picture.
+    private const float NumbersDone = .56f, LookTime = 1.5f;
     private RectTransform _hand;
     private Image _handView;
     private bool _skip;
@@ -24,7 +26,7 @@ public sealed class EndActs : MonoBehaviour
     private void Awake()
     {
         _skip = Juice.Motion <= 0f;
-        _handView = UiKit.Picture(transform, "Hand", 1200, 0, 170, 170, VirusArt.Get("hansette_hand_r"));
+        _handView = UiKit.Picture(transform, "Hand", 1200, 0, 100, 100, DesktopHand.Art("arrow"));
         _hand = _handView.rectTransform;
         _hand.gameObject.SetActive(false);
     }
@@ -48,8 +50,8 @@ public sealed class EndActs : MonoBehaviour
 
     private void Fist(bool closed)
     {
-        _handView.sprite = VirusArt.Get(closed ? "hansette_hand_grab_r" : "hansette_hand_r");
-        if (!_skip) Sfx.Play(closed ? Sound.Thud : Sound.Tick, .3f, closed ? 1.5f : .8f, 0f, true);
+        _handView.sprite = DesktopHand.Art(closed ? "move" : "arrow");
+        if (!_skip) Sfx.Play(Sound.Tick, .3f, closed ? 1.3f : .8f, 0f, true);
     }
 
     // Pulls at something and comes back to where it was.
@@ -88,8 +90,9 @@ public sealed class EndActs : MonoBehaviour
             cards[i].localRotation = Quaternion.identity;
             Springy.Add(cards[i], 0f).Knock(1.6f);
         }
-        void Count(int taken) => count.text = "<b>" + Localization.Format("gameover.cards", taken) + "</b>";
-        Count(0);
+        void Count(int taken) => count.text = Localization.Format("gameover.cards", taken);
+        // Without cards the window has its own sentence there.
+        if (cards.Count > 0) Count(0);
         yield return Hold(.4f);
         _hand.gameObject.SetActive(true);
         _hand.SetAsLastSibling();
@@ -145,7 +148,7 @@ public sealed class EndActs : MonoBehaviour
         void Fill(int share)
         {
             bar.sizeDelta = new Vector2(full * share / 100f, bar.sizeDelta.y);
-            percent.text = "<b>" + Localization.Format("hud.percent", share) + "</b>";
+            percent.text = Localization.Format("hud.percent", share);
         }
         foreach (int share in new[] { 0, 41, 86, 99 })
         {
@@ -153,21 +156,23 @@ public sealed class EndActs : MonoBehaviour
             if (!_skip) Sfx.Play(Sound.Tick, .3f, .8f + share * .004f);
             yield return Hold(.119f);
         }
-        yield return Hold(.952f);
-        var grip = new Vector2(120f, -40f);
+        // First the numbers, and time to read them. They stand to the right, so she leaves to the left.
+        yield return Hold(NumbersDone + LookTime - .476f);
+        var grip = new Vector2(-120f, -40f);
+        _hand.anchoredPosition = new Vector2(-1200f, photo.y - 120f);
         _hand.gameObject.SetActive(true);
         face.SetAsLastSibling();
         _hand.SetAsLastSibling();
         yield return Walk(photo + grip, 6);
         Fist(true);
-        yield return Tug(2, 16f, face);
+        yield return Tug(2, -16f, face);
         // Out of the frame, over the window and off the screen.
-        yield return Walk(new Vector2(1240f, photo.y + grip.y - 30f), 6, face, grip);
+        yield return Walk(new Vector2(-1240f, photo.y + grip.y - 30f), 6, face, grip);
         face.gameObject.SetActive(false);
         _hand.gameObject.SetActive(false);
         yield return Hold(.2f);
         Fill(100);
-        caption.text = "<b>" + Localization.Get("result.last") + "</b>";
+        caption.text = Localization.Get("result.last");
         if (!_skip) Sfx.Play(Sound.Bought, .35f, 1.2f);
         yield return Hold(.476f);
         var art = Resources.Load<RecoveryArt>("RecoveryArt");

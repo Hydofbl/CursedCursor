@@ -23,13 +23,13 @@ public sealed class RoomMap : MonoBehaviour
         window.anchorMin = window.anchorMax = Vector2.one;
         UiKit.Window(window, "Window", 0, 0, 274, 214, UiKit.LevelFrame, .36f, Night);
         var map = window.gameObject.AddComponent<RoomMap>();
-        map._title = UiKit.Label(window, font, "", 0, 85, 236, 38, 26, UiKit.LevelTitle, TextAlignmentOptions.Left);
+        map._title = UiKit.Title(window, font, "", 0, 85, 236, 38, 26, UiKit.LevelTitle, TextAlignmentOptions.Left);
         map._grid = UiKit.Box(window, "Rooms", 0, -20, 0, 0, Color.clear);
         map._item = Juice.Add(window, 0f, 0f);
         return map;
     }
 
-    internal void Relabel() => _title.text = "<b>" + Localization.Get("hud.map") + "</b>";
+    internal void Relabel() => _title.text = Localization.Get("hud.map");
 
     private void Update()
     {
@@ -46,6 +46,8 @@ public sealed class RoomMap : MonoBehaviour
         Draw(dungeon);
     }
 
+    private const float CellW = 56f, CellH = 40f, PitchX = 64f, PitchY = 48f;
+
     private void Draw(DungeonController dungeon)
     {
         foreach (var old in _drawn) Destroy(old);
@@ -61,8 +63,8 @@ public sealed class RoomMap : MonoBehaviour
             low = Mathf.Min(low, room.Y); high = Mathf.Max(high, room.Y);
         }
         // Shrinks for large levels, never grows past the drawn size.
-        float scale = Mathf.Min(1f, Mathf.Min(244f / ((right - left) * 54 + 52), 150f / ((high - low) * 42 + 40)));
-        Vector2 At(Room room) => new Vector2((room.X - (left + right) * .5f) * 54, (room.Y - (low + high) * .5f) * 42) * scale;
+        float scale = Mathf.Min(1f, Mathf.Min(250f / ((right - left) * PitchX + CellW + 4f), 154f / ((high - low) * PitchY + CellH + 4f)));
+        Vector2 At(Room room) => new Vector2((room.X - (left + right) * .5f) * PitchX, (room.Y - (low + high) * .5f) * PitchY) * scale;
 
         foreach (var room in known)
             foreach (var door in room.DoorList)
@@ -77,11 +79,11 @@ public sealed class RoomMap : MonoBehaviour
             string icon = current ? "cursor" : been ? null : RoleIcon(room, dungeon.HasKey);
             Color rim = current ? UiKit.Ring : been ? BeenRim : RoleColor(room.Role);
             Vector2 at = At(room);
-            var cell = UiKit.Round(_grid, "Room", at.x, at.y, 46 * scale, 34 * scale, 5 * scale, rim);
-            UiKit.Round(cell, "Fill", 0, 0, 46 * scale - 6, 34 * scale - 6, 3 * scale, current ? Color.white : been ? Been : Night);
+            var cell = UiKit.Round(_grid, "Room", at.x, at.y, CellW * scale, CellH * scale, 6 * scale, rim);
+            UiKit.Round(cell, "Fill", 0, 0, CellW * scale - 6, CellH * scale - 6, 3 * scale, current ? Color.white : been ? Been : Night);
             Keep(cell);
             var sprite = icon == "cursor" ? VirusArt.I.Pointer : icon == null ? null : VirusArt.Get(icon);
-            if (sprite) UiKit.Picture(cell, "Icon", 0, 0, 30 * scale, 30 * scale, sprite);
+            if (sprite) UiKit.Picture(cell, "Icon", 0, 0, 36 * scale, 36 * scale, sprite);
         }
     }
 

@@ -10,6 +10,16 @@ Yalnızca Ada'nın oturumları buraya yazılır (`/wrap-up`). En yeni en üstte,
 - Sıradaki:
 -->
 
+## 2026-12-26 — UI, Polish ve sanat turunun kapanışı (Claude ile)
+- Yapıldı: Windows açılış ekranı ekip oylamasıyla yenilendi (Hansette maskenin ardından bakıyor, mor blok mavileri yiyor, harfler masaüstüne dökülüyor). Kart seçimi XP pencereleriyle baştan yazıldı. HUD, duraklat, seviye sonu ve yenilgi ekranları yenilendi. Masaüstünde pencereler tek tek kapanıyor ve birikiyor. Dövüş efektleri, kalıntılar ve patron ölümü eklendi.
+- Düzeltilen hatalar: can çubuğunun boş kısmı beyazdı, kaybedilen can görünmüyordu · kırmızı hasar kenarı geniş ekranda kesiliyordu · ilk kart Geri Al olunca "Henüz kartın yok" yazısı kalıyordu · görüntü alma aracı projenin vSync ayarını kapalı bırakıyordu, ayar 1'e döndü.
+- Onay: art director, konsept, UI/UX, grafik, his ve video GEÇTİ. Son HUD düzeltmesinin karesi çekilmedi, koddan bakıldı.
+- Test: EditMode 9/9, console'da hata yok. Kayıt eski haline getirildi, oto oyuncu kapalı.
+- `_ToDelete/`'e taşınanlar: CleanTruck.cs, _level_copy.unity, Yeni_eski_tur2–4, block_frame eskileri.
+- Durum değişimi: J-261225-oyun-testi ve 2026-12-26-abart: sürüyor → bitti, Ada'nın oyun testini bekliyor.
+- Takıldı / karar bekleyen: açık tasarım kararları Oğuzhan'da, teknik işler Hidayet'te.
+- Sıradaki: [Hidayet'in listesi](../jobs/2026-12-26-devir-hidayet.md) · [Oğuzhan'ın listesi](../jobs/2026-12-26-devir-oguzhan.md).
+
 ## 2026-12-25 — Kapanış (commit metni)
 - Yapıldı: oturum kapatıldı, GitHub Desktop için commit metni hazırlandı. Kod değişmedi.
 - Durum değişimi: yok.

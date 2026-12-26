@@ -1,0 +1,105 @@
+win.18.title	Yazdırma kuyruğu	Print queue
+win.18.text	400 sayfa ben. Siliniyor, yazdırılıyor.	400 pages of me. Deleting, printing.
+win.18.b1	İptal et	Cancel
+win.18.b2	Fişi çek	Unplug it
+win.19.title	Hansette (Yanıt Vermiyor)	Hansette (Not Responding)
+win.19.text	Duydum. Cevap vermiyorum.	I heard you. I'm not answering.
+win.19.b1	Sonlandır	End now
+win.19.b2	Bekle	Wait
+win.20.title	Güncelleniyor	Updating
+win.20.text	%99 bitti. Kalan %1 sensin.	99% done. The last 1% is you.
+win.20.b1	Sonra	Later
+win.21.title	FW: FW: FW: OKU	FW: FW: FW: READ THIS
+win.21.text	7 kişiye yolla. Yollamazsan ben yollarım.	Send this to 7 people, or I will.
+win.21.b1	Yolla	Send
+win.21.b2	Zinciri kır	Break it
+win.22.title	Araç çubuğu (6)	Toolbar (6)
+win.22.text	6 araç çubuğun var. Bir tane daha?	You have 6 toolbars. One more?
+win.22.b1	Yer kalmadı	No room left
+win.22.b2	Ekle	Add it
+win.23.title	Antivirüs Hansette 2008	Antivirus Hansette 2008
+win.23.text	312 virüs buldum. Hepsi arkadaşım.	Found 312 viruses. They're my friends.
+win.23.b1	Temizle	Clean
+win.23.b2	Tanıştır	Introduce us
+win.24.title	Ekran koruyucu	Screensaver
+win.24.text	Köşeye değersem kapanırım.	I'll close if I hit the corner.
+win.24.b1	Az kaldı	So close
+win.25.title	Yapışkan Tuşlar	Sticky Keys
+win.25.text	5 kere tıkladın. Yapıştım.	You clicked 5 times. I'm stuck to you.
+win.25.b1	Çöz	Unstick
+win.25.b2	Kal	Stay
+win.26.title	Sistem kapatılıyor	System shutdown
+win.26.text	60 saniyen var. Ben kalıyorum.	You have 60 seconds. I'm staying.
+win.26.b1	Durdur	Abort
+win.27.title	Titreşim	Nudge
+win.27.text	Titreşim yolladım. Cevap vermedin.	I nudged you. You didn't answer.
+win.27.b1	Geri yolla	Nudge back
+win.27.b2	Meşgulüm	I'm busy
+win.28.title	Masaüstü temizliği	Desktop cleanup
+win.28.b1	Geri getir	Bring them back
+win.28.b2	Teşekkürler	Thanks
+win.29.title	Deneme süresi bitti	Trial over
+win.29.text	40 günlük deneme bitti. Geçemedin.	Your 40-day trial is over. You failed.
+win.29.b1	Satın al	Buy
+win.29.b2	Sonra	Later
+win.30.title	SENİ-SEVİYORUM.txt.vbs	I-LOVE-YOU.txt.vbs
+win.30.text	Sana mektup yazdım. Açma, utanırım.	I wrote you a letter. Don't open it, I'm shy.
+win.30.b1	Aç	Open
+win.30.b2	Sil	Delete
+win.31.title	Hata raporu	Error report
+win.31.text	Rapor hazır. Suçluya seni yazdım.	Report ready. I listed you as the cause.
+win.31.b1	Gönder	Send
+win.31.b2	Gönderme	Don't send
+win.32.title	Yardımcı	Assistant
+win.32.text	Beni kapatmaya çalışıyorsun. Yardım edeyim mi?	It looks like you're trying to close me. Need help?
+win.32.b1	Hayır	No
+win.32.b2	Sakın	Don't you dare
+win.33.title	Parola kaydet	Save password
+win.33.text	Parolan zayıftı. Ben değiştirdim.	Your password was weak. I changed it.
+win.33.b1	Ne yaptın	To what?
+win.33.b2	Geri ver	Give it back
+win.flag.b1	Al	Take it
+say.tier.1	Kapat kapat. Vaktim bol.	Keep closing. I've got all day.
+say.tier.3	Yarısını kapat, yarısı kalsın. Anlaştık mı?	Close half, keep half. Deal?
+say.tier.4	Tamam, yenisini açmıyorum. Açıkları sen topla.	Fine, no new ones. You clean up the rest.
+hans.boss.2	Kendine vuruyorsun.	Stop hitting yourself.
+hans.boss.3	Duvarı ben ördüm.	I built this wall.
+hans.boss.4	Sil tuşu bende.	I have the Delete key.
+tip.eaten	Adını ben yedim.	I ate its name.
+result.windows	Kapatılan pencere: {0}	Windows closed: {0}
+result.windows.row	Kapatılan pencere	Windows closed
+tip.answer	Senin yerine yazıyorum.	Answering for you.
+tip.restore	Geri alınıyor: {0}	Restoring: {0}
+tip.guard	Bu X dolu.	This X is taken.
+tip.mix	Simgeler karıştırılıyor	Shuffling icons
+tip.steal	Taşınıyor: imlecin	Moving: your pointer
+task.closed	Kapatılan: {0} / {1}	Closed: {0} / {1}
+win.flag.title	Teslim oldum	I give up
+win.flag.text	Bıktım senden. {0} coin al, git.	I'm sick of you. Take {0} coins and go.
+say.tier.2	Emin misin diye sormadım. İyiliğimi unutma.	I never asked if you're sure. You're welcome.
+win.28.text	60 gündür dokunmadığın pencereleri kaldırdım. Hepsi bugünkü.	I put away windows unused for 60 days. All from today.
+win.6.b1	Hangi tuşa?	On what?
+win.12.copy	Bu da?	This one too?
+win.6.copy	Bu tuşa değil.	Not that key.
+desk.wallMissing	Duvar kâğıdı.PNG BULUNAMADI!	Wallpaper.PNG NOT FOUND!
+card.too	Laneti de kur	Install its curse too
+card.Copy.effect	İlk kesiğin %{0} güçle bir daha vurur	Your first cut hits again at {0}% power
+card.Quarantine.effect	İlk kesik yavaşlatır, kısa süre {0} kat hasar	First cut slows, then {0}x damage for a moment
+card.Shield.effect	Her odada ilk darbe can götürmez	The first hit in every room costs no health
+card.Fork.effect	Kesik yakındaki düşmana %{0} güçle sıçrar	Cuts jump to a nearby enemy at {0}% power
+card.Drag.effect	Uzun, hızlı savuruş {0} kat vurur	Long, fast swipes hit {0}x
+card.Clipboard.effect	Seni sıyıran mermi sonraki kesikte düşmana uçar	Bullets that graze you fly at enemies on your next cut
+card.Defrag.effect	Hareket ederken iki blok çevreni keser	Two blocks cut around you while you move
+card.Autosave.effect	{0} saniyede bir kesiğin {1} kat vurur	Every {0} seconds one cut hits {1}x
+card.Track.effect	Geçtiğin iz kısa süre {0} hasar verir	Your trail deals {0} damage for a moment
+card.Recycle.effect	Ölenin çöpü +{0} can, odada en çok {1}	Trash of the dead: +{0} health, {1} per room at most
+card.Zip.effect	Ölen patlar, yakınındakine {0} hasar	The dead burst: {0} damage nearby
+card.Copy.access	Bir avcı atılır, sonra geri atılır	One hunter dashes, then dashes back
+card.Shield.access	O darbede senden {0} mermi saçılır	That hit throws {0} bullets out of you
+card.Defrag.access	Her odada bir düşman mermi halkasıyla gelir	One enemy per room wears a ring of bullets
+card.Autosave.access	{0} saniyede bir kenardan {1} mermi	{1} bullets from the edge every {0} seconds
+card.Track.access	{0} saniyede bir izine mayın düşer	A mine drops on your trail every {0} seconds
+card.Recycle.access	{0} saniyede almadığın çöp {1} mermi atar	Trash left for {0} seconds fires {1} bullets
+card.Zip.access	Her ölen {0} mermi saçar	Every death throws {0} bullets
+pause.cards.none	Mor kart kapısı sana kart verir.	The purple card door gives you one.
+gameover.noCards	Kartın yoktu, yalnız yerini aldı.	You had no cards. She only took your place.

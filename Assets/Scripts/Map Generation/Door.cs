@@ -62,7 +62,7 @@ public class Door : MonoBehaviour
         _leafAge = 0f;
         _leaf.enabled = true;
         _spriteRenderer.enabled = false;
-        Fx.Shards(_spriteRenderer.bounds.center, new Color32(96, 150, 34, 255), opens ? 7 : 3, Vector2.zero, 3.5f);
+        Fx.Leaves(_spriteRenderer.bounds.center, opens ? 7 : 3, 3.5f, .4f);
         ShowLeaf();
     }
 
@@ -97,8 +97,37 @@ public class Door : MonoBehaviour
         _spriteRenderer.enabled = !IsOpen;
     }
 
+    // Where its sign hangs, for things that fly into it.
+    internal Vector2 Badge => _marker ? _marker.transform.position : transform.position;
+
+    // Something was thrown in.
+    internal void Bump()
+    {
+        // Its sign was still on the way. It comes with the first one.
+        if (_signAt > 0f && Time.time >= _signFrom) _signAt = Time.time;
+        if (_item != null) _item.Punch(5f);
+        Fx.Leaves(_spriteRenderer.bounds.center, 2, 3f, .4f);
+        Sfx.Play(Sound.Pop, .15f, 1.5f, 0f, true);
+    }
+
+    // The pointer goes through: the hedge loses leaves and the sign gives way.
+    internal void Pass()
+    {
+        Fx.Leaves(_spriteRenderer.bounds.center, 8, 6f, .5f);
+        if (!_marker) return;
+        _marker.gameObject.SetActive(true);
+        _item.Punch(-9f);
+        _passed = Time.time + .3f;
+    }
+
+    private float _passed;
+    private bool _near;
+    private float _opensAt;
+    internal void OpenIn(float seconds) => _opensAt = Time.time + seconds;
+
     public void SetDoorStatus(bool status)
     {
+        _opensAt = 0f;
         bool showMarker = status && HasNextRoom && ConnectedRoom;
         bool locked = showMarker && ConnectedRoom.Role == RoomRole.Guardian && !DungeonController.Instance.HasKey;
         bool was = IsOpen;
@@ -121,23 +150,51 @@ public class Door : MonoBehaviour
         else if (_marker) ShadowEffects.MarkDoor(_marker, false);
         // One sign after the other: the door beside the pointer first.
         _signAt = 0f;
+        if (showMarker && Time.time < _signFrom)
+        {
+            _signAt = _signFrom;
+            _marker.gameObject.SetActive(false);
+            return;
+        }
         if (!showMarker || Juice.Motion <= 0f || !CursorManager.Instance || Vector2.Distance(CursorManager.Instance.transform.position, transform.position) < 5f) return;
         _signAt = Time.time + .119f;
         _marker.gameObject.SetActive(false);
     }
 
-    private float _signAt;
+    private float _signAt, _signFrom;
+
+    // Something else is still read at this place. The door opens as always, only its sign waits.
+    internal void KeepSign(float seconds)
+    {
+        _signFrom = Time.time + seconds;
+        if (!_marker || !_marker.gameObject.activeSelf && _signAt <= 0f) return;
+        _signAt = _signFrom;
+        _marker.gameObject.SetActive(false);
+    }
 
     private void Update()
     {
         if (_leaf && _leaf.enabled) ShowLeaf();
+        if (_opensAt > 0f && Time.time >= _opensAt)
+        {
+            SetDoorStatus(true);
+            if (IsOpen) Sfx.Play(Sound.Door, .7f);
+        }
         if (_signAt > 0f && Time.time >= _signAt)
         {
             _signAt = 0f;
             _marker.gameObject.SetActive(true);
             _item.Punch(6f);
         }
+        if (_passed > 0f && Time.time > _passed)
+        {
+            _passed = 0f;
+            if (!IsOpen) _marker.gameObject.SetActive(false);
+        }
         if (!IsOpen || !CursorManager.Instance) return;
+        bool near = _marker && _marker.gameObject.activeSelf && Vector2.Distance(CursorManager.Instance.transform.position, _marker.transform.position) < 1.2f;
+        if (near && !_near) _item.Punch(4f);
+        _near = near;
         if (Armed || DungeonController.Instance.InTransition || Time.time - _openedAt < .1f) return;
         // Physics must have let go of the pointer as well, or coming back is no new entry and the door stays dead.
         var cursor = CursorManager.Instance;
@@ -154,7 +211,9 @@ public class Door : MonoBehaviour
     {
         if (!_marker)
         {
-            _marker = Piece("Route badge", transform, "badge_plate", 7, inward * .65f);
+            _marker = Piece("Route badge", transform, "badge_plate", 7,
+                // The bar of the HUD covers the lower edge of the room.
+                inward * (type == DoorType.bottom ? .82f : .65f));
             _rim = Piece("Rim", _marker.transform, "badge_rim", 8, Vector2.zero);
             _glyph = Piece("Icon", _marker.transform, "", 9, Vector2.zero);
             _glyph.transform.localScale = Vector3.one * .7f;
@@ -179,11 +238,11 @@ public class Door : MonoBehaviour
         _rim.color = way ? RoomMap.RoleColor(RoomRole.Guardian) : been ? BeenRim : RoomMap.RoleColor(ConnectedRoom.Role);
         _glyph.sprite = VirusArt.Get(icon);
         _glyph.transform.localRotation = Quaternion.Euler(0f, 0f, been ? Vector2.SignedAngle(Vector2.up, -inward) : 0f);
-        _label.text = "<b>" + Localization.Get(way ? "door.guardian" : been ? "door.back" : ConnectedRoom.Role switch
+        _label.text = Localization.Get(way ? "door.guardian" : been ? "door.back" : ConnectedRoom.Role switch
         {
             RoomRole.Key => "door.key", RoomRole.File => "door.file", RoomRole.Card => "door.card", RoomRole.Risk => "door.coins",
             RoomRole.Guardian => locked ? "door.locked" : "door.guardian", _ => "door.fight"
-        }) + "</b>";
+        });
         _item.Punch(4f);
         bool shadowRoute = ConnectedRoom.Role == RoomRole.File || ConnectedRoom.Role == RoomRole.Guardian;
         ShadowEffects.MarkDoor(_marker, shadowRoute && DungeonController.Instance.ShadowActive);

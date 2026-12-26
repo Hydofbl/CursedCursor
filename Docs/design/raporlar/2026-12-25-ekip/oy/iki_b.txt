@@ -1,0 +1,33 @@
+1=b
+2=a
+3=a
+4=b
+5=b
+6=a
+7=c
+8=a
+9=c
+10=a
+11=b
+12=a
+13=a
+14=a
+15=c
+16=c
+17=b
+18=a
+19=b
+20=b
+21=a
+22=a
+23=a
+24=a
+25=b
+YENI=N1,N8,N5
+ITIRAZ K12: Temiz kalacaklar listesine nesnelerin beyaz kenarı da girsin; denememde kenara gren binince kirlendi, kenar altta ayrı ve ham çizilmeli.
+ITIRAZ K16: Çubuk %100 dolarsa para verilmesin, yalnız "Kuruldu." yazsın; yoksa kaybetmek de ödül olur ve kesmenin amacı yine kaybolur.
+GEREKCE 1: Çit Ada'nın kendi çizimi, zemine oturuyor ve bölümle zaten bozuluyor; böylece pencere her zaman kırılır, çit hiç kırılmaz.
+GEREKCE 7: Ada "bakmam gerekiyor" dedi; canı baktığı yere, kılıcın altına getiren tek seçenek bu.
+GEREKCE 11: Kendi önerim a idi, ama Ada laneti 30-40 dakika fark etmedi; gücün üstüne sonradan açılan ve X'i olmayan pencere kaçırılamaz.
+GEREKCE 19: Beş zeminde denedim, beyaz NOT FOUND üstünde bile uç okunuyor; kenarsız seçenek 4. bölümde denenmedi.
+GEREKCE 24: Ada'nın okuyamadan kaybettiği esprileri geri getiren tek seçenek bu.

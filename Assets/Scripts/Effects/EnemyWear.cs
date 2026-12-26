@@ -14,13 +14,20 @@ public sealed class EnemyWear : MonoBehaviour
         public float Swing, Lag, Stretch, Reach;
         // Moves with the swinging front part. Spins: turned by the owner.
         public bool Carried, Spins, Sided;
+        // Drawn larger and turned, around its own middle. Halo: width of a thicker white line, in units.
+        public float Size = 1f, Tilt, Halo;
+        public Color Tone = Color.white;
     }
 
     private sealed class Layer
     {
         public Part Part;
         public SpriteRenderer View, Rim;
+        public SpriteRenderer[] Halo;
+        public string File;
+        public bool Clean;
         public Spring Turn, X, Y;
+        public int Seed;
     }
 
     private static Part P(string file, string when, int order, float x, float y, float px, float py, float swing) =>
@@ -33,7 +40,26 @@ public sealed class EnemyWear : MonoBehaviour
         Boss(name + "_L1_trail", 1, 0f, 0f, 2f, .09f), Boss(name + "_L2_head", 2, -.4f, .5f, 5f, .05f),
         Boss(name + "_L3_window", 3, 0f, 0f, 0f, 0f), Boss(name + "_L4_sign", 4, .5f, -1.4f, 3f, -.02f)
     };
-    private static Part[] Shadow(string name) => new[] { Boss(name + "_L1_splinters", 1, 0f, 0f, 9f, .12f), Boss(name + "_L2_body", 2, 0f, 1f, 4f, 0f) };
+    // The second form has come apart: the windows further from each other, the sign larger and falling, the head sunk between them.
+    private static Part[] Torn(string name)
+    {
+        var parts = Error(name);
+        // The two piles stand .74 and .53 apart in the drawing.
+        parts[0].At = new Vector2(-.74f, .53f) * .6f;
+        parts[1].At = new Vector2(.05f, -.6f);
+        var middle = new Vector2(.51f, -.62f);
+        parts[3].Size = 1.35f;
+        parts[3].Tilt = -18f;
+        parts[3].At = middle - (Vector2)(Quaternion.Euler(0f, 0f, parts[3].Tilt) * middle) * parts[3].Size;
+        return parts;
+    }
+    // Darker than any floor, with a line of eight pixels around it.
+    private static Part[] Shadow(string name)
+    {
+        var parts = new[] { Boss(name + "_L1_splinters", 1, 0f, 0f, 9f, .12f), Boss(name + "_L2_body", 2, 0f, 1f, 4f, 0f) };
+        foreach (var part in parts) { part.Halo = .074f; part.Tone = new Color(.5f, .45f, .55f); }
+        return parts;
+    }
     private static Part[] Wall(string name) => new[]
     {
         Boss(name + "_L1_flames", 1, 0f, -.2f, 3f, .03f, .1f), Boss(name + "_L2_wall", 2, 0f, 0f, 0f, 0f), Boss(name + "_L3_hedge", 3, 0f, .2f, 3f, .02f)
@@ -71,7 +97,7 @@ public sealed class EnemyWear : MonoBehaviour
             new Part { File = "enemy_lock_key", When = "open", Order = 3, At = new Vector2(-.189f, -1.194f), Carried = true, Spins = true },
             new Part { File = "enemy_lock_key_warn", When = "warn", Order = 3, At = new Vector2(-.189f, -1.194f), Carried = true, Spins = true }
         },
-        ["boss_error"] = Error("boss_error"), ["boss_error_2"] = Error("boss_error_2"), ["boss_error_3"] = Error("boss_error_3"),
+        ["boss_error"] = Error("boss_error"), ["boss_error_2"] = Torn("boss_error_2"), ["boss_error_3"] = Error("boss_error_3"),
         ["boss_shadow"] = Shadow("boss_shadow"), ["boss_shadow_hot"] = Shadow("boss_shadow_hot"),
         ["boss_firewall"] = Wall("boss_firewall"), ["boss_firewall_2"] = Wall("boss_firewall_2")
     };
@@ -119,6 +145,48 @@ public sealed class EnemyWear : MonoBehaviour
     // The head slides, the object stays. World units.
     internal float Slide;
 
+    // ------------------------------------------------ the same wear as on the heads
+
+    private static readonly int LevelId = Shader.PropertyToID("_Level"), GrainId = Shader.PropertyToID("_Grain"), PatchId = Shader.PropertyToID("_Patch"),
+        SeedId = Shader.PropertyToID("_Seed"), MaskId = Shader.PropertyToID("_WearMask");
+    // Still grain of levels 1 to 4, measured on the heads.
+    private static readonly float[] Grains = { 0f, .06f, .035f, .04f };
+    private static Material _worn;
+    private static MaterialPropertyBlock _block;
+    private int _level, _patch;
+    // The head flashes, and everything on it.
+    internal bool White;
+
+    // level: the drawing the head shows now. patch: how many pieces of its face are gone.
+    internal void Break(int level, int patch)
+    {
+        if (_level == level && _patch == patch) return;
+        _level = level;
+        _patch = patch;
+        if (_layers != null) foreach (var layer in _layers) Wear(layer);
+    }
+
+    private void Wear(Layer layer)
+    {
+        if (!_worn)
+        {
+            var shader = Resources.Load<Shader>("Wear");
+            if (!shader) return;
+            _worn = new Material(shader) { hideFlags = HideFlags.DontSave };
+        }
+        _block ??= new MaterialPropertyBlock();
+        _block.Clear();
+        _block.SetFloat(LevelId, _level);
+        _block.SetFloat(GrainId, layer.Clean ? 0f : Grains[VirusTuning.LevelIndex]);
+        _block.SetFloat(PatchId, _patch);
+        _block.SetFloat(SeedId, layer.Seed);
+        var mask = VirusArt.Get(Masks[layer.Seed % Masks.Length]);
+        if (mask) _block.SetTexture(MaskId, mask.texture);
+        layer.View.SetPropertyBlock(_block);
+    }
+
+    private static readonly string[] Masks = { "wear_mask_1", "wear_mask_2", "wear_mask_3", "wear_mask_4" };
+
     internal static EnemyWear Attach(SpriteRenderer head)
     {
         var wear = head.gameObject.AddComponent<EnemyWear>();
@@ -148,13 +216,21 @@ public sealed class EnemyWear : MonoBehaviour
             _made[set] = _layers = new List<Layer>();
             foreach (var part in Sets[set])
             {
-                var layer = new Layer { Part = part, View = Make(part.File, part.Order) };
+                // The last level has its own drawings in large pixels. They are clean already.
+                bool pixels = VirusTuning.LevelIndex == 3 && VirusArt.Get(part.File + "_px");
+                string file = pixels ? part.File + "_px" : part.File;
+                var layer = new Layer { Part = part, File = file, Clean = pixels, View = Make(file, part.Order), Seed = Random.Range(0, 64) };
                 // All white rims lie behind all parts, so no line shows between two of them.
-                if (VirusTuning.LevelIndex > 0 && VirusArt.Get(part.File + "_r")) layer.Rim = Make(part.File + "_r", part.Order - 10);
+                if (VirusTuning.LevelIndex > 0 && VirusArt.Get(file + "_r")) layer.Rim = Make(file + "_r", part.Order - 10);
+                if (part.Halo > 0f && EnemyVisual.Solid) layer.Halo = Around(layer);
                 _layers.Add(layer);
             }
         }
-        foreach (var layer in _layers) SetVisible(layer, Worn(layer.Part));
+        foreach (var layer in _layers)
+        {
+            Wear(layer);
+            SetVisible(layer, Worn(layer.Part));
+        }
     }
 
     private readonly List<Sprite> _cut = new();
@@ -165,7 +241,7 @@ public sealed class EnemyWear : MonoBehaviour
         if (_layers == null) return;
         float low = float.MaxValue, high = float.MinValue;
         foreach (var layer in _layers)
-            foreach (var point in VirusArt.Get(layer.Part.File).vertices)
+            foreach (var point in VirusArt.Get(layer.File).vertices)
             {
                 low = Mathf.Min(low, point.y + layer.Part.At.y);
                 high = Mathf.Max(high, point.y + layer.Part.At.y);
@@ -173,8 +249,8 @@ public sealed class EnemyWear : MonoBehaviour
         float edge = Mathf.Lerp(low, high, share);
         foreach (var layer in _layers)
         {
-            Slice(layer.View, layer.Part, layer.Part.File, share, edge);
-            if (layer.Rim) Slice(layer.Rim, layer.Part, layer.Part.File + "_r", share, edge);
+            Slice(layer.View, layer.Part, layer.File, share, edge);
+            if (layer.Rim) Slice(layer.Rim, layer.Part, layer.File + "_r", share, edge);
         }
     }
 
@@ -207,12 +283,28 @@ public sealed class EnemyWear : MonoBehaviour
         return view;
     }
 
+    // White copies around the drawing. They hang on it, so they turn and stretch with it.
+    private SpriteRenderer[] Around(Layer layer)
+    {
+        var copies = new SpriteRenderer[8];
+        for (int i = 0; i < copies.Length; i++)
+        {
+            var copy = copies[i] = Make(layer.File, layer.Part.Order - 14);
+            float angle = i * Mathf.PI * .25f;
+            copy.transform.SetParent(layer.View.transform, false);
+            copy.transform.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * layer.Part.Halo;
+            copy.sharedMaterial = EnemyVisual.Solid;
+        }
+        return copies;
+    }
+
     private bool Worn(Part part) => part.When == "all" || System.Array.IndexOf(part.When.Split('+'), _state) >= 0;
 
     private static void SetVisible(Layer layer, bool on)
     {
         layer.View.enabled = on;
         if (layer.Rim) layer.Rim.enabled = on;
+        if (layer.Halo != null) foreach (var copy in layer.Halo) copy.enabled = on;
     }
 
     internal string State
@@ -232,11 +324,21 @@ public sealed class EnemyWear : MonoBehaviour
         foreach (var layer in _layers) layer.Turn.Speed += speed;
     }
 
-    internal void LeaveBodies(Vector2 direction)
+    internal string Set => _set;
+
+    // Hands over what it wears. The key stays with its owner, and lights go out.
+    internal void LeaveParts(Deaths deaths)
     {
         if (_layers == null) return;
+        // The padlock opens, whatever it did before.
+        if (string.Equals(_set, "enemy_lock", System.StringComparison.Ordinal)) State = "open";
         foreach (var layer in _layers)
-            if (layer.View.enabled && layer.Part.Swing != 0f) Fx.Body(layer.View, direction + Random.insideUnitCircle * .4f);
+        {
+            string file = layer.Part.File;
+            if (!layer.View.enabled || file.Contains("_key", System.StringComparison.Ordinal) || file.Contains("_lights", System.StringComparison.Ordinal) ||
+                file.Contains("_thorns", System.StringComparison.Ordinal)) continue;
+            deaths.Part(layer.File, layer.View, _worn ? _worn : null, layer.Part.Order);
+        }
     }
 
     private void LateUpdate()
@@ -274,10 +376,11 @@ public sealed class EnemyWear : MonoBehaviour
     private void Place(SpriteRenderer view, Layer layer, Vector2 at, float angle, float tall)
     {
         view.transform.localPosition = at;
-        view.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
-        view.transform.localScale = new Vector3(1f, tall, 1f);
+        view.transform.localRotation = Quaternion.Euler(0f, 0f, angle + layer.Part.Tilt);
+        view.transform.localScale = new Vector3(layer.Part.Size, tall * layer.Part.Size, 1f);
         if (layer.Part.Sided) view.flipX = Side > 0f;
-        view.sharedMaterial = _head.sharedMaterial;
-        view.color = _head.color;
+        // The white rim stays clean, only the drawing on top of it wears.
+        view.sharedMaterial = _worn && !White && view == layer.View ? _worn : _head.sharedMaterial;
+        view.color = White || view != layer.View ? _head.color : _head.color * layer.Part.Tone;
     }
 }

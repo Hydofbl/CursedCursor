@@ -6,14 +6,16 @@ using UnityEngine.UI;
 // The building blocks of every window made in code. Frames are cut from the artist's own XP windows.
 internal static class UiKit
 {
-    internal static readonly Color32 Ink = new(19, 38, 78, 255), Paper = new(242, 241, 228, 255), Price = new(74, 20, 112, 255),
-        PriceBack = new(234, 223, 251, 255), Dark = new(10, 0, 20, 255), Virus = new(163, 73, 245, 255), Ring = new(240, 160, 40, 255);
+    internal static readonly Color32 Ink = new(17, 17, 17, 255), Paper = new(236, 233, 216, 255), Edge = new(127, 157, 185, 255),
+        Dark = new(10, 0, 20, 255), Virus = new(163, 73, 245, 255), Ring = new(240, 160, 40, 255), Well = new(20, 10, 36, 255),
+        CurseBack = new(42, 15, 69, 255), CurseInk = new(217, 184, 255, 255), Hint = new(255, 255, 225, 255);
 
     private static readonly Dictionary<string, Sprite> Cut = new(System.StringComparer.Ordinal);
+    private static readonly Dictionary<TMP_FontAsset, TMP_FontAsset> Cuts = new();
     private static Sprite _round;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Forget() { Cut.Clear(); _round = null; }
+    private static void Forget() { Cut.Clear(); Cuts.Clear(); _round = null; }
 
     internal static RectTransform Box(Transform parent, string name, float x, float y, float w, float h, Color color)
     {
@@ -124,10 +126,8 @@ internal static class UiKit
         button.transition = Selectable.Transition.SpriteSwap;
         var lit = Sliced("play_plate_hover", border, 1f);
         button.spriteState = new SpriteState { highlightedSprite = lit, selectedSprite = lit, pressedSprite = Sliced("play_plate_pressed", border, 1f) };
-        var label = Label(plate.transform, font, "<b>" + caption + "</b>", 0, 2, w - 40, h - 14, 38, Color.white, TextAlignmentOptions.Center);
-        label.enableAutoSizing = true;
-        label.fontSizeMax = 38;
-        label.fontSizeMin = 28;
+        var label = Title(plate.transform, font, caption, 0, 2, w - 40, h - 14, 38, Color.white, TextAlignmentOptions.Center);
+        Fit(label, 28);
         Juice.Add(plate.transform, 0f, .008f);
         return button;
     }
@@ -146,12 +146,73 @@ internal static class UiKit
         var hover = Sliced("xp button hover", border, 1f);
         button.spriteState = new SpriteState { highlightedSprite = hover, selectedSprite = hover,
             pressedSprite = Sliced("xp button pressed", border, 1f), disabledSprite = Sliced("xp button disabled", border, 1f) };
-        Label(face.transform, font, caption, 0, 0, w - 24, h - 8, size, Ink, TextAlignmentOptions.Center);
+        Fit(Label(face.transform, font, caption, 0, 0, w - 24, h - 8, size, Ink, TextAlignmentOptions.Center), size * .85f);
         return button;
+    }
+
+    // ------------------------------------------------ two voices: regular for text, bold for titles
+
+    private static TMP_FontAsset BoldOf(TMP_FontAsset font) => font.fontWeightTable is { Length: > 7 } cuts ? cuts[7].regularTypeface : null;
+
+    // The regular cut of a family. Its <b> draws the real bold letters, the <b> of a bold cut only swells them.
+    internal static TMP_FontAsset Body(TMP_FontAsset font)
+    {
+        if (!font || BoldOf(font)) return font;
+        if (Cuts.TryGetValue(font, out var known) && known) return known;
+        var body = font;
+        foreach (var other in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
+            if (other != font && BoldOf(other) == font) { body = other; break; }
+        return Cuts[font] = body;
+    }
+
+    // The real bold cut. Never put <b> or FontStyles.Bold on top of it.
+    internal static TMP_FontAsset Head(TMP_FontAsset font)
+    {
+        var bold = font ? BoldOf(font) : null;
+        return bold ? bold : font;
     }
 
     // Wraps instead of shrinking.
     internal static TMP_Text Label(Transform parent, TMP_FontAsset font, string text, float x, float y, float w, float h,
+        float size, Color color, TextAlignmentOptions align) => Write(parent, Body(font), text, x, y, w, h, size, color, align);
+
+    internal static TMP_Text Title(Transform parent, TMP_FontAsset font, string text, float x, float y, float w, float h,
+        float size, Color color, TextAlignmentOptions align) => Write(parent, Head(font), text, x, y, w, h, size, color, align);
+
+    // Shrinks down to the given size when a translation is too long.
+    internal static TMP_Text Fit(TMP_Text label, float smallest)
+    {
+        label.fontSizeMax = label.fontSize;
+        label.fontSizeMin = smallest;
+        label.enableAutoSizing = true;
+        return label;
+    }
+
+    // The yellow hint box of the old desktop. Grows with its text, also when the text changes later.
+    // It hangs from its upper left corner.
+    internal static RectTransform Tip(Transform parent, TMP_FontAsset font, string text)
+    {
+        var tip = Box(parent, "Tip", 0, 0, 10, 10, Color.black);
+        tip.pivot = new Vector2(0f, 1f);
+        Stack(tip, 1, 1);
+        var fit = tip.gameObject.AddComponent<ContentSizeFitter>();
+        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var paper = Box(tip, "Paper", 0, 0, 10, 10, Hint);
+        Stack(paper, 10, 5);
+        Label(paper, font, text, 0, 0, 10, 10, 24, Ink, TextAlignmentOptions.Left).textWrappingMode = TextWrappingModes.NoWrap;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(tip);
+        return tip;
+    }
+
+    private static void Stack(RectTransform box, int side, int top)
+    {
+        var group = box.gameObject.AddComponent<HorizontalLayoutGroup>();
+        group.padding = new RectOffset(side, side, top, top);
+        group.childControlWidth = group.childControlHeight = true;
+        group.childForceExpandWidth = group.childForceExpandHeight = true;
+    }
+
+    private static TMP_Text Write(Transform parent, TMP_FontAsset font, string text, float x, float y, float w, float h,
         float size, Color color, TextAlignmentOptions align)
     {
         var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();

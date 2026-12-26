@@ -1,0 +1,16 @@
+gameover.noCards	Kartın yoktu, bir şey alamadı.	You had no cards to take.
+gameover.upgrade	Coin harca ({0})	Spend coins ({0})
+card.Zip.effect	Ölen patlar: {0} hasar	Kills explode: {0} damage
+card.Zip.access	Ölen {0} mermi saçar	Kills scatter {0} bullets
+card.Drag.access	Mermiler %{0} daha hızlı	Bullets fly {0}% faster
+card.Clipboard.effect	Sıyırdığın mermi düşmana döner	Dodged bullets hit enemies
+card.Clipboard.access	Atıcılar iki mermi atar	Throwers fire two bullets
+sirac.2	Arkamdaki kim ya?	Who's that behind me?
+sirac.2.b2	Hangi arkandaki?	Behind you where?
+recovery.reply	Arkamdaki nereye gitti?	Where did the one behind me go?
+pop.6	Bugün 1000 kişi beni kesti.	1,000 people cut me today.
+shop.restore.about	Her oyunda bir kez ölümden dön	One extra life per game
+hans.lostAt	{0}. seviyede öldün. Yerine ben geçtim.	You died in level {0}. I took your spot.
+win.12.text	Hansette Araç Çubuğu da kurulsun mu?	Install the Hansette Toolbar too?
+result.photoBack	Fotoğrafın geri geldi.	Your photo is back.
+sirac.end	Arkamda kimse yok artık.	There's nobody behind me now.
