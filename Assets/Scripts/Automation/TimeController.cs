@@ -8,8 +8,7 @@ public class TimeController : MonoBehaviour
 {
     [SerializeField] TMP_Text currentTime;
 
-    // White on the taskbar blue is too faint.
-    private void Start() => currentTime.color = new Color32(10, 0, 20, 255);
+    // Its colour comes from RecoveryDesktop.Shell: it changes with the bar.
 
     private void Update()
     {

@@ -10,6 +10,19 @@ Yalnızca Ada'nın oturumları buraya yazılır (`/wrap-up`). En yeni en üstte,
 - Sıradaki:
 -->
 
+## 2026-12-26 — İkinci oyun testi turu, UI ve itch.io boyu (Claude ile)
+- Yapıldı: 3. patron, final, virüs kurulumu ve pencere solucanı yenilendi; düşmanlar dayanıklı oldu, hasar tepkisi güçlendi. Hansette'nin imleci kendi başına davranıyor. Ekip adı Team Panpoko, finalde panpoko.com bağlantısı var.
+- Süzme: sonradan eklenen kalkan, koni, ok ve emme kapatıldı; barın vidaları, yırtıkları ve boş yuvaları silindi. Noise bütün çizimlerde eşitlendi.
+- itch.io: bütün ekranlar 1280×720'de çekilip düzeltildi. Görev düğmeleri, "Emeği geçenler", TR, saat, Kalkan ve Anahtar kutuları ile alt bar Ada'nın XP çizimlerinden. Menü: **Cursed Cursor > View like itch.io**.
+- Düzeltilen eski kusurlar: ikinci kez atılan avcının arkasındaki köşeli siyah şekil artık Hansette silueti · hasar anında yüze binen düz kareler kaldırıldı · uyarı çizgisinin ilk karedeki beyaz karesi.
+- Onay: art director, konsept, UI/UX, grafik tasarım, 2D sanat, his ve video yedisi de GEÇTİ dedi.
+- Test: EditMode 9/9. Oyun gerçek zamanlı oynanmadı; kareler bot ve test komutlarıyla alındı.
+- `_ToDelete/`'e taşınanlar: `boss_firewall/` (32 dosya), StudioName.cs, TeamName.cs.
+- Kullanılmayan ama yerinde duran çizimler: `bar_torn_*`, `bar_grip_*`, `bar_slot_*`.
+- Durum değişimi: 2026-12-26-tur2, dusmanlar, suzme: sürüyor → bitti, Ada'nın oyun testini bekliyor.
+- Takıldı / karar bekleyen: WebGL derlemesi (Web Build Support kurulu değil); D050; Tunca'nın 3–4. bölümdeki tensiz kafası bilerek mi (Ada'nın çizimi, dokunulmadı).
+- Sıradaki: Ada oynar. Modül kurulunca web sürümü derlenir, tarayıcıda denenir.
+
 ## 2026-12-26 — UI, Polish ve sanat turunun kapanışı (Claude ile)
 - Yapıldı: Windows açılış ekranı ekip oylamasıyla yenilendi (Hansette maskenin ardından bakıyor, mor blok mavileri yiyor, harfler masaüstüne dökülüyor). Kart seçimi XP pencereleriyle baştan yazıldı. HUD, duraklat, seviye sonu ve yenilgi ekranları yenilendi. Masaüstünde pencereler tek tek kapanıyor ve birikiyor. Dövüş efektleri, kalıntılar ve patron ölümü eklendi.
 - Düzeltilen hatalar: can çubuğunun boş kısmı beyazdı, kaybedilen can görünmüyordu · kırmızı hasar kenarı geniş ekranda kesiliyordu · ilk kart Geri Al olunca "Henüz kartın yok" yazısı kalıyordu · görüntü alma aracı projenin vSync ayarını kapalı bırakıyordu, ayar 1'e döndü.

@@ -62,8 +62,8 @@ public sealed class RoomMap : MonoBehaviour
             left = Mathf.Min(left, room.X); right = Mathf.Max(right, room.X);
             low = Mathf.Min(low, room.Y); high = Mathf.Max(high, room.Y);
         }
-        // Shrinks for large levels, never grows past the drawn size.
-        float scale = Mathf.Min(1f, Mathf.Min(250f / ((right - left) * PitchX + CellW + 4f), 154f / ((high - low) * PitchY + CellH + 4f)));
+        // As large as the window allows, up to a third more than drawn: on a web page the pictures in it are small.
+        float scale = Mathf.Min(1.35f, Mathf.Min(250f / ((right - left) * PitchX + CellW + 4f), 154f / ((high - low) * PitchY + CellH + 4f)));
         Vector2 At(Room room) => new Vector2((room.X - (left + right) * .5f) * PitchX, (room.Y - (low + high) * .5f) * PitchY) * scale;
 
         foreach (var room in known)

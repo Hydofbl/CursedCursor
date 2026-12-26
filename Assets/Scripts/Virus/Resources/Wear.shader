@@ -11,6 +11,7 @@ Shader "Cursed Cursor/Wear"
         _Seed ("Moves mask and grain", Float) = 0
         _MaskSize ("Units one mask covers", Float) = 2
         _Cell ("Checker cell in units", Float) = .07
+        _Keep ("White and hurting red stay as they are", Range(0, 1)) = 0
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
         [HideInInspector] _RendererColor ("RendererColor", Color) = (1,1,1,1)
     }
@@ -39,6 +40,7 @@ Shader "Cursed Cursor/Wear"
                 float _Seed;
                 float _MaskSize;
                 float _Cell;
+                float _Keep;
             CBUFFER_END
 
             struct Attributes { float3 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -67,17 +69,23 @@ Shader "Cursed Cursor/Wear"
             half4 Frag(Varyings i) : SV_Target
             {
                 half4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
+                // What takes its colour from the tint is worn after the tint.
+                c.rgb *= lerp(half3(1, 1, 1), i.color.rgb, _Keep);
                 // The heads were measured in sRGB, so the wear is worked out there too.
                 #ifndef UNITY_COLORSPACE_GAMMA
                     c.rgb = LinearToSRGB(c.rgb);
                 #endif
                 // Contrast loss: level 2 = .67x + 30, levels 3 and 4 = .82x + 15 (of 255).
                 float two = saturate(_Level), three = saturate(_Level - 1.0);
+                half3 clean = c.rgb;
+                float white = smoothstep(.9, .96, min(c.r, min(c.g, c.b))) * _Keep;
+                float red = step(.7, c.r) * step(max(c.g, c.b), .35) * _Keep;
                 c.rgb = c.rgb * lerp(lerp(1.0, .67, two), .82, three) + lerp(lerp(0.0, .118, two), .059, three);
+                c.rgb = lerp(c.rgb, clean, max(white, red * .7));
                 // Still grain, 1.5 px at 1080p, on seven of ten cells.
                 float2 dust = floor(i.local * 72.0 + 4096.0 + _Seed * 17.0);
                 float carries = step(Hash3(dust + 91.7).x, .7);
-                c.rgb = saturate(c.rgb + (Hash3(dust) * 2.0 - 1.0) * _Grain * carries);
+                c.rgb = saturate(c.rgb + (Hash3(dust) * 2.0 - 1.0) * _Grain * carries * (1.0 - white));
                 // Missing-file patches. Each stage keeps the patches of the one before.
                 float3 mask = SAMPLE_TEXTURE2D(_WearMask, sampler_linear_repeat, i.local / _MaskSize + .5 + _Seed * float2(.37, .61)).rgb;
                 float3 on = step(.5, saturate(_Patch - float3(0, 1, 2)));
@@ -88,7 +96,7 @@ Shader "Cursed Cursor/Wear"
                 #ifndef UNITY_COLORSPACE_GAMMA
                     c.rgb = SRGBToLinear(c.rgb);
                 #endif
-                return c * i.color;
+                return c * half4(lerp(i.color.rgb, half3(1, 1, 1), _Keep), i.color.a);
             }
             ENDHLSL
         }

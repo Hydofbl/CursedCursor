@@ -26,10 +26,7 @@ Shader "Cursed Cursor/Screen Rot"
                 float band = floor(uv.y * 26.0);
                 float torn = step(1.0 - _ScreenRot * .55, Hash(float2(band, tick))) * safe;
                 float shift = (Hash(float2(band, tick + 3.0)) - .5) * .16 * _ScreenRot * torn;
-                float2 block = floor(uv * float2(32, 18));
-                float stuck = step(1.0 - _ScreenRot * .12, Hash(block + tick * 1.7)) * safe;
                 uv.x += shift;
-                uv = lerp(uv, (block + .5) / float2(32, 18), stuck * .85);
                 float split = .006 * _ScreenRot * torn;
                 half4 c = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);
                 c.r = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv + float2(split, 0)).r;

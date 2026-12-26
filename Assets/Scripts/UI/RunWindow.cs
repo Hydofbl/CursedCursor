@@ -499,18 +499,21 @@ public sealed class RunWindow : MonoBehaviour
     {
         var track = UiKit.Box(_root, "Volume", 1306 - 960, 540 - 287, 300, 44, Color.clear);
         track.GetComponent<Image>().raycastTarget = true;
-        UiKit.Box(track, "Line", 0, 0, 300, 12, Rim);
-        var area = UiKit.Box(track, "Fill area", 0, 0, 300, 12, Color.clear);
-        var fill = UiKit.Box(area, "Fill", 0, 0, 0, 0, Lime);
-        var knob = UiKit.Round(track, "Knob", 0, 0, 26, 46, 6, UiKit.Ink);
-        UiKit.Round(knob, "Face", 0, 0, 20, 40, 4, Color.white);
+        // A thin groove and the artist's button as its handle.
+        UiKit.Box(track, "Line", 0, 0, 300, 6, UiKit.Edge);
+        var area = UiKit.Box(track, "Fill area", 0, 0, 300, 6, Color.clear);
+        var fill = UiKit.Box(area, "Fill", 0, 0, 0, 0, UiKit.Edge);
+        var knob = UiKit.Box(track, "Knob", 0, 0, 22, 40, Color.white);
+        var face = knob.GetComponent<Image>();
+        face.sprite = UiKit.Sliced("xp button", Vector4.one * 10f, 1f);
+        face.type = Image.Type.Sliced;
         var slider = track.gameObject.AddComponent<Slider>();
         slider.fillRect = fill;
         slider.handleRect = knob;
         slider.targetGraphic = knob.GetComponent<Image>();
         slider.value = AudioManager.IsMuted ? 0f : AudioManager.Volume;
         fill.sizeDelta = Vector2.zero;
-        knob.sizeDelta = new Vector2(26, 2);
+        knob.sizeDelta = new Vector2(22, -4);
         slider.onValueChanged.AddListener(value =>
         {
             if (AudioManager.IsMuted && value > 0f) AudioManager.IsMuted = false;
@@ -522,11 +525,9 @@ public sealed class RunWindow : MonoBehaviour
     {
         var row = UiKit.Box(_root, "Check", 1226 - 960, 540 - y - 24, 460, 52, Color.clear);
         row.GetComponent<Image>().raycastTarget = true;
-        UiKit.Box(row, "Rim", -213, 0, 34, 34, UiKit.Ink);
-        UiKit.Box(row, "Paper", -213, 0, 28, 28, Color.white);
-        var tick = UiKit.Box(row, "Tick", -213, 0, 0, 0, Color.clear);
-        UiKit.Box(tick, "Short", -6, -3, 13, 6, Green).localRotation = Quaternion.Euler(0, 0, -45);
-        UiKit.Box(tick, "Long", 4, 1, 22, 6, Green).localRotation = Quaternion.Euler(0, 0, 52);
+        // The same box as on the cards.
+        UiKit.Picture(row, "Box", -213, 0, 34, 34, VirusArt.Get("checkbox"));
+        var tick = UiKit.Picture(row, "Tick", -213, 0, 34, 34, VirusArt.Get("checkbox check")).rectTransform;
         tick.gameObject.SetActive(on);
         UiKit.Label(row, _font, caption, 25, 0, 410, 48, 28, UiKit.Ink, TextAlignmentOptions.Left);
         var button = row.gameObject.AddComponent<Button>();

@@ -43,3 +43,12 @@
 | D039 | Kabul | Windows XP havası korunur: mavi başlık, bej pencere, XP düğmeleri ve XP kart ikonları. Arayüz yenilemesi bunun içinde kalır. | Ada | 2026-12-26 |
 | D040 | Kabul | Masaüstündeki küçük pencereler ekranda kalır, tek tek kapatılır ve rahatsızlık artar. Doz oyuncuyla ayarlanır. | Ada | 2026-12-26 |
 | D041 | Kabul | Sanat turu kapandı. Kalan teknik işler Hidayet'e, oyun tasarımı Oğuzhan'a devredildi. | Ada | 2026-12-26 |
+| D042 | Kabul | 3. patron yeniden tasarlandı: karpuz muhafız "Antivirüs Hansette 2008", üç ayrı evre. Eski çizimler `_ToDelete/boss_firewall/` içinde. | Ada | 2026-12-26 |
+| D043 | Kabul | "Hansette virüs yüklüyor" yarıda kalmaz: ilk kurulum mutlaka tamamlanır, sonrakiler durdurulabilir. | Ada | 2026-12-26 |
+| D044 | Kabul | Düşmanlar tek vuruşta ölmez; can ve zorluk bölüm bölüm artar. Patron canı 700 / 1050 / 1500 / 2100, geçici ayardır. | Ada | 2026-12-26 |
+| D045 | Kabul | Ekip adı oyunda Team Panpoko, finalde panpoko.com bağlantısı. `companyName` değişmedi (değişirse Windows'taki kayıt kaybolur). | Ada | 2026-12-26 |
+| D046 | Kabul | Yeni fikir yığılmaz, beğenilen sürümün hissi korunur. İkinci kademe saldırılardan yalnız avcı, fırlatan ve kilit açık; kalkan, koni, kaydırma okları ve emme kapalı. | Ekip oyu, Ada'nın yetkisiyle | 2026-12-26 |
+| D047 | Kabul | Oyun içi alt bar ve masaüstü görev çubuğu Ada'nın XP çizimlerinden kurulur (`uzun taskbar`, `taskbar button`). Kodla çizilmiş süs eklenmez. | Ekip oyu, Ada'nın yetkisiyle | 2026-12-26 |
+| D048 | Kabul | Tutarlılık kuralı: aynı bölümdeki her çizim aynı noise ve solukluğu taşır; 4. bölümde yalnız piksel kafalar pikseldir. | Ekip oyu, Ada'nın yetkisiyle | 2026-12-26 |
+| D049 | Kabul | Ekranlar itch.io boyunda, 1280×720'de denetlenir. itch.io gömme boyu 1280×720. | Ada | 2026-12-26 |
+| D050 | Açık | 4. patronun "Kopyala / Yapıştır" numarası kalsın mı? Oyun tasarımı incelemesi geri alınmasını önerdi, diğerleri görüş bildirmedi; şimdilik oyunda. | Ada | 2026-12-26 |

@@ -9,6 +9,10 @@ public class RangedEnemyManager : BaseEnemyManager
     [SerializeField] private float strafeSpeed = 2.1f;
     [SerializeField] private float preferredDistance = 4.5f;
     private float _side = 1f;
+    protected override float ChaseTime => base.ChaseTime * VirusTuning.I.RestNow;
+
+    internal override EnemyKind Kin => EnemyKind.Thrower;
+    private void LateUpdate() => Walk(VirusTuning.I.Second.ThrowerWalk);
 
     private void FixedUpdate()
     {
@@ -38,7 +42,7 @@ public class RangedEnemyManager : BaseEnemyManager
             if (!_held[i])
             {
                 // A child, so it is gone together with an enemy that dies before throwing.
-                _held[i] = new GameObject("Held").AddComponent<SpriteRenderer>();
+                _held[i] = Grain.On(new GameObject("Held").AddComponent<SpriteRenderer>());
                 _held[i].transform.SetParent(transform, false);
                 _held[i].sortingLayerName = "Foreground";
                 _held[i].sortingOrder = 8;
@@ -91,7 +95,7 @@ public class RangedEnemyManager : BaseEnemyManager
         }
         Drop();
         Fx.Shards(transform.position, Fx.Paper, 6, Vector2.down, 4f);
-        TakePower(Mathf.Max(1, Mathf.RoundToInt(VirusTuning.I.LevelHealth[VirusTuning.LevelIndex] * t.CrossShare)), Vector2.down);
+        TakePower(Mathf.Max(1, Mathf.RoundToInt(Stats.MaxHealth * t.CrossShare)), Vector2.down);
     }
 
     private void Drop()
@@ -104,12 +108,23 @@ public class RangedEnemyManager : BaseEnemyManager
         Visual.Warning = 0f;
         Drop();
         var by = new Shooter(ShotShape.Cross, transform, "by.bullet", true);
+        bool comes = Second && Second.Claim();
+        float gone = 0f;
         for (int i = 0; i < _count; i++)
         {
             Vector2 aim = (Vector2)CursorManager.Instance.transform.position - Place(i);
+            if (comes)
+            {
+                var t = VirusTuning.I.Second;
+                gone = Mathf.Max(gone, (aim.magnitude + 1.6f) * (1f / Mathf.Max(1f, Stats.CurrentProjectileSpeed) + 1f / Mathf.Max(1f, t.ComeSpeed)) + t.ComeWait);
+                Bullets.I.Boomerang(Place(i), (Quaternion.Euler(0f, 0f, (_count - 1) * (i == 0 ? 6f : -6f)) * aim).normalized * Stats.CurrentProjectileSpeed, Stats.CurrentDamage, aim.magnitude + 1.6f, t.ComeWait, t.ComeSpeed, by);
+                continue;
+            }
             // Two of them open a little, so standing still is not the answer to both.
             Bullets.I.Fan(Place(i), Quaternion.Euler(0f, 0f, (_count - 1) * (i == 0 ? 6f : -6f)) * aim, 1, 0f, Stats.CurrentProjectileSpeed, Stats.CurrentDamage, by);
         }
+        // Nobody else in the room starts before it is back.
+        if (comes) Second.ReleaseIn(gone);
         if (_count > 1) GameFeel.Instance.Curse(RunProgress.Permission.Clipboard, transform.position);
         Visual.Kick();
         LevelAudio.Instance.PlayProjectileThrow();

@@ -11,7 +11,7 @@ Başlarken [BOARD](../BOARD.md)'da kendi bölümüne `Üzerinde: …` yaz.
 | # | İş | Neden | Nereden başla |
 |---|---|---|---|
 | T1 | 64-bit Windows sürümünü derle | Ada'nın bilgisayarında Unity kurulumu eksik ([sorun 10](../../qa/KNOWN_ISSUES.md)) | **Cursed Cursor > Build for Windows** |
-| T2 | WebGL sürümünü derle ve itch.io'da aç | Hiç denenmedi, Web modülü yoktu (sorun 5) | `ReleaseBuild.cs` |
+| T2 | WebGL sürümünü derle ve itch.io'da aç | Hiç denenmedi, Ada'nın bilgisayarında Web modülü yok ([sorun 17](../../qa/KNOWN_ISSUES.md)); gömme boyu 1280×720 | `ReleaseBuild.cs` |
 | T3 | Projeyi başka bilgisayarda temiz aç | Çok yeni dosya ve klasör var (`Sprites/Virus/Yeni`, `Scenes/Patron`) | GitHub Desktop → **Pull origin** |
 | T4 | Oyunu fareyle baştan sona bir kez oyna | Bütün ekranlar bot ya da test komutuyla görüldü | Quick Test kapalı olsun |
 

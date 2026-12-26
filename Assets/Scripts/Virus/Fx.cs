@@ -8,6 +8,9 @@ public sealed class Fx : MonoBehaviour
     {
         public SpriteRenderer View;
         public Vector2 From, Velocity;
+        // Only for what floats in the stream: where it is, how fast the stream carries it, how much of it is left.
+        public Vector2 At, Drift;
+        public float Left = 1f, Lane;
         public Vector3 Scale;
         public float Age, Life, Spin, Angle, Drag;
         public Color Color;
@@ -16,7 +19,7 @@ public sealed class Fx : MonoBehaviour
         public bool Own, Waits;
     }
     // Chip: flies, bounces once and lies still. Held: moved by whoever asked for it.
-    internal enum Mode { Shard, Chip, Puff, Line, Fly, Marker, Missing, Held }
+    internal enum Mode { Shard, Chip, Puff, Line, Fly, Marker, Missing, Held, Slit, River }
 
     internal static readonly Color32 Mint = new(159, 220, 195, 255), Danger = new(238, 34, 43, 255), Paper = new(244, 233, 216, 255);
     private static Fx _instance;
@@ -39,14 +42,14 @@ public sealed class Fx : MonoBehaviour
     // Nice to have pieces stop at one number, everything at a higher one. A warning or a coin is never refused.
     private Bit Spawn(Sprite sprite, Vector2 at, Color color, float life, Mode mode, int order)
     {
-        if (mode is Mode.Shard or Mode.Chip or Mode.Puff && _live.Count >= T.DecorPieces) return null;
+        if (Floats(mode)) { if (_decor >= Cap) return null; _decor++; }
         if (_live.Count >= T.MostPieces) DropOldest();
         var bit = _pool.Count > 0 ? _pool.Pop() : new Bit();
         if (!bit.View)
         {
             bit.View = new GameObject("Bit").AddComponent<SpriteRenderer>();
             bit.View.transform.SetParent(transform, false);
-            if (!_plain) _plain = bit.View.sharedMaterial;
+            if (!_plain) _plain = Grain.On(bit.View).sharedMaterial;
         }
         var view = bit.View;
         view.gameObject.SetActive(true);
@@ -61,7 +64,9 @@ public sealed class Fx : MonoBehaviour
         view.sortingOrder = order;
         view.transform.SetPositionAndRotation(at, Quaternion.identity);
         view.transform.localScale = Vector3.one;
-        bit.From = at;
+        bit.From = bit.At = at;
+        bit.Drift = Vector2.zero;
+        bit.Left = 1f;
         bit.Velocity = Vector2.zero;
         bit.Scale = Vector3.one;
         bit.Age = bit.Spin = bit.Angle = bit.Drag = 0f;
@@ -88,6 +93,7 @@ public sealed class Fx : MonoBehaviour
     {
         var bit = _live[i];
         _live.RemoveAt(i);
+        if (Floats(bit.Mode)) _decor--;
         if (bit.View) bit.View.gameObject.SetActive(false);
         _pool.Push(bit);
     }
@@ -136,6 +142,17 @@ public sealed class Fx : MonoBehaviour
         }
     }
 
+    // A white slit in a guardian, right where it was cut: opens, stays, closes.
+    internal static void Slit(Vector2 at, Vector2 way)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            var bit = I.Spawn("solid", at, i == 0 ? new Color32(17, 17, 17, 255) : Color.white, .2f, Mode.Slit, 28 + i);
+            bit.Angle = Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg;
+            bit.Scale = i == 0 ? new Vector3(1.9f, .26f, 1f) : new Vector3(1.8f, .16f, 1f);
+        }
+    }
+
     // Any drawing thrown like a piece.
     internal static void Toss(string sprite, Vector2 at, Vector2 speed, float life, float size, int order = 9)
     {
@@ -166,7 +183,8 @@ public sealed class Fx : MonoBehaviour
         float turn = Random.value * 360f;
         for (int i = 0; i < 3; i++)
         {
-            var bit = I.Spawn(picture, at, Color.white, .24f + .05f * i, Mode.Puff, 7);
+            // Pale purple: pure white only ever means that something is coming.
+            var bit = I.Spawn(picture, at, new Color32(214, 196, 240, 255), .24f + .05f * i, Mode.Puff, 7);
             if (bit == null) return;
             float angle = (turn + i * 120f) * Mathf.Deg2Rad;
             bit.Velocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (.6f * size);
@@ -222,6 +240,9 @@ public sealed class Fx : MonoBehaviour
         bit.Own = own.HasValue;
         bit.Angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
         bit.Scale = new Vector3(delta.magnitude, width, 1f);
+        // Right from its first frame, otherwise it is a white square until the next one.
+        bit.View.transform.localRotation = Quaternion.Euler(0f, 0f, bit.Angle);
+        bit.View.transform.localScale = bit.Scale;
     }
 
     // attack: red before it hurts. Without it only an enemy comes, and that is the virus: purple.
@@ -268,6 +289,171 @@ public sealed class Fx : MonoBehaviour
         }
     }
 
+    // ------------------------------------------------ one stream for everything that decorates
+
+    private static bool Floats(Mode mode) => mode is Mode.Shard or Mode.Chip or Mode.Puff or Mode.River;
+    private struct Current { public Vector2 At, Way; public float Age, Speed; }
+    private readonly Current[] _currents = new Current[8];
+    private int _nextCurrent, _decor, _run;
+    private float _lastKill = -9f, _nextRiver, _riverAt = -1f, _calmUntil;
+    private bool _pours;
+    // The way of the sword during the last second, newest first.
+    private readonly Vector2[] _path = new Vector2[24];
+    private float _pathAge;
+
+    // Quiet, running, overflowing. Fewer again as soon as there is much to dodge.
+    private float Cap
+    {
+        get
+        {
+            var most = T.Flow.Most;
+            float cap = Time.unscaledTime < _calmUntil || Time.unscaledTime > _lastKill + T.Flow.Run ? most.x : _run >= 4 ? most.z : _run >= 2 ? most.y : most.x;
+            return Bullets.I.Count > 12 ? Mathf.Min(cap, most.w) : cap;
+        }
+    }
+
+    // A cut or a death leaves a current behind. Everything floating nearby goes along with it.
+    internal static void Stir(Vector2 at, Vector2 way, float speed)
+    {
+        if (Juice.Motion <= 0f || way.sqrMagnitude < .0001f) return;
+        I._currents[I._nextCurrent] = new Current { At = at, Way = way.normalized, Speed = speed, Age = .0001f };
+        I._nextCurrent = (I._nextCurrent + 1) % I._currents.Length;
+    }
+
+    internal static void Killed()
+    {
+        var fx = I;
+        float now = Time.unscaledTime;
+        fx._run = now > fx._lastKill + T.Flow.Run ? 1 : fx._run + 1;
+        fx._lastKill = now;
+        if (fx._run >= 4) fx.Pour(.35f);
+    }
+
+    // The player was hurt: the screen calms down at once.
+    internal static void Calm()
+    {
+        I._run = 0;
+        I._calmUntil = Time.unscaledTime + 1.5f;
+        I._riverAt = -1f;
+    }
+
+    // The last enemy of a room ends the sentence.
+    internal static void RoomDone() => I.Pour(1.15f);
+
+    private void Pour(float wait)
+    {
+        if (Juice.Motion <= 0f || Time.unscaledTime < _nextRiver) return;
+        _nextRiver = Time.unscaledTime + T.Flow.RiverEvery;
+        _riverAt = Time.unscaledTime + wait;
+    }
+
+    // All the crumbs of the fight rise, follow the way the sword took, and pour into the coins.
+    private void River()
+    {
+        _riverAt = -1f;
+        int lane = 0;
+        foreach (var bit in _live)
+            if (bit.Mode is Mode.Shard or Mode.Chip) Join(bit, lane++);
+        Vector2 middle = _path[_path.Length / 2];
+        for (int i = 0; i < T.Flow.RiverPieces; i++)
+        {
+            string art = (i % 4) switch { 0 => "folder_sheet", 1 => "leaf_1", 2 => "shard", _ => "leaf_2" };
+            var bit = Spawn(art, _path[Mathf.Min(_path.Length - 1, i * _path.Length / T.Flow.RiverPieces)] + Random.insideUnitCircle * .7f,
+                art == "shard" ? new Color32(163, 73, 245, 255) : Color.white, 1f, Mode.Shard, 9);
+            if (bit == null) break;
+            bit.Scale = Vector3.one * Random.Range(.6f, .95f);
+            bit.Spin = Random.Range(-260f, 260f);
+            Join(bit, lane++);
+        }
+        _pours = true;
+        Sfx.Play(Sound.Swoosh, .35f, .8f);
+    }
+
+    private void Join(Bit bit, int lane)
+    {
+        // The same kind of piece as before, so the count stays right.
+        bit.Mode = Mode.River;
+        bit.From = bit.At;
+        bit.Lane = lane % 3 - 1;
+        bit.Life = T.Flow.RiverTime;
+        bit.Age = 0f;
+        bit.Waits = false;
+        bit.View.enabled = true;
+        bit.Left = 1f;
+        // The front leaves first. Three lanes, one thread each.
+        Later(bit, .02f * lane);
+        bit.View.enabled = true;
+    }
+
+    private void Flow(float dt)
+    {
+        for (int i = 0; i < _currents.Length; i++)
+            if (_currents[i].Age > 0f && (_currents[i].Age += dt) > T.Flow.Fade) _currents[i].Age = 0f;
+        var cursor = CursorManager.Instance;
+        if (cursor && (_pathAge += dt) > .05f)
+        {
+            _pathAge = 0f;
+            System.Array.Copy(_path, 0, _path, 1, _path.Length - 1);
+            _path[0] = cursor.transform.position;
+        }
+        if (_riverAt > 0f && Time.unscaledTime >= _riverAt) River();
+        if (!_pours) return;
+        foreach (var bit in _live) if (bit.Mode == Mode.River) return;
+        // The last drop: a short silence, then one weight.
+        _pours = false;
+        if (IngameUIManager.Instance) IngameUIManager.Instance.Poured();
+    }
+
+    // Speed of the stream at a place.
+    private Vector2 Stream(Vector2 at)
+    {
+        var t = T.Flow;
+        Vector2 sum = Juice.Flow * t.Speed;
+        foreach (var current in _currents)
+        {
+            if (current.Age <= 0f) continue;
+            float near = 1f - (at - current.At).sqrMagnitude / (t.Reach * t.Reach), left = 1f - current.Age / t.Fade;
+            if (near > 0f) sum += current.Way * (current.Speed * near * left * left);
+        }
+        // A guardian is a rock in it.
+        if (BossEnemy.Current is { } rock)
+        {
+            Vector2 off = at - (Vector2)rock.transform.position;
+            float far = off.magnitude, edge = rock.HitRadius + .7f;
+            if (far < edge && far > .01f)
+            {
+                Vector2 out_ = off / far, side = Vector2.Perpendicular(out_);
+                float against = Vector2.Dot(sum, out_);
+                if (against < 0f) sum += -against * out_ + side * (Mathf.Sign(Vector2.Dot(sum, side)) * -against);
+                sum += out_ * ((edge - far) * 3f);
+            }
+        }
+        return sum;
+    }
+
+    // burst: the speed it was thrown with, as it is by now.
+    private Vector2 Float(Bit bit, Vector2 burst, float dt)
+    {
+        if (dt <= 0f || Juice.Motion <= 0f) return bit.At;
+        var t = T.Flow;
+        float over = Mathf.SmoothStep(0f, 1f, (bit.Age - .05f) / .16f);
+        bit.Drift = Vector2.Lerp(bit.Drift, Stream(bit.At), 1f - Mathf.Exp(-t.Follow * dt));
+        Vector2 speed = burst * Mathf.Lerp(1f, t.Own, over) + bit.Drift * over;
+        // The sword and every shot keep an empty place around them.
+        if (CursorManager.Instance)
+        {
+            Vector2 off = bit.At - (Vector2)CursorManager.Instance.transform.position;
+            float far = off.magnitude;
+            if (far < t.FromSword && bit.Age > .08f) speed += off / Mathf.Max(.05f, far) * ((t.FromSword - far) / t.FromSword * 7f);
+        }
+        Vector2 clear = Bullets.I.Count > 0 ? Bullets.I.Clear(bit.At, t.FromShot) : Vector2.zero;
+        if (clear != Vector2.zero) speed += clear * 9f;
+        // Whoever cannot get out of the way in time gets out of sight.
+        float hide = clear.sqrMagnitude > t.FromShot * t.FromShot * .3f ? -1f : 1f;
+        bit.Left = Mathf.Clamp01(bit.Left + hide * dt / .08f);
+        return bit.At += speed * dt;
+    }
+
     private static Sprite _frame;
 
     // Loose sheets from a burst folder.
@@ -283,20 +469,24 @@ public sealed class Fx : MonoBehaviour
     }
 
     // The number in the taskbar grows when the coin lands, not before.
-    public static void Coin(Vector2 at, int amount = 0, float delay = 0f)
+    public static void Coin(Vector2 at, int amount = 0, float delay = 0f, Vector2 way = default)
     {
         var bit = I.Spawn("coin_kb", at, Color.white, CoinFlies + CoinPull, Mode.Fly, 9);
-        bit.Velocity = Random.insideUnitCircle * .35f + Vector2.up * .5f;
+        // Out of the body the way everything else goes.
+        bit.Velocity = Random.insideUnitCircle * .3f + (way == default ? Vector2.up * .5f : way * .8f);
         bit.Scale = Vector3.one * T.CoinPiece;
         bit.Coins = amount;
         Later(bit, delay);
     }
 
     // The coins of one enemy come out one after the other, so the counter jumps with each of them.
-    internal static void Coins(Vector2 at, int amount, float delay)
+    internal static void Coins(Vector2 at, int amount, float delay, Vector2 way = default)
     {
+        // They leave on the next quarter of a beat, if it is close.
+        float quarter = .119f, wait = (1f - Mathf.Repeat(Juice.Beat * 4f + delay / quarter, 1f)) * quarter;
+        if (wait < .09f) delay += wait;
         int pieces = Mathf.Clamp(amount, 1, 3), share = amount / pieces;
-        for (int i = 0; i < pieces; i++) Coin(at, i < pieces - 1 ? share : amount - share * (pieces - 1), delay + .045f * i);
+        for (int i = 0; i < pieces; i++) Coin(at, i < pieces - 1 ? share : amount - share * (pieces - 1), delay + .045f * i, way);
     }
 
     // Out of the body, a short look at it, then into the taskbar.
@@ -318,6 +508,7 @@ public sealed class Fx : MonoBehaviour
         float dt = game && game.IsFrozen && !game.IsGameOver ? 0f : Time.unscaledDeltaTime;
         _deaths.Step(dt);
         _remains.Step(dt);
+        Flow(dt);
         var camera = Camera.main;
         for (int i = _live.Count - 1; i >= 0; i--)
         {
@@ -346,25 +537,47 @@ public sealed class Fx : MonoBehaviour
             switch (bit.Mode)
             {
                 case Mode.Shard:
-                    body.position = bit.From + bit.Velocity * (bit.Life * (1f - (1f - t) * (1f - t)) * .5f);
+                    body.position = Float(bit, bit.Velocity * (1f - t), dt);
                     body.rotation = Quaternion.Euler(0, 0, Mathf.Round(bit.Spin * bit.Age / 45f) * 45f);
-                    body.localScale = bit.Scale * (1f - t * t);
+                    body.localScale = bit.Scale * ((1f - t * t) * bit.Left);
                     break;
                 case Mode.Chip:
-                    float gone = 1f - (1f - t) * (1f - t), air = t < .55f ? Mathf.Sin(t / .55f * Mathf.PI) * .35f : t < .8f ? Mathf.Sin((t - .55f) / .25f * Mathf.PI) * .12f : 0f;
-                    body.position = bit.From + bit.Velocity * (bit.Life * gone * .5f) + Vector2.up * air;
+                    float air = t < .55f ? Mathf.Sin(t / .55f * Mathf.PI) * .35f : t < .8f ? Mathf.Sin((t - .55f) / .25f * Mathf.PI) * .12f : 0f;
+                    body.position = Float(bit, bit.Velocity * (1f - t), dt) + Vector2.up * air;
                     body.rotation = Quaternion.Euler(0, 0, Mathf.Round(bit.Spin * bit.Life * Mathf.Min(t, .8f) / 45f) * 45f);
-                    body.localScale = bit.Scale * (t < .85f ? 1f : t < .93f ? .66f : .33f);
+                    body.localScale = bit.Scale * ((t < .85f ? 1f : t < .93f ? .66f : .33f) * bit.Left);
                     break;
                 case Mode.Puff:
-                    body.position = bit.From + bit.Velocity * (1f - (1f - t) * (1f - t)) * Juice.Motion;
+                    body.position = Float(bit, bit.Velocity * (2f * (1f - t) / bit.Life), dt);
                     float cloud = t < .35f ? 1.15f * Mathf.Sin(t / .35f * Mathf.PI * .5f) : t < .6f ? 1f : t < .8f ? .66f : .33f;
-                    body.localScale = new Vector3(bit.Scale.x * cloud, bit.Scale.y * cloud * (t < .2f ? .8f : 1f), 1f);
+                    cloud *= bit.Left;
+                    // Long along the stream, like smoke.
+                    float pull_ = Mathf.Min(.35f, bit.Drift.magnitude * .06f);
+                    if (pull_ > .05f) body.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(bit.Drift.y, bit.Drift.x) * Mathf.Rad2Deg);
+                    body.localScale = new Vector3(bit.Scale.x * cloud * (1f + pull_), bit.Scale.y * cloud * (t < .2f ? .8f : 1f) / (1f + pull_), 1f);
                     break;
                 case Mode.Line:
                     body.rotation = Quaternion.Euler(0, 0, bit.Angle);
                     body.localScale = new Vector3(bit.Scale.x, bit.Scale.y * (.35f + .65f * t), 1f);
                     if (!bit.Own) bit.View.color = t > .66f ? Danger : new Color(1f, 1f, 1f, .5f + .5f * t);
+                    break;
+                case Mode.River:
+                    // Up, along the way of the sword in three lanes, then down into the corner.
+                    Vector2 mouth = camera.ViewportToWorldPoint(new Vector3(.95f, .03f, 10f)), near = _path[4], far_ = _path[^1];
+                    Vector2 across = Vector2.Perpendicular((mouth - near).normalized) * (bit.Lane * .45f + .8f * Mathf.Sin(t * Mathf.PI * 2f) * (1f - t));
+                    float s = t * t * (3f - 2f * t), r = 1f - s;
+                    Vector2 one = Vector2.Lerp(far_, near, .5f) + Vector2.up * .8f;
+                    Vector2 to = r * r * r * bit.From + 3f * r * r * s * one + 3f * r * s * s * near + s * s * s * mouth + across * Mathf.Sin(t * Mathf.PI);
+                    bit.At = to;
+                    bit.Left = Mathf.Clamp01(bit.Left + (Bullets.I.Count > 0 && Bullets.I.Clear(to, .35f) != Vector2.zero ? -1f : 1f) * dt / .08f);
+                    body.position = to;
+                    body.rotation = Quaternion.Euler(0f, 0f, bit.Spin * bit.Age);
+                    body.localScale = bit.Scale * ((1f - .55f * s) * bit.Left);
+                    break;
+                case Mode.Slit:
+                    body.rotation = Quaternion.Euler(0, 0, bit.Angle);
+                    float shut = Mathf.Clamp01((bit.Age - .12f) / .08f);
+                    body.localScale = new Vector3(bit.Scale.x, bit.Scale.y * Mathf.Clamp01(.3f + bit.Age / .04f) * (1f - shut * shut), 1f);
                     break;
                 case Mode.Missing:
                     bit.View.enabled = bit.Age >= bit.Drag;

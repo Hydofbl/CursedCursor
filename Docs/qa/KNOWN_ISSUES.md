@@ -19,3 +19,8 @@ Ayrıntılı raporlar: `docs/qa/reports/` (qa, asset, perf).
 | 12 | Orta | Can çubuğunun boş kısmı beyazdı, az önce kaybedilen can görünmüyordu. | Hasar al | `IngameUIManager.cs` | Çözüldü (2026-12-26) |
 | 13 | Düşük | İlk kart Geri Al olunca altta "Henüz kartın yok" kalıyordu. | Tek kart olarak Geri Al'ı seç | `RunHud.cs` | Çözüldü (2026-12-26); koddan bakıldı, oyunda yeniden çekilmedi |
 | 14 | Orta | Kare hızı hiç ölçülmedi. Geniş ekranda odanın yanlarını ikinci bir kamera çiziyor. | 21:9 ekranda oyna | [devir listesi](../production/jobs/2026-12-26-devir-hidayet.md) | Açık, Hidayet |
+| 15 | Düşük | Uyarı çizgisi doğduğu ilk karede beyaz kare olarak görünüyordu. | Uyarı çizgisi çeken herhangi bir düşman ya da olay | `Fx.cs`, `Line` | Çözüldü (2026-12-26) |
+| 16 | Orta | 2–4. bölümde mermi, efekt ve Hansette'in pencereleri kafalardaki noise'u ve solukluğu taşımıyordu; iki ayrı sahneden gibi duruyordu. | 2. bölümde dövüş | `Grain.cs`, `Wear.shader` | Çözüldü (2026-12-26); 2D sanat ölçtü, onayladı |
+| 17 | Yüksek | Ada'nın bilgisayarında Unity'nin **Web Build Support** modülü yok; itch.io için WebGL sürümü derlenemiyor ve tarayıcıda denenmedi. | **Cursed Cursor > Build for Web** | `ReleaseBuild.cs` | Açık; Unity Hub → **Installs** → 6000.3.27f2 → **Add modules** → **Web Build Support** |
+| 18 | Düşük | Görev çubuğundaki saat mavi zeminde koyu kalıyordu; saat betiği rengi geri alıyordu. | Final masaüstü | `TimeController.cs`, `RecoveryDesktop.cs` | Çözüldü (2026-12-26) |
+| 19 | Düşük | Hasar anındaki bozulma düz kareler çiziyor, bazen bir yüzün üstüne biniyordu. | 4. bölümde hasar al | `ScreenRot.shader` | Çözüldü (2026-12-26) |

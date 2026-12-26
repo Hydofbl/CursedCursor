@@ -97,10 +97,10 @@ MonoBehaviour:
     Turkish: "TE\u015EEKK\xDCRLER!"
     English: THANK YOU!
   - Key: thanks.body
-    Turkish: "Ma\u011FaraJam 2023 \u2022 Panda Panda\n\nTasar\u0131m\nO\u011Fuzhan
+    Turkish: "Ma\u011FaraJam 2023 \u2022 Team Panpoko\n\nTasar\u0131m\nO\u011Fuzhan
       H\xFCseyin Kayal\u0131\n\n\xC7izim\nYaren \u201CAda\u201D \xC7etinkaya\n\nKod\nHidayet
       Furkan Birel"
-    English: "Ma\u011FaraJam 2023 \u2022 Panda Panda\n\nDesign\nO\u011Fuzhan H\xFCseyin
+    English: "Ma\u011FaraJam 2023 \u2022 Team Panpoko\n\nDesign\nO\u011Fuzhan H\xFCseyin
       Kayal\u0131\n\nArt\nYaren \u201CAda\u201D \xC7etinkaya\n\nCode\nHidayet Furkan
       Birel"
   - Key: settings.language
@@ -310,9 +310,6 @@ MonoBehaviour:
   - Key: boss.2
     Turkish: "G\xF6lgen"
     English: Your Shadow
-  - Key: boss.3
-    Turkish: "G\xFCvenlik Duvar\u0131"
-    English: Firewall
   - Key: boss.4
     Turkish: Hansette
     English: Hansette
@@ -558,9 +555,6 @@ MonoBehaviour:
   - Key: result.deleting
     Turkish: "Vir\xFCs siliniyor"
     English: Deleting the virus
-  - Key: boss.3.goal
-    Turkish: "K\u0131rm\u0131z\u0131 s\u0131rada bo\u015Flu\u011Fu bul"
-    English: Find the gap in the red row
   - Key: result.home
     Turkish: "Masa\xFCst\xFCne d\xF6n"
     English: Back to desktop
@@ -706,21 +700,12 @@ MonoBehaviour:
   - Key: curse.Zip
     Turkish: "\xD6len sa\xE7\u0131ld\u0131"
     English: Death burst
-  - Key: hud.health
-    Turkish: CAN
-    English: HEALTH
-  - Key: hud.shield
-    Turkish: KALKAN
-    English: SHIELD
   - Key: hud.shield.ready
     Turkish: "haz\u0131r"
     English: ready
   - Key: hud.shield.used
     Turkish: bitti
     English: used
-  - Key: hud.key
-    Turkish: ANAHTAR
-    English: KEY
   - Key: hud.key.none
     Turkish: yok
     English: none
@@ -799,9 +784,6 @@ MonoBehaviour:
   - Key: event.install.cut
     Turkish: 'Kes: +{0}'
     English: 'Cut: +{0}'
-  - Key: event.install.full
-    Turkish: "Dolarsa mermi ya\u011Far"
-    English: 'If full: bullets'
   - Key: event.install.last
     Turkish: "Son \u015Fans, kes!"
     English: Last chance, cut!
@@ -811,9 +793,6 @@ MonoBehaviour:
   - Key: event.install.half
     Turkish: "Yar\u0131da kald\u0131: +{0}"
     English: 'Stopped halfway: +{0}'
-  - Key: event.install.done
-    Turkish: Kuruldu.
-    English: Installed.
   - Key: gameover.by
     Turkish: 'Seni bitiren: {0}'
     English: 'Finished off by: {0}'
@@ -841,9 +820,6 @@ MonoBehaviour:
   - Key: by.boss2
     Turkish: "G\xF6lgen"
     English: your shadow
-  - Key: by.boss3
-    Turkish: "G\xFCvenlik Duvar\u0131"
-    English: the Firewall
   - Key: by.boss4
     Turkish: Hansette
     English: Hansette
@@ -955,9 +931,6 @@ MonoBehaviour:
   - Key: hans.install.won
     Turkish: "Tamam, gece kurar\u0131m."
     English: Fine, I'll do it overnight.
-  - Key: hans.install.done
-    Turkish: "\u015Eartlar\u0131 kabul etmi\u015Ftin."
-    English: You did accept the terms.
   - Key: hans.pop
     Turkish: "O reklam\u0131n paras\u0131 benimdi."
     English: That ad money was mine.
@@ -1818,9 +1791,6 @@ MonoBehaviour:
   - Key: hans.boss.2
     Turkish: Kendine vuruyorsun.
     English: Stop hitting yourself.
-  - Key: hans.boss.3
-    Turkish: "Duvar\u0131 ben \xF6rd\xFCm."
-    English: I built this wall.
   - Key: hans.boss.4
     Turkish: "Sil tu\u015Fu bende."
     English: I have the Delete key.
@@ -1939,3 +1909,246 @@ MonoBehaviour:
   - Key: gameover.noCards
     Turkish: "Kart\u0131n yoktu, yaln\u0131z yerini ald\u0131."
     English: You had no cards. She only took your place.
+  - Key: boss.3
+    Turkish: "Antivir\xFCs Hansette 2008"
+    English: Antivirus Hansette 2008
+  - Key: boss.3.goal
+    Turkish: "Yumruklar\u0131n aras\u0131ndaki bo\u015Fluktan ge\xE7"
+    English: Slip through the gap in the fists
+  - Key: boss.3.goal.2
+    Turkish: "Karantina: beyaz kutudan \xE7\u0131k"
+    English: 'Quarantine: get out of the white box'
+  - Key: boss.3.found
+    Turkish: "1 vir\xFCs bulundu: sen."
+    English: '1 virus found: you.'
+  - Key: boss.1.goal.2
+    Turkish: "Donan pencereler ate\u015F edecek, uzak dur"
+    English: Frozen windows will fire. Stay away
+  - Key: boss.1.hung
+    Turkish: "(Yan\u0131t vermiyor)"
+    English: (Not responding)
+  - Key: boss.2.goal.3
+    Turkish: "\u0130zini s\xFCr\xFCyor, yorulunca kes"
+    English: It follows your trail. Cut it when it's tired
+  - Key: boss.4.goal.2
+    Turkish: "\xD6nce etraf\u0131ndaki pencereleri kes"
+    English: Cut the windows around her first
+  - Key: by.boss3
+    Turkish: "Antivir\xFCs Hansette 2008"
+    English: Antivirus Hansette 2008
+  - Key: hans.three
+    Turkish: "\xDC\xE7 kere vurdun. Sayd\u0131m."
+    English: Three hits. I counted.
+  - Key: hans.coin
+    Turkish: "O coin'i ben d\xFC\u015F\xFCrm\xFC\u015Ft\xFCm."
+    English: That coin? I dropped it.
+  - Key: event.install.locked
+    Turkish: "\u0130ptal: yetkin yok"
+    English: 'Cancel: no permission'
+  - Key: event.install.later
+    Turkish: "\xD6b\xFCr odada s\xFCrecek: %{0}"
+    English: 'Continues next room: {0}%'
+  - Key: event.install.done
+    Turkish: Kuruldu.
+    English: Installed.
+  - Key: install.show
+    Turkish: "Kuruldum. Y\xF6neticin benim."
+    English: Installed. I'm your admin now.
+  - Key: tip.coin
+    Turkish: "Ta\u015F\u0131n\u0131yor: senin coin'in"
+    English: 'Moving: your coin'
+  - Key: tip.abduct
+    Turkish: "Bu bana laz\u0131m."
+    English: I need this one.
+  - Key: tip.heal
+    Turkish: "Onar\u0131l\u0131yor: arkada\u015F\u0131m"
+    English: 'Repairing: my friend'
+  - Key: ad.back
+    Turkish: Reklam (1)
+    English: Ad (1)
+  - Key: bin.kept
+    Turkish: "Geri D\xF6n\xFC\u015F\xFCm (1)"
+    English: Recycle Bin (1)
+  - Key: tip.worm.full
+    Turkish: "Masa\xFCst\xFC doldu."
+    English: The desktop is full.
+  - Key: tip.curious
+    Turkish: Ne okuyorsun?
+    English: What are you reading?
+  - Key: tip.copy
+    Turkish: Ctrl+C
+    English: Ctrl+C
+  - Key: tip.bored
+    Turkish: "0 \xF6\u011Fe se\xE7ildi"
+    English: 0 items selected
+  - Key: tip.sulk
+    Turkish: "Hansette yan\u0131t vermiyor"
+    English: Hansette is not responding
+  - Key: end.remove.title
+    Turkish: "Hansette kald\u0131r\u0131l\u0131yor"
+    English: Removing Hansette
+  - Key: end.remove.text
+    Turkish: "Kapatt\u0131\u011F\u0131n her \u015Fey geri geliyor."
+    English: Everything you closed is coming back.
+  - Key: end.remove.stuck
+    Turkish: Bir dosya direniyor.
+    English: One file is resisting.
+  - Key: end.cut
+    Turkish: "Hepsini kes: fareyi h\u0131zla savur"
+    English: 'Cut them all: swipe the mouse fast'
+  - Key: end.skip
+    Turkish: "Ge\xE7"
+    English: Skip
+  - Key: end.you.title
+    Turkish: Sen.exe
+    English: You.exe
+  - Key: end.you.copy
+    Turkish: Sen ({0}).exe
+    English: You ({0}).exe
+  - Key: end.you.now
+    Turkish: "\u015Eimdi pencere sensin."
+    English: Now you're the window.
+  - Key: end.you.1
+    Turkish: "H\xE2l\xE2 buraday\u0131m."
+    English: Still here.
+  - Key: end.you.2
+    Turkish: Beni de mi?
+    English: Me too?
+  - Key: end.you.3
+    Turkish: "\xD6nce \xF6b\xFCr\xFCn\xFC kapat."
+    English: Close the other one first.
+  - Key: end.you.4
+    Turkish: Emin misin?
+    English: Are you sure?
+  - Key: end.rude
+    Turkish: "Kapanm\u0131yorsun. Ne ay\u0131p."
+    English: You won't close. How rude.
+  - Key: end.everyday
+    Turkish: "Her g\xFCn bunu mu yap\u0131yordun?"
+    English: You did this every day?
+  - Key: end.flag
+    Turkish: "Seni kapatamad\u0131m. Sen kal."
+    English: I can't close you. You can stay.
+  - Key: end.off.title
+    Turkish: "Bilgisayar\u0131 kapat"
+    English: Turn off computer
+  - Key: end.off.wait
+    Turkish: Beklet
+    English: Stand by
+  - Key: end.off.peek
+    Turkish: "I\u015F\u0131klar s\xF6nd\xFC. H\xE2l\xE2 i\xE7erideyim."
+    English: Lights are off. I'm still in here.
+  - Key: end.off.web
+    Turkish: Bu bir sekme. X'i sende.
+    English: This is a browser tab. The X is yours.
+  - Key: boss.1.goal.3
+    Turkish: "\xDC\xE7 pencere var, renkli olan\u0131 kes"
+    English: Three windows. Cut the colored one
+  - Key: boss.2.goal.2
+    Turkish: "Son \xFC\xE7 hamleni tekrarl\u0131yor, oradan uzak dur"
+    English: It repeats your last three moves. Stay clear of them
+  - Key: boss.3.goal.3
+    Turkish: "Z\u0131rh\u0131 d\xFC\u015Ft\xFC. Ko\u015Farken ka\xE7, sonra kes"
+    English: Its armor is gone. Dodge the charge, then cut
+  - Key: boss.4.goal.3
+    Turkish: Pencereleri yine kes, sonra onu bitir
+    English: Cut the windows again, then finish her
+  - Key: hans.boss.3
+    Turkish: Beni korusun diye kurdum.
+    English: I installed him to protect me.
+  - Key: hans.bossHalf.3
+    Turkish: "Lisans\u0131 2009'da bitmi\u015F."
+    English: His license expired in 2009.
+  - Key: hans.bossLast.3
+    Turkish: "2 vir\xFCs m\xFC? Ben de mi?!"
+    English: 2 viruses? Even me?!
+  - Key: hans.install.done
+    Turkish: "Art\u0131k her odaday\u0131m."
+    English: I'm in every room now.
+  - Key: event.install.full
+    Turkish: "Dolarsa y\xF6netici benim"
+    English: When it's full, I'm admin
+  - Key: event.install.near
+    Turkish: "Az kald\u0131, geliyorum."
+    English: Nearly in.
+  - Key: install.show.small
+    Turkish: "\u0130zin verdin. \u0130leri'ye bast\u0131n."
+    English: You agreed. You clicked Next.
+  - Key: tip.worm
+    Turkish: "Kopyalan\u0131yor: ben"
+    English: 'Copying: me'
+  - Key: end.hold
+    Turkish: "Dur, burada \xE7al\u0131\u015F\u0131yorum ben."
+    English: Hey, I'm working here.
+  - Key: end.off.bye
+    Turkish: "\xC7\u0131karken beni kapatma."
+    English: Don't close me on your way out.
+  - Key: install.title
+    Turkish: Hansette Kurulumu
+    English: Hansette Setup
+  - Key: event.admin
+    Turkish: "Y\xF6netici: Hansette, {0} oda"
+    English: 'Admin: Hansette, rooms left: {0}'
+  - Key: hud.health
+    Turkish: Can
+    English: Health
+  - Key: hud.shield
+    Turkish: Kalkan
+    English: Shield
+  - Key: hud.key
+    Turkish: Anahtar
+    English: Key
+  - Key: end.site
+    Turkish: 'Team Panpoko: <link="https://panpoko.com"><color=#0F4CBF><u>panpoko.com</u></color></link>'
+    English: 'Team Panpoko: <link="https://panpoko.com"><color=#0F4CBF><u>panpoko.com</u></color></link>'
+  - Key: enemy.hunter.two
+    Turkish: "H\u0131zl\u0131 arama"
+    English: Quick search
+  - Key: enemy.hunter.joke
+    Turkish: "Duvar\u0131 buldu. Seni ar\u0131yordu."
+    English: Found a wall. It was looking for you.
+  - Key: enemy.thrower.two
+    Turkish: "Yeniden g\xF6nderiliyor"
+    English: Sending again
+  - Key: enemy.thrower.joke
+    Turkish: "\u0130letilemedi. G\xF6nderene d\xF6nd\xFC."
+    English: Undeliverable. Returned to sender.
+  - Key: enemy.ad.joke
+    Turkish: "K\xFC\xE7\xFCltt\xFCn. Sesi h\xE2l\xE2 a\xE7\u0131k."
+    English: Minimized. The sound's still on.
+  - Key: enemy.eye.two
+    Turkish: "Kay\u0131t ba\u015Flad\u0131"
+    English: Now recording
+  - Key: enemy.eye.caught
+    Turkish: KAYIT
+    English: REC
+  - Key: enemy.eye.joke
+    Turkish: "Bulan\u0131k \xE7\u0131kt\u0131n. Bir daha ge\xE7."
+    English: You came out blurry. Do it again.
+  - Key: enemy.scroll.two
+    Turkish: Sayfa 2 / 94
+    English: Page 2 / 94
+  - Key: enemy.scroll.joke
+    Turkish: "Okumadan ge\xE7tin. \u0130\xE7inde 1000 dolar vard\u0131."
+    English: You didn't read it. It paid $1,000.
+  - Key: enemy.bin.two
+    Turkish: Kutu doldu
+    English: Bin full
+  - Key: enemy.bin.joke
+    Turkish: "Kutuyu bo\u015Faltt\u0131n. Onlar bana laz\u0131md\u0131."
+    English: You emptied the bin. I needed those.
+  - Key: enemy.lock.two
+    Turkish: "Fiyat artt\u0131"
+    English: Price went up
+  - Key: enemy.lock.joke
+    Turkish: 189 dolar. Panama'ya postala.
+    English: $189. Mail it to Panama.
+  - Key: boss.2.undo
+    Turkish: Geri al
+    English: Undo
+  - Key: boss.4.paste
+    Turkish: "Kopyala, yap\u0131\u015Ft\u0131r"
+    English: Copy, paste
+  - Key: chat.you
+    Turkish: Sen
+    English: You

@@ -47,22 +47,42 @@ public sealed class EnemyWear : MonoBehaviour
         // The two piles stand .74 and .53 apart in the drawing.
         parts[0].At = new Vector2(-.74f, .53f) * .6f;
         parts[1].At = new Vector2(.05f, -.6f);
+        // His face lies on top of everything, the sign falls away to the lower right.
+        parts[1].Order = 5;
         var middle = new Vector2(.51f, -.62f);
         parts[3].Size = 1.35f;
         parts[3].Tilt = -18f;
-        parts[3].At = middle - (Vector2)(Quaternion.Euler(0f, 0f, parts[3].Tilt) * middle) * parts[3].Size;
+        parts[3].At = middle - (Vector2)(Quaternion.Euler(0f, 0f, parts[3].Tilt) * middle) * parts[3].Size + new Vector2(.4f, -.2f);
         return parts;
     }
     // Darker than any floor, with a line of eight pixels around it.
     private static Part[] Shadow(string name)
     {
         var parts = new[] { Boss(name + "_L1_splinters", 1, 0f, 0f, 9f, .12f), Boss(name + "_L2_body", 2, 0f, 1f, 4f, 0f) };
-        foreach (var part in parts) { part.Halo = .074f; part.Tone = new Color(.5f, .45f, .55f); }
+        foreach (var part in parts) { part.Halo = .035f; part.Tone = new Color(.5f, .45f, .55f); }
         return parts;
     }
-    private static Part[] Wall(string name) => new[]
+    // Cut in two along its spine, and the halves pull at each other.
+    private static Part[] Split(string name)
     {
-        Boss(name + "_L1_flames", 1, 0f, -.2f, 3f, .03f, .1f), Boss(name + "_L2_wall", 2, 0f, 0f, 0f, 0f), Boss(name + "_L3_hedge", 3, 0f, .2f, 3f, .02f)
+        var parts = new[] { Boss(name + "_L1_splinters", 1, 0f, 0f, 12f, .14f), Boss(name + "_L2_left", 2, -.25f, 1f, 6f, .03f), Boss(name + "_L3_right", 3, .25f, 1f, -6f, .07f) };
+        // The splinters are thin: their own line is enough.
+        foreach (var part in parts) { part.Halo = part.Order == 1 ? 0f : .03f; part.Tone = new Color(.5f, .45f, .55f); }
+        return parts;
+    }
+    // The wings are gone. Only the long blade is left.
+    private static Part[] Blade(string name)
+    {
+        var parts = new[] { Boss(name + "_L1_blade", 1, 0f, 1.6f, 7f, 0f, .05f) };
+        parts[0].Halo = .035f;
+        parts[0].Tone = new Color(.5f, .45f, .55f);
+        return parts;
+    }
+    // The guard: arms hang from their screws and swing late, the hat latest. Its armour never moves against its body.
+    private static Part[] Guard(string name, Vector2 hip, Vector2 hat, Vector2 left, Vector2 right) => new[]
+    {
+        Boss(name + "_L1_legs", 1, hip.x, hip.y, 1f, 0f), Boss(name + "_L2_body", 2, hip.x, hip.y, 2f, .02f, .02f), Boss(name + "_L3_armor", 3, hip.x, hip.y, 2f, .02f, .02f),
+        Boss(name + "_L4_hat", 4, hat.x, hat.y, 6f, .08f), Boss(name + "_L5_fistL", 5, left.x, left.y, 8f, .05f), Boss(name + "_L6_fistR", 6, right.x, right.y, -8f, .07f)
     };
 
     private static readonly Dictionary<string, Part[]> Sets = new(System.StringComparer.Ordinal)
@@ -99,7 +119,10 @@ public sealed class EnemyWear : MonoBehaviour
         },
         ["boss_error"] = Error("boss_error"), ["boss_error_2"] = Torn("boss_error_2"), ["boss_error_3"] = Error("boss_error_3"),
         ["boss_shadow"] = Shadow("boss_shadow"), ["boss_shadow_hot"] = Shadow("boss_shadow_hot"),
-        ["boss_firewall"] = Wall("boss_firewall"), ["boss_firewall_2"] = Wall("boss_firewall_2")
+        ["boss_shadow_2"] = Split("boss_shadow_2"), ["boss_shadow_2_hot"] = Split("boss_shadow_2_hot"), ["boss_shadow_3"] = Blade("boss_shadow_3"), ["boss_shadow_3_hot"] = Blade("boss_shadow_3_hot"),
+        ["boss_guard_1"] = Guard("boss_guard_1", new(0f, -.7f), new(0f, .94f), new(-1f, .29f), new(.96f, .35f)),
+        ["boss_guard_2"] = Guard("boss_guard_2", new(.05f, -.71f), new(.21f, .77f), new(-.89f, .21f), new(.85f, .39f)),
+        ["boss_guard_3"] = Guard("boss_guard_3", new(.19f, -.62f), new(.13f, .83f), new(-.65f, -.15f), new(.94f, .35f))
     };
 
     // Which friend wears which object, and how large the head is.
@@ -149,8 +172,6 @@ public sealed class EnemyWear : MonoBehaviour
 
     private static readonly int LevelId = Shader.PropertyToID("_Level"), GrainId = Shader.PropertyToID("_Grain"), PatchId = Shader.PropertyToID("_Patch"),
         SeedId = Shader.PropertyToID("_Seed"), MaskId = Shader.PropertyToID("_WearMask");
-    // Still grain of levels 1 to 4, measured on the heads.
-    private static readonly float[] Grains = { 0f, .06f, .035f, .04f };
     private static Material _worn;
     private static MaterialPropertyBlock _block;
     private int _level, _patch;
@@ -177,7 +198,7 @@ public sealed class EnemyWear : MonoBehaviour
         _block ??= new MaterialPropertyBlock();
         _block.Clear();
         _block.SetFloat(LevelId, _level);
-        _block.SetFloat(GrainId, layer.Clean ? 0f : Grains[VirusTuning.LevelIndex]);
+        _block.SetFloat(GrainId, layer.Clean ? 0f : Grain.Levels[VirusTuning.LevelIndex]);
         _block.SetFloat(PatchId, _patch);
         _block.SetFloat(SeedId, layer.Seed);
         var mask = VirusArt.Get(Masks[layer.Seed % Masks.Length]);

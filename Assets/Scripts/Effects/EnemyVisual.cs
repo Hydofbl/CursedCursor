@@ -36,6 +36,8 @@ public class EnemyVisual : MonoBehaviour
     private Spring _lookX, _lookY;
     private Vector3 _lastRoot;
     private Transform _shade;
+    // How far the object it wears hangs below the head.
+    private float _hangs;
     private CircleCollider2D _body;
 
     private void Awake()
@@ -84,6 +86,7 @@ public class EnemyVisual : MonoBehaviour
             _wear = EnemyWear.Attach(_spriteRenderer);
             _shade.GetComponent<SpriteRenderer>().sortingOrder = -30;
         }
+        _hangs = set is "gate" or "enemy_gate" ? .45f : set is "lock" or "enemy_lock" ? .35f : 0f;
         bool head = EnemyWear.HeadOf(set, out int index, out float size);
         if (head) { _head = VirusArt.I.Heads[index]; ShowHealth(1f); }
         else { _head = null; _fit = 1f; _wear.Break(VirusTuning.LevelIndex, 0); _spriteRenderer.sprite = VirusArt.Actor(set); }
@@ -148,7 +151,8 @@ public class EnemyVisual : MonoBehaviour
     // ------------------------------------------------ the edge of a boss
 
     // Copies in one colour behind its parts: a thin line that can stay, and a wide white one for a moment after a cut.
-    private const int Sides = 8;
+    // A guardian is so large that eight copies would show their corners.
+    private int Round => Heavy ? 16 : 8;
     private readonly System.Collections.Generic.List<SpriteRenderer> _edge = new(), _parts = new();
     private bool _edgeOld = true;
     private int _edgeUsed;
@@ -161,11 +165,29 @@ public class EnemyVisual : MonoBehaviour
         _lineWide = wide;
     }
 
-    private void Edge(bool hit)
+    // Seconds since the last wound. The white border is there at once and closes inwards. A warning, which grows outwards, stays on top.
+    private float _burst = 9f, _again = 9f, _grown = 9f;
+    private Spring _swell;
+
+    private float Burst()
+    {
+        var t = VirusTuning.I.Fight;
+        _burst += Time.unscaledDeltaTime;
+        _again += Time.unscaledDeltaTime;
+        if (_burst > t.BurstTime) return 0f;
+        float shut = Mathf.Clamp01((_burst - t.BurstHold) / Mathf.Max(.01f, t.BurstTime - t.BurstHold));
+        return (Heavy ? t.BurstBoss : t.BurstWide) * (1f - shut * shut) * (Warning > 0f ? .5f : 1f)
+            // A cut while it is still open pushes it out once more. The white itself never blinks.
+            * (_again < .08f ? 1f + .35f * Juice.Motion : 1f);
+    }
+
+    private void Edge(float burst)
     {
         if (!Solid) return;
+        bool hit = burst > 0f;
+        if (!hit && _lineWide <= 0f && _edgeWide <= 0f) return;
         if (_edgeOld) Wrap();
-        float wide = hit ? Mathf.Max(VirusTuning.I.Fight.EdgeWide, _lineWide) : _lineWide;
+        float wide = Mathf.Max(burst, _lineWide);
         Color tone = hit ? Color.white : _lineTone;
         if (wide == _edgeWide && tone == _edgeTone) return;
         _edgeWide = wide;
@@ -177,8 +199,8 @@ public class EnemyVisual : MonoBehaviour
             if (!copy.enabled) continue;
             copy.color = tone;
             var part = copy.transform.parent;
-            // Units, whatever size the part is drawn in. Not its size of this moment, it may be growing.
-            float reach = wide / Mathf.Max(.01f, part == transform ? Size : part.localScale.x), angle = i % Sides * Mathf.PI * 2f / Sides;
+            // Units, whatever size the part is drawn in. What it wears hangs on a holder that is free of its size already.
+            float reach = wide / Mathf.Max(.01f, part == transform ? Size : part.localScale.x), angle = i % Round * Mathf.PI * 2f / Round;
             copy.transform.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * reach;
         }
     }
@@ -193,8 +215,8 @@ public class EnemyVisual : MonoBehaviour
         foreach (var part in _parts)
         {
             // White rims have the shape of their part.
-            if (!part.enabled || !part.sprite || part.sharedMaterial == Solid || part.name.EndsWith("_r", System.StringComparison.Ordinal)) continue;
-            for (int i = 0; i < Sides; i++)
+            if (!part.enabled || !part.sprite || part.sharedMaterial == Solid || part == _rim || part.name.EndsWith("_r", System.StringComparison.Ordinal)) continue;
+            for (int i = 0; i < Round; i++)
             {
                 if (_edgeUsed == _edge.Count) _edge.Add(new GameObject("Edge").AddComponent<SpriteRenderer>());
                 var copy = _edge[_edgeUsed++];
@@ -203,7 +225,7 @@ public class EnemyVisual : MonoBehaviour
                 copy.sharedMaterial = Solid;
                 copy.sortingLayerID = _spriteRenderer.sortingLayerID;
                 // Behind all parts, their rims and halos.
-                copy.sortingOrder = _spriteRenderer.sortingOrder - (_wear ? 20 : 1);
+                copy.sortingOrder = _spriteRenderer.sortingOrder - (_wear ? 20 : 2);
             }
         }
     }
@@ -232,8 +254,15 @@ public class EnemyVisual : MonoBehaviour
     private Spring _reachX, _reachY, _long, _mass;
     internal void Blow(float speed) => _mass.Speed += speed * Juice.Motion;
 
+    // Drawn running to the left: turned over when it runs to the right.
+    internal bool Mirrored;
+    private Spring _mirror;
+
     // Turns the whole picture, for a dash. Degrees.
     internal float Face;
+    // The walk of its kind. Degrees.
+    internal float Sway;
+    private Spring _sway;
 
     // The heads lose pieces of their face as they lose health.
     internal void ShowHealth(float left)
@@ -287,6 +316,13 @@ public class EnemyVisual : MonoBehaviour
         _recoil = VirusTuning.I.Fight.HitRecoil;
         _recoilDuration = _recoil.length > 0 ? _recoil[_recoil.length - 1].time : 0f;
         _hitTimer = 0f;
+        var t = VirusTuning.I.Fight;
+        // Never more than three times a second. The growth answers every cut.
+        if (_burst >= t.BurstTime) _burst = 0f; else _again = 0f;
+        _grown = 0f;
+        _swell.Speed = 0f;
+        _swell.Value = Mathf.Max(_swell.Value, (Heavy ? t.SwellBoss : t.Swell) * (Juice.Motion > 0f ? 1f : .3f));
+        if (!_white) _edgeOld = true;
         if (_wear) _wear.Kick(direction.x >= 0f ? 16f : -16f);
         Show();
     }
@@ -319,7 +355,7 @@ public class EnemyVisual : MonoBehaviour
             }
         }
         if (_hitTimer >= flash) _white = false;
-        if (Heavy) Edge(_white);
+        Edge(Burst());
         bool isFlashing = _white && !Heavy;
         _spriteRenderer.sharedMaterial = isFlashing ? flashMaterial : _material;
         _spriteRenderer.color = isFlashing ? Color.white : Tint;
@@ -341,7 +377,8 @@ public class EnemyVisual : MonoBehaviour
         squash += _mass.Step(0f, 3f, .35f, dt);
         float along = Dash == Vector2.zero ? 0f : Face != 0f || Mathf.Abs(Dash.y) > Mathf.Abs(Dash.x) ? -.2f : .25f;
         squash += _long.Step(along * Juice.Motion, 5f, .35f, dt);
-        squash = Mathf.Clamp(squash, -.3f, .45f);
+        // A face stays a face, however hard it was hit.
+        squash = Heavy ? Mathf.Clamp(squash, -.3f, .45f) : Mathf.Clamp(squash, -.15f, .15f);
 
         // Walks in hops and leans into its direction. Stands still during a warning.
         Vector3 root = transform.parent.position;
@@ -364,10 +401,12 @@ public class EnemyVisual : MonoBehaviour
 
         float spawn = Mathf.Clamp01(_spawnTimer / spawnTime);
         // Grows slightly over its size, then settles
-        float size = spawn + Mathf.Sin(spawn * Mathf.PI) * 0.25f;
+        float size = (spawn + Mathf.Sin(spawn * Mathf.PI) * 0.25f) * (1f + ((_grown += Time.unscaledDeltaTime) < .07f ? _swell.Value : _swell.Step(0f, 3f, .4f, Time.unscaledDeltaTime)));
 
         // Wider and shorter with the same volume
-        transform.localScale = new Vector3(_scale.x * _fit * size * (1f + squash), _scale.y * _fit * size / (1f + squash), _scale.z);
+        float over = 1f - _mirror.Step(Mirrored ? 2f : 0f, 4f, .8f, dt);
+        if (Mathf.Abs(over) < .12f) over = over < 0f ? -.12f : .12f;
+        transform.localScale = new Vector3(_scale.x * over * _fit * size * (1f + squash), _scale.y * _fit * size / (1f + squash), _scale.z);
 
         float shake = Mathf.Sin(Time.time * 70f) * warningShake * Warning * Warning;
         float recoil = _hitTimer < _recoilDuration ? _recoil.Evaluate(_hitTimer) * (Heavy ? VirusTuning.I.Fight.HeavyRecoil : 1f) * Juice.Motion : 0f;
@@ -375,9 +414,9 @@ public class EnemyVisual : MonoBehaviour
         var reach = new Vector3(_reachX.Step(Reach.x / parent, 5f, .5f, dt), _reachY.Step(Reach.y / parent, 5f, .5f, dt));
         transform.localPosition = _position + reach + Vector3.right * shake + _localSwipe * recoil + Vector3.up * (hop * feel.HopHeight) + new Vector3(_lookX.Value, _lookY.Value + (_wear ? _wear.Slide : 0f));
         float turn = _hitTimer < squashTime ? (1f - _hitTimer / squashTime) * -10f * Mathf.Sign(_localSwipe.x) : 0f;
-        transform.localRotation = Quaternion.Euler(0f, 0f, _lean + turn + (Face != 0f ? 0f : boil) + _face.Step(Face, 5f, .5f, dt));
+        transform.localRotation = Quaternion.Euler(0f, 0f, _lean + turn + (Face != 0f ? 0f : boil) + _face.Step(Face, 5f, .5f, dt) + _sway.Step(Sway * Juice.Motion, 4f, .6f, dt));
         // The drawings have wide empty margins, so the body circle gives the size.
         _shade.localScale = Vector3.one * (_body.radius * 1.25f * size * (1f - hop * .2f));
-        _shade.localPosition = new Vector3(0f, -_body.radius * 1.05f);
+        _shade.localPosition = new Vector3(0f, -_body.radius * 1.05f - _hangs);
     }
 }

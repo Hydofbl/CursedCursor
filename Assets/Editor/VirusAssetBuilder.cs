@@ -20,7 +20,10 @@ public static class VirusAssetBuilder
     [MenuItem("Cursed Cursor/Rebuild Virus Assets")]
     public static void Rebuild()
     {
-        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Drawings })) Import(AssetDatabase.GUIDToAssetPath(guid));
+        // All in one go, and only what has other settings than it should have.
+        AssetDatabase.StartAssetEditing();
+        try { foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Drawings })) Import(AssetDatabase.GUIDToAssetPath(guid)); }
+        finally { AssetDatabase.StopAssetEditing(); }
 
         // Tick, Pop, Cut, Bought, Swoosh, Door, Thud, Death, Message, Curse, Hurt
         var bank = Asset<SoundBank>(Home + "/SoundBank.asset");
@@ -32,7 +35,7 @@ public static class VirusAssetBuilder
         var art = Asset<VirusArt>(Home + "/VirusArt.asset");
         // The artist's own window parts are looked up by name as well. The originals are not changed.
         var shell = new[] { "mini frame", "literally bos frame", "msn notification", "msn icon", "uyari icon", "xp button", "xp button hover", "xp button pressed",
-            "xp button disabled", "hans icon", "upgrade hans", "uwu hans anime", "X BUT", "checkbox", "checkbox check" }.Select(n => "Assets/Sprites/Windows/" + n + ".png")
+            "xp button disabled", "hans icon", "upgrade hans", "uwu hans anime", "X BUT", "checkbox", "checkbox check", "taskbar button", "notepad icon" }.Select(n => "Assets/Sprites/Windows/" + n + ".png")
             .Concat(new[] { "ds_mini frame", "ds_literally bos frame", "ds_menu frame" }.Select(n => "Assets/Sprites/Windows/distorted windows/" + n + ".png"));
         art.Sprites = AssetDatabase.FindAssets("t:Sprite", new[] { Drawings }).Select(AssetDatabase.GUIDToAssetPath).Concat(shell)
             .Select(AssetDatabase.LoadAssetAtPath<Sprite>).Where(x => x).ToArray();
@@ -121,7 +124,7 @@ public static class VirusAssetBuilder
     private static void Import(string path)
     {
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-        string name = Path.GetFileNameWithoutExtension(path);
+        string name = Path.GetFileNameWithoutExtension(path), before = EditorJsonUtility.ToJson(importer);
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
         bool flat = path.Contains("/Interface/");
@@ -146,7 +149,7 @@ public static class VirusAssetBuilder
         settings.spriteMeshType = SpriteMeshType.FullRect;
         settings.spriteGenerateFallbackPhysicsShape = false;
         importer.SetTextureSettings(settings);
-        importer.SaveAndReimport();
+        if (EditorJsonUtility.ToJson(importer) != before) importer.SaveAndReimport();
     }
 
     // The desktop shop reads its list from Resources. The scene keeps its reference when the asset moves.

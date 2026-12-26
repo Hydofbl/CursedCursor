@@ -38,6 +38,7 @@ public sealed class PopupStorm : MonoBehaviour
         [Tooltip("The bouncing window: pixels per second")] public float BounceSpeed = 210f;
         [Tooltip("The sticky window: seconds it hangs on the pointer")] public float Sticks = 1.5f;
         [Tooltip("The shutdown window: seconds on its clock, and how long the screen is black")] public float Shutdown = 60f, Black = 1.1f;
+        [Tooltip("The windows that crawl over the whole desktop. They come instead of the stack")] public WindowWorm.Tuning Worm = new();
     }
 
     private sealed class Popup
@@ -88,7 +89,7 @@ public sealed class PopupStorm : MonoBehaviour
 
     internal static readonly Advert[] Adverts =
     {
-        new() { Art = "ad4_once_sonra", W = 840, H = 520, Texts = new[] { ("ad.4.a", new Rect(24, 20, 390, 110), 42f, false), ("ad.4.b", new Rect(76, 434, 260, 50), 38f, false), ("ad.4.c", new Rect(506, 434, 260, 50), 38f, false) } },
+        new() { Art = "ad4_once_sonra", W = 840, H = 520, Texts = new[] { ("ad.4.a", new Rect(24, 20, 390, 110), 42f, false), ("ad.4.b", new Rect(76, 434, 260, 50), 44f, false), ("ad.4.c", new Rect(506, 434, 260, 50), 44f, false) } },
         new() { Art = "ad8_engelleyici_a", Other = "ad8_engelleyici_b", W = 1280, H = 240, Texts = new[] { ("ad.8.a", new Rect(500, 24, 750, 192), 52f, false) } },
         new() { Art = "ad1_kart", W = 840, H = 520, Texts = new[] { ("ad.1.a", new Rect(36, 22, 768, 126), 50f, true) } },
         new() { Art = "ad7_destek_a", Other = "ad7_destek_b", W = 600, H = 600, Texts = new[] { ("ad.7.a", new Rect(24, 14, 300, 122), 38f, false), ("ad.7.b", new Rect(30, 484, 540, 104), 42f, false) } },
@@ -106,7 +107,7 @@ public sealed class PopupStorm : MonoBehaviour
     private static int _advert, _talk, _spent, _trial;
     private static bool _calm, _paid;
 
-    private struct Order { public float At; public Vector2 Where; public string Key; public int Ad; public bool Copy, Small, Restored; }
+    private struct Order { public float At; public Vector2 Where; public string Key; public int Ad; public bool Copy, Small, Restored, Force; }
 
     private readonly List<Popup> _open = new(), _leaving = new();
     private readonly List<Order> _due = new();
@@ -181,6 +182,8 @@ public sealed class PopupStorm : MonoBehaviour
     {
         var popup = Find(id);
         if (popup == null) return;
+        // Somebody wants to see that one.
+        if (Crawling) _worm.Melt(popup.Home);
         popup.Body.SetAsLastSibling();
         popup.Turn.Speed = 90f * Juice.Motion;
         popup.PushY.Speed = 500f * Juice.Motion;
@@ -212,6 +215,23 @@ public sealed class PopupStorm : MonoBehaviour
             return popup.Body;
         }
         return null;
+    }
+
+    // The X the player is on the way to. way: direction of the pointer, length 1.
+    internal RectTransform Aimed(Vector2 from, Vector2 way)
+    {
+        RectTransform found = null;
+        float least = float.MaxValue;
+        foreach (var popup in _open)
+        {
+            if (popup.Away || popup.Age < 1f || popup.Kind == Kind.Bounce) continue;
+            Vector2 d = popup.Home + popup.Close.anchoredPosition - from;
+            float far = d.magnitude;
+            if (far < 170f || far > 620f || far >= least || Vector2.Dot(d / far, way) < .95f) continue;
+            least = far;
+            found = popup.Close;
+        }
+        return found;
     }
 
     internal void Shift(int id, Vector2 delta)
@@ -339,10 +359,10 @@ public sealed class PopupStorm : MonoBehaviour
     }
 
     // An answer in a conversation always comes. Everything else has to fit into the crowd.
-    private Popup Open(Vector2 at, string key, int ad = -1, bool restored = false, bool copy = false, bool small = false)
+    private Popup Open(Vector2 at, string key, int ad = -1, bool restored = false, bool copy = false, bool small = false, bool force = false)
     {
         bool reply = key != null && (key[0] == 'c' || key == Flag);
-        if (!reply && !restored && _open.Count >= _most) return null;
+        if (!reply && !restored && !force && _open.Count >= _most) return null;
         _made++;
         key ??= Pick();
         var popup = new Popup { Key = key, Restored = restored, Copy = copy, Small = small, Id = _id++, Pitch = _made % 5 };
@@ -405,6 +425,7 @@ public sealed class PopupStorm : MonoBehaviour
     // Another language: the same windows at the same places, written anew.
     private void Relabel()
     {
+        if (_worm) _worm.Kill();
         foreach (var popup in _open)
         {
             int order = popup.Body.GetSiblingIndex();
@@ -567,7 +588,7 @@ public sealed class PopupStorm : MonoBehaviour
         {
             int number = i + 1;
             string caption = Localization.Get(buttons + ".b" + number);
-            var button = UiKit.XpButton(body, _font, "B" + i, (i - (count - 1) * .5f) * (wide + 8f), -h / 2 + (popup.Small ? 32 : 38), wide, popup.Small ? 38 : 46, caption, popup.Small ? 19 : 22);
+            var button = UiKit.XpButton(body, _font, "B" + i, (i - (count - 1) * .5f) * (wide + 8f), -h / 2 + (popup.Small ? 32 : 38), wide, popup.Small ? 38 : 46, caption, popup.Small ? 22 : 24);
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             var label = button.GetComponentInChildren<TMP_Text>();
             if (popup.Kind == Kind.Grey) { button.interactable = false; label.color = new Color32(110, 108, 96, 255); }
@@ -849,6 +870,7 @@ public sealed class PopupStorm : MonoBehaviour
     // Everything goes with the player into the photo. What was open waits here, and three of them come along into the fight.
     internal void Give(List<Transform> things)
     {
+        if (_worm) _worm.Kill();
         _stayed.Clear();
         WindowTally.Left.Clear();
         foreach (var popup in _open)
@@ -897,13 +919,19 @@ public sealed class PopupStorm : MonoBehaviour
 
     private void Tide(float dt)
     {
-        if (!_begun || _calm || _now < _breathUntil || _folder != null || _now - _lastClose < _t.Answer) return;
+        if (!_begun || Crawling || _calm || _now < _breathUntil || _folder != null || _now - _lastClose < _t.Answer) return;
         _tide += dt;
         if (_wave < _t.WaveAt.Length)
         {
             if (_tide < _t.WaveAt[_wave]) return;
             int count = Mathf.Min(_t.Wave[_wave++], _most - _open.Count - _due.Count);
             _nextAt = _tide + Of(_t.Every);
+            if (_wave - 1 == _t.StackWave && _t.Worm.Most > 0)
+            {
+                // The friend may finish his sentence first.
+                _wormAt = _level == 1 && RunProgress.LastLevel <= 0 ? Mathf.Max(_now, _t.TalkFree) : _now;
+                return;
+            }
             if (_wave - 1 == _t.StackWave && count > 1)
             {
                 // One joke, many times, in one line.
@@ -920,6 +948,48 @@ public sealed class PopupStorm : MonoBehaviour
         if (_tide < _nextAt || _spent * 3 >= Of(_t.GiveUp) * 2) return;
         _nextAt = _tide + Of(_t.Every);
         Open(Vector2.positiveInfinity, null);
+    }
+
+    // ------------------------------------------------ the worm
+
+    // Adverts that fill a large window.
+    private static readonly int[] Wide = { 0, 6, 2, 7 };
+    private WindowWorm _worm;
+    private int _worms, _wormAd;
+    private float _wormAt = float.PositiveInfinity;
+    private bool _wormNow;
+
+    // Covers the desktop: nothing else happens meanwhile.
+    internal bool Crawling => _worm && _worm.Working;
+    internal void CrawlNow() => _wormNow = true;
+
+    private void Crawl()
+    {
+        if (_worm || _black || _folder != null) return;
+        bool due = _begun && !_calm && _now >= _wormAt && _worms < _t.Worm.Most && _spent * 3 < Of(_t.GiveUp) * 2 && !(Hand && Hand.Busy);
+        if (!due && !_wormNow) return;
+        _wormNow = false;
+        _wormAd = Wide[_worms++ % Wide.Length];
+        // An open window of that kind is the first piece.
+        var first = _open.Find(p => p.Key == "ad" && !p.Away && p.Age > 1f && Array.IndexOf(Wide, p.Ad) >= 0);
+        if (first != null) _wormAd = first.Ad;
+        _worm = WindowWorm.Come(this, _font, _t.Worm, _wormAd, first?.Home, first != null ? first.Size.x / _t.Worm.Width : 1f);
+        _wormAt = _now + _t.Worm.Every;
+        if (Hand && Juice.Motion > 0f) Hand.Ride(_worm);
+    }
+
+    // What it leaves behind is real, and comes even when the desktop is full.
+    internal void Remain(Func<Vector2, float> when, float time)
+    {
+        int count = Mathf.Clamp(_most - _open.Count, _t.Worm.RealLeast, _t.Worm.RealMost);
+        Vector2 half = new Vector2(Adverts[_wormAd].W * .5f + 12f, Adverts[_wormAd].H * .5f + 54f) * .5f;
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 at = Clear(Inside(Place(Mouse()), half), half);
+            _due.Add(new Order { At = _now + when(at), Where = at, Key = "ad", Ad = _wormAd, Copy = true, Force = true });
+        }
+        _wormAt = _now + time + _t.Worm.Every;
+        _breathUntil = Mathf.Max(_breathUntil, _now + time + 1.5f);
     }
 
     // What some of them do while they are open.
@@ -1013,7 +1083,9 @@ public sealed class PopupStorm : MonoBehaviour
             _black = null;
         }
         Tide(dt);
-        if (Juice.Motion > 0f && _open.Count > 3 && now >= _twitchAt)
+        Crawl();
+        bool crawling = Crawling;
+        if (!crawling && Juice.Motion > 0f && _open.Count > 3 && now >= _twitchAt)
         {
             _twitchAt = now + _t.Twitch;
             var one = _open[UnityEngine.Random.Range(0, _open.Count)];
@@ -1022,10 +1094,10 @@ public sealed class PopupStorm : MonoBehaviour
         }
         for (int i = 0; i < _due.Count; i++)
         {
-            if (now < _due[i].At || _folder != null) continue;
+            if (now < _due[i].At || _folder != null || crawling && !_due[i].Force) continue;
             var due = _due[i];
             _due.RemoveAt(i--);
-            Open(due.Where, due.Key, due.Ad, due.Restored, due.Copy, due.Small);
+            Open(due.Where, due.Key, due.Ad, due.Restored, due.Copy, due.Small, due.Force);
         }
         if (_calm && _open.Count == 0 && _leaving.Count == 0 && _spent > 0 && !_paid && now - _lastClose > 1.2f && _due.Count == 0 && Localization.Has(Flag + ".text")) Open(Vector2.zero, Flag);
         for (int i = 0; i < _open.Count; i++)
@@ -1033,7 +1105,7 @@ public sealed class PopupStorm : MonoBehaviour
             var popup = _open[i];
             popup.Age += dt;
             if (popup.Asked && popup.Age >= _t.DeafTime) { popup.Asked = false; Close(popup); i--; continue; }
-            Act(popup, dt);
+            if (!crawling) Act(popup, dt);
             float t = popup.In.Step(1f, 5.5f, .5f, dt), far = 0f;
             if (popup.Away) far = popup.Clock = Mathf.Min(1f, popup.Clock + dt * 3.2f);
             far *= far;

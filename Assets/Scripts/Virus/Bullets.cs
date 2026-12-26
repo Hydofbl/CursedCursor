@@ -38,6 +38,12 @@ public sealed class Bullets : MonoBehaviour
         public Transform From;
         public string By;
         public BaseEnemyManager.Culprit? Who;
+        // Comes back: from where, how far it goes, and where in that it is. 0: no, 1: out, 2: waits, 3: back.
+        public Vector2 Home;
+        public float Reach, Pause, Return;
+        public int Leg;
+        public GameObject Trail, Dots;
+        public SpriteRenderer Rim;
     }
 
     private static Bullets _instance;
@@ -74,6 +80,7 @@ public sealed class Bullets : MonoBehaviour
             view.sortingLayerName = "Foreground";
             // Above every enemy, effect and window (20 to 28), below the sword (38 to 41) and the numbers.
             view.sortingOrder = 30;
+            Grain.On(view);
         }
         view.gameObject.SetActive(true);
         view.sprite = VirusArt.Get(sprite);
@@ -158,6 +165,97 @@ public sealed class Bullets : MonoBehaviour
         shot.View.sprite = picture;
         shot.Drawn = true;
         shot.Size = Native(picture) * VirusTuning.I.Fight.ShotScale;
+    }
+
+    // Flies out, hangs still, and takes the same way back. The way is drawn from the start. Whoever cuts it while it hangs or returns owns it.
+    internal void Boomerang(Vector2 at, Vector2 velocity, int damage, float reach, float pause, float back, Shooter by)
+    {
+        var room = Current;
+        if (!room || Free() <= 0) return;
+        Vector2 way = velocity.normalized, centre = room.transform.position;
+        float far = 1f;
+        for (; far < reach; far += .2f)
+        {
+            Vector2 next = at + way * (far + .2f) - centre;
+            if (Mathf.Abs(next.x) > 7.1f || Mathf.Abs(next.y) > 3.6f || Stopped(room, at + way * (far + .4f), .2f)) break;
+        }
+        var shot = Launch(at, velocity, damage, false, 0f, by);
+        if (shot == null) return;
+        shot.Leg = 1;
+        shot.Home = at;
+        shot.Reach = far;
+        shot.Pause = pause;
+        shot.Return = back;
+        shot.Trail = new GameObject("Way back");
+        shot.Trail.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 0f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg));
+        // Shown only while it stands still out there: that is when the way back has to be read.
+        shot.Dots = new GameObject("Dots");
+        shot.Dots.transform.SetParent(shot.Trail.transform, false);
+        for (float x = .5f; x < far; x += .45f)
+        {
+            VirusDirector.Quad(shot.Dots.transform, UiKit.Ink, "Background", 8, Vector2.right * x, new Vector2(.24f, .16f));
+            VirusDirector.Quad(shot.Dots.transform, Color.white, "Background", 9, Vector2.right * x, new Vector2(.16f, .08f));
+        }
+        shot.Dots.SetActive(false);
+        shot.Rim = new GameObject("Rim").AddComponent<SpriteRenderer>();
+        shot.Rim.transform.SetParent(shot.Trail.transform, false);
+        shot.Rim.sprite = shot.View.sprite;
+        shot.Rim.sharedMaterial = EnemyVisual.Solid;
+        shot.Rim.color = Color.white;
+        shot.Rim.sortingLayerID = shot.View.sortingLayerID;
+        shot.Rim.sortingOrder = shot.View.sortingOrder - 1;
+        shot.Rim.enabled = false;
+    }
+
+    private static void Turns(Shot shot)
+    {
+        if (shot.Leg == 1 && Vector2.Distance(shot.Position, shot.Home) >= shot.Reach)
+        {
+            shot.Leg = 2;
+            shot.Wait = shot.Pause;
+            shot.Velocity = Vector2.zero;
+        }
+        else if (shot.Leg == 2 && shot.Wait <= 0f)
+        {
+            shot.Leg = 3;
+            shot.Velocity = (shot.Home - shot.Position).normalized * shot.Return;
+            shot.Life = Vector2.Distance(shot.Home, shot.Position) / shot.Return;
+        }
+        shot.Rim.enabled = shot.Leg > 1;
+        if (shot.Leg < 2) return;
+        shot.Rim.transform.SetPositionAndRotation(shot.Position, shot.View.transform.rotation);
+        shot.Rim.transform.localScale = shot.View.transform.localScale * (1.32f + (shot.Leg == 2 ? .16f * Mathf.Sin(Mathf.Clamp01(shot.Wait / shot.Pause) * Mathf.PI) : 0f));
+    }
+
+    // Everything in the air moves with the page, but never onto the player.
+    internal void Shift(Vector2 step, Vector2 pointer, float free)
+    {
+        foreach (var shot in _live)
+        {
+            if (shot.Orbit > 0f || shot.Leg > 0) continue;
+            Vector2 next = shot.Position + step;
+            float far = Vector2.Distance(next, pointer);
+            if (far < free && far < Vector2.Distance(shot.Position, pointer)) continue;
+            shot.Position = next;
+        }
+    }
+
+    // Drags what is near into a mouth. Returns how much arrived.
+    internal int Pull(Vector2 mouth, float reach, float step)
+    {
+        int eaten = 0;
+        for (int i = _live.Count - 1; i >= 0; i--)
+        {
+            var shot = _live[i];
+            if (shot.Friend || shot.Orbit > 0f || shot.Leg > 0 || Vector2.Distance(shot.Position, mouth) > reach) continue;
+            shot.Velocity = Vector2.zero;
+            shot.Life = Mathf.Max(shot.Life, .5f);
+            shot.Position = Vector2.MoveTowards(shot.Position, mouth, step);
+            if (Vector2.Distance(shot.Position, mouth) > .35f) continue;
+            Remove(i, false);
+            eaten++;
+        }
+        return eaten;
     }
 
     public void Ring(Vector2 at, int count, float speed, int damage, float offset = 0f, bool big = false, Shooter by = default)
@@ -258,6 +356,23 @@ public sealed class Bullets : MonoBehaviour
         shot.Life = 2.5f;
     }
 
+    // Way out of the nearest enemy shot, as long as the space that is missing. Zero when there is enough of it.
+    internal Vector2 Clear(Vector2 at, float space)
+    {
+        Vector2 way = Vector2.zero;
+        float near = space;
+        foreach (var shot in _live)
+        {
+            if (shot.Friend) continue;
+            Vector2 off = at - shot.Position;
+            float far = off.magnitude - shot.Radius;
+            if (far >= near) continue;
+            near = far;
+            way = (off.sqrMagnitude > .0001f ? off.normalized : Vector2.up) * (space - far);
+        }
+        return way;
+    }
+
     internal bool AnyIn(Rect area)
     {
         foreach (var shot in _live) if (area.Contains(shot.Position)) return true;
@@ -277,6 +392,7 @@ public sealed class Bullets : MonoBehaviour
     {
         var shot = _live[index];
         _live.RemoveAt(index);
+        if (shot.Trail) Destroy(shot.Trail);
         if (!shot.View) return;
         if (burst) Fx.Shards(shot.Position, shot.Friend ? Fx.Mint : Fx.Paper, 3, Vector2.zero, 3f);
         shot.View.gameObject.SetActive(false);
@@ -339,6 +455,8 @@ public sealed class Bullets : MonoBehaviour
             shot.View.transform.position = shot.Position;
             shot.View.transform.localScale = Vector3.one * (size * shot.Size);
             if (shot.Turns) shot.View.transform.rotation = turn;
+            if (shot.Leg > 0) Turns(shot);
+            if (shot.Dots && shot.Dots.activeSelf != (shot.Leg == 2)) shot.Dots.SetActive(shot.Leg == 2);
 
             Vector2 local = shot.Position - centre;
             bool outside = Mathf.Abs(local.x) > 7.6f || Mathf.Abs(local.y) > 4.1f;
@@ -363,6 +481,13 @@ public sealed class Bullets : MonoBehaviour
 
             if (born < 1f || lining) continue;
             float distance = Distance(shot.Position, cursor.StrokeStart, cursor.StrokeEnd);
+            if (shot.Leg > 1 && cursor.StrokeSpeed > 5f && distance <= shot.Radius + t.CursorRadius + .12f)
+            {
+                Remove(i, true);
+                Friendly(shot.Position, cursor.MoveDirection * 9f, Mathf.Max(1, shot.Damage));
+                GameFeel.Instance.PlayBlocked(shot.Position, cursor.MoveDirection);
+                continue;
+            }
             if (distance <= shot.Radius + t.CursorRadius)
             {
                 Remove(i, true);

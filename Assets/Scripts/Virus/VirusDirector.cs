@@ -5,7 +5,7 @@ using UnityEngine;
 
 // What the virus itself does while its enemies fight: Hansette's hand selects, throws and crops.
 // White is coming, red hurts, purple is only Hansette. No events in boss, start or card rooms.
-public sealed class VirusDirector : MonoBehaviour
+public sealed partial class VirusDirector : MonoBehaviour
 {
     private enum Event { None, Select, Solitaire, Swarm, Install, Blue, Crop }
 
@@ -28,7 +28,21 @@ public sealed class VirusDirector : MonoBehaviour
     private Vector2 _stillAt;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Forget() { Seen.Clear(); Bag.Clear(); }
+    private static void Forget() { Seen.Clear(); Bag.Clear(); ForgetSetup(); }
+
+    private static void ForgetSetup()
+    {
+        _setup = -1f;
+        _setupRooms = _admin = _setupLevel = _fights = 0;
+        _first = true;
+    }
+
+    // Her setup goes on from room to room. The first one cannot be stopped, so everybody sees it finish once.
+    private static float _setup = -1f;
+    private static int _setupRooms, _admin, _setupLevel, _fights;
+    private static bool _first = true;
+    private int _freed;
+    private bool _installing, _helped;
 
     private static VirusTuning.EventTuning T => VirusTuning.I.Events;
     private static int Level => VirusTuning.LevelIndex;
@@ -38,10 +52,14 @@ public sealed class VirusDirector : MonoBehaviour
     private static readonly string[] Killers = { null, "by.select", "by.cards", "by.swarm", null, "by.blue", "by.crop" };
     // The one event on the screen right now. No window opens beside it, and the test bot reads it.
     public static string Showing => !_instance ? "" : _instance._busy ? Names[(int)_instance._last] :
-        _instance._longRunning || _instance._bar != null ? Names[(int)_instance._lastLong] : "";
+        _instance._longRunning || _instance._bar != null && !_first ? Names[(int)_instance._lastLong] : "";
     private static bool Reduced => !GameFeel.IsScreenShakeOn;
 
-    internal static void Attach() => _instance = new GameObject("Virus Director").AddComponent<VirusDirector>();
+    internal static void Attach()
+    {
+        if (Level == 0) ForgetSetup();
+        _instance = new GameObject("Virus Director").AddComponent<VirusDirector>();
+    }
 
     // Asked before the furniture is placed. True means the room needs a floor without checker tiles.
     internal static bool PlanRoom(Room room) => _instance && _instance.Plan(room);
@@ -50,10 +68,13 @@ public sealed class VirusDirector : MonoBehaviour
     {
         _plan = Event.None;
         bool allowed = room.Role == RoomRole.Passage || room.Role == RoomRole.Junction || room.Role == RoomRole.Key;
-        if (allowed && !_wasLong && _longs < T.LongRooms[Level] && Random.value < T.LongChance)
+        if (allowed) _fights++;
+        // The first setup: from the second fight on, until it is through.
+        if (_first && allowed && _fights >= 2) _plan = _lastLong = Event.Install;
+        else if (allowed && !_wasLong && _longs < T.LongRooms[Level] && Random.value < T.LongChance)
         {
             var options = new List<Event>(3);
-            if (room.Waves.Length > 1) options.Add(Event.Install);
+            if (room.Waves.Length > 1 && !_first && _setupLevel != Level && _admin == 0) options.Add(Event.Install);
             if (Level >= 1) options.Add(Event.Blue);
             if (Level >= 2) options.Add(Event.Crop);
             if (options.Count > 1) options.Remove(_lastLong);
@@ -91,14 +112,19 @@ public sealed class VirusDirector : MonoBehaviour
             _knocked = false;
             _doorWait = 0f;
             _quiet = T.Quiet[Level] * .5f;
+            _freed = 0;
+            _helped = false;
+            NewRoom();
         }
         MoveHand();
         if (!room || !CursorManager.CombatActive) return;
 
         bool fighting = room.Status != RoomStatus.cleared && room.SpawnedEnemyCount > 0;
+        Meddle(fighting);
         if (!fighting)
         {
-            if (room.Status == RoomStatus.cleared && (_busy || _longRunning)) StopAll(true);
+            if (room.Status == RoomStatus.cleared && _sign) { Leave(_sign); _sign = null; }
+            if (room.Status == RoomStatus.cleared && (_busy || _longRunning || _installing)) StopAll(true);
             _calm = VirusTuning.I.ClearSilence;
             if (room.Status == RoomStatus.cleared) PointOut(room);
             return;
@@ -119,6 +145,13 @@ public sealed class VirusDirector : MonoBehaviour
 
         if (!GameFeel.BossAlone) Presence();
         if (room.Role is RoomRole.Guardian or RoomRole.Start or RoomRole.Card) return;
+        if (_admin > 0 && !_sign && !_installing && _bar == null && !InstallShow.Running) Sign();
+        if (_admin > 0 && !_helped && _waveAge > 1.2f) Help();
+        if (_plan == Event.Install && _first && _waveAge > .8f)
+        {
+            _plan = Event.None;
+            StartCoroutine(Install(true));
+        }
         if (_plan != Event.None && !_longRunning && !_busy && _waveAge > 1f && (_plan != Event.Install || _wave >= 2))
         {
             _longRunning = true;
@@ -126,7 +159,7 @@ public sealed class VirusDirector : MonoBehaviour
             _plan = Event.None;
             _quiet = T.Quiet[Level];
         }
-        if (_busy || _beats >= T.BeatsPerRoom[Level] || _waveAge < 2.5f || _longRunning || _bar != null) return;
+        if (_busy || _beats >= T.BeatsPerRoom[Level] || _waveAge < 2.5f || _longRunning || _bar != null && !_first) return;
         bool weak = IngameUIManager.Instance && health <= 25;
         _quiet -= Time.deltaTime * (weak ? .5f : 1f);
         if (_quiet > 0f || Bullets.I.Count > 70) return;
@@ -157,7 +190,7 @@ public sealed class VirusDirector : MonoBehaviour
 
     private IEnumerator Long(Event kind)
     {
-        yield return kind == Event.Install ? Install() : kind == Event.Blue ? BlueRoom() : Crop();
+        yield return kind == Event.Install ? Install(false) : kind == Event.Blue ? BlueRoom() : Crop();
         _longRunning = false;
         _quiet = T.Quiet[Level];
     }
@@ -190,13 +223,15 @@ public sealed class VirusDirector : MonoBehaviour
     private void StopAll(bool won)
     {
         StopAllCoroutines();
+        EndAct();
+        _installing = false;
         var bar = won ? _bar : null;
         for (int i = _live.Count - 1; i >= 0; i--) if (bar == null || _live[i] != bar.Root) Leave(_live[i]);
         if (_room) _room.Kept = Room.FullArena;
         _busy = _longRunning = false;
         _bar = null;
         Free();
-        if (bar != null) StartCoroutine(Half(bar));
+        if (bar != null) StartCoroutine(_first && bar.Read < 0f ? Pause(bar) : Half(bar));
     }
 
     // ---------------------------------------------------------------- drawing helpers
@@ -223,9 +258,9 @@ public sealed class VirusDirector : MonoBehaviour
         _leaving.Add((root, Time.time + .3f));
     }
 
-    private static SpriteRenderer Quad(Transform parent, Color color, string layer, int order, Vector2 at, Vector2 size, string sprite = "solid")
+    internal static SpriteRenderer Quad(Transform parent, Color color, string layer, int order, Vector2 at, Vector2 size, string sprite = "solid")
     {
-        var view = new GameObject(sprite).AddComponent<SpriteRenderer>();
+        var view = Grain.On(new GameObject(sprite).AddComponent<SpriteRenderer>());
         view.transform.SetParent(parent, false);
         view.sprite = VirusArt.Get(sprite);
         view.color = color;
@@ -233,6 +268,20 @@ public sealed class VirusDirector : MonoBehaviour
         view.sortingOrder = order;
         view.drawMode = sprite == "solid" ? SpriteDrawMode.Sliced : SpriteDrawMode.Tiled;
         Place(view, at, size);
+        return view;
+    }
+
+    // The paper of a window in the arena: ends under its frame, with the corners of the frame. scale: the one of the frame.
+    internal static SpriteRenderer Paper(Transform parent, Color color, string layer, int order, Vector2 size, float scale)
+    {
+        float side = .14f * scale, top = 1.18f * scale;
+        // The black line everything in this game is drawn with.
+        var ink = Quad(parent, UiKit.Ink, layer, order - 1, Vector2.zero, size + Vector2.one * .055f);
+        ink.sprite = UiKit.Corner(.5f * scale);
+        ink.size = size + Vector2.one * .055f;
+        var view = Quad(parent, color, layer, order, new Vector2(0f, (side - top) * .5f), new Vector2(size.x - side * 2f, size.y - side - top), "solid");
+        view.sprite = UiKit.Corner(.24f * scale);
+        view.size = new Vector2(size.x - side * 2f, size.y - side - top);
         return view;
     }
 
@@ -244,6 +293,13 @@ public sealed class VirusDirector : MonoBehaviour
         view.drawMode = SpriteDrawMode.Sliced;
         view.size = size;
         return view;
+    }
+
+    internal static void Outline(Transform parent, Rect area, float width, Color color)
+    {
+        var edges = new SpriteRenderer[4];
+        for (int i = 0; i < 4; i++) edges[i] = Quad(parent, color, "Foreground", 3, Vector2.zero, Vector2.zero);
+        Frame(edges, area.center, area.size, width, color);
     }
 
     private static void Place(SpriteRenderer view, Vector2 at, Vector2 size)
@@ -271,7 +327,7 @@ public sealed class VirusDirector : MonoBehaviour
     }
 
     // Large warnings pulse twice a second, never faster.
-    private static bool Pulse(float time) => Mathf.Repeat(time * 2f, 1f) < .6f;
+    internal static bool Pulse(float time) => Mathf.Repeat(time * 2f, 1f) < .6f;
 
     private static float Back(float t)
     {
@@ -295,15 +351,16 @@ public sealed class VirusDirector : MonoBehaviour
     // She drags a selection box over the player and deletes whatever is inside, her own side too.
     private IEnumerator Select(float slow)
     {
-        // She has one pointer: the second box starts when it has let go of the first.
-        if (Level >= 2) StartCoroutine(SelectBox(slow, 0f, false));
-        yield return SelectBox(slow, Level >= 2 ? .65f + .8f * slow : 0f, true);
+        // She has one pointer, and the blow of the first box is seen before the second one starts.
+        if (Level >= 2) yield return SelectBox(slow, 0f);
+        yield return SelectBox(slow, Level >= 2 ? T.SelectBetween : 0f);
     }
 
-    private IEnumerator SelectBox(float slow, float delay, bool last)
+    // Small first, as if she was not sure, then much larger than anybody expects. What is left is a hole.
+    private IEnumerator SelectBox(float slow, float delay)
     {
         yield return Wait(delay);
-        Vector2 size = Vector2.Lerp(T.SelectSmall, T.SelectLarge, Level / 3f);
+        Vector2 size = Vector2.Lerp(T.SelectSmall, T.SelectLarge, Level / 3f) * (Level >= 2 ? T.SelectTwo : T.SelectScale);
         Vector2 centre = Local(Pointer);
         centre = new Vector2(Mathf.Clamp(centre.x, -7f + size.x * .5f, 7f - size.x * .5f), Mathf.Clamp(centre.y, -3.7f + size.y * .5f, 3.7f - size.y * .5f));
         Vector2 corner = centre + new Vector2(-size.x, size.y) * .5f;
@@ -315,26 +372,50 @@ public sealed class VirusDirector : MonoBehaviour
         var edges = new SpriteRenderer[4];
         for (int i = 0; i < 4; i++) edges[i] = Quad(root.transform, Night, "Foreground", 3, corner, Vector2.zero);
         LevelAudio.Instance.PlayProjectileThrow();
-        float grow = .8f * slow, hold = .3f * slow;
-        for (float t = 0f; t < grow + hold; t += Tick)
+        float grow = 1.05f * slow;
+        for (float t = 0f; t < grow; t += Tick)
         {
-            float open = Back(t / grow);
+            // 45 percent, back to 30, and then all of it.
+            float k = t / grow, open = k < .35f ? .45f * Mathf.SmoothStep(0f, 1f, k / .35f) : k < .55f ? Mathf.Lerp(.45f, .3f, Mathf.SmoothStep(0f, 1f, (k - .35f) / .2f)) :
+                .3f + .7f * Back((k - .55f) / .45f);
             Vector2 now = size * open, middle = corner + new Vector2(now.x, -now.y) * .5f;
             Place(fill, middle, now);
             Color32 tone = Warn;
             tone.a = (byte)(Pulse(t) ? 105 : 60);
             fill.color = tone;
             Frame(edges, middle, now, .09f, Night);
-            if (t < grow + .1f) _handGoal = world + corner + new Vector2(now.x, -now.y);
+            _handGoal = world + corner + new Vector2(now.x, -now.y);
             yield return null;
         }
-        if (last) { Click(); Hold(Look.No, "tip.delete", "cursor.cur"); }
-        Frame(edges, centre, size, .14f, Red);
-        fill.color = new Color32(238, 34, 43, 190);
-        LevelAudio.Instance.PlayEnemyDash();
-        Glitch.Kick(.35f, .18f);
+        // Everything inside is marked. This is the moment to leave.
         var area = new Rect(centre - size * .5f, size);
         Caught.Clear();
+        BaseEnemyManager.Around(_room, world + centre, size.magnitude, null, e => { if (area.Contains(Local(e.transform.position))) Caught.Add(e); });
+        foreach (var enemy in Caught)
+        {
+            float r = enemy.HitRadius * 2.3f;
+            Outline(root.transform, new Rect(Local(enemy.transform.position) - Vector2.one * r * .5f, Vector2.one * r), .07f, Night);
+        }
+        Caught.Clear();
+        Sfx.Play(Sound.Tick, .4f, .8f);
+        var dashes = Dashes(root.transform, size);
+        Place(fill, centre, size);
+        for (float t = 0f; t < T.SelectLock * slow; t += Tick)
+        {
+            Color32 tone = Warn;
+            tone.a = (byte)(Pulse(t) ? 150 : 95);
+            fill.color = tone;
+            Frame(edges, centre, size, .14f, Night);
+            March(dashes, centre, size, t * 2.4f, Snow);
+            yield return null;
+        }
+        Click();
+        Hold(Look.No, "tip.delete", "cursor.cur");
+        Frame(edges, centre, size, .2f, Red);
+        March(dashes, centre, size, 0f, Color.clear);
+        fill.color = new Color32(238, 34, 43, 190);
+        LevelAudio.Instance.PlayEnemyDash();
+        Glitch.Kick(.5f, .2f);
         BaseEnemyManager.Around(_room, world + centre, size.magnitude, null, e => { if (area.Contains(Local(e.transform.position))) Caught.Add(e); });
         int share = Mathf.RoundToInt(VirusTuning.I.LevelHealth[Level] * T.SelectEnemyShare);
         foreach (var enemy in Caught) enemy.TakePower(share, Vector2.down);
@@ -342,14 +423,62 @@ public sealed class VirusDirector : MonoBehaviour
         bool hit = false;
         for (float t = 0f; t < .15f; t += Tick)
         {
-            if (!hit && Crosses(area, Local(CursorManager.Instance.StrokeStart), Local(Pointer))) { hit = true; Hurt(Event.Select, last ? _hand : null); }
+            if (!hit && Crosses(area, Local(CursorManager.Instance.StrokeStart), Local(Pointer))) { hit = true; Hurt(Event.Select, _hand); }
             yield return null;
         }
         _room.Decay.Break(world + centre, size.y * .6f);
-        for (int i = 0; i < 4; i++)
-            Fx.Shards(world + centre + new Vector2((i % 2 - .5f) * size.x, (i / 2 - .5f) * size.y) * .7f, Purple, 4, Vector2.zero, 4f);
-        if (last) Free();
+        for (int i = 0; i < 9; i++)
+        {
+            Vector2 at = world + centre + new Vector2((i % 3 - 1f) * size.x, (i / 3 - 1f) * size.y) * .36f;
+            Fx.Shards(at, i % 2 == 0 ? Purple : Fx.Paper, 4, Vector2.zero, 5f);
+        }
+        Free();
+        if (Reduced) { Leave(root); yield break; }
+        // Nothing is there any more but the marked edge. It does no harm.
+        foreach (Transform part in root.transform) if (part.name != "Dash" && part.gameObject != fill.gameObject) part.gameObject.SetActive(false);
+        fill.color = new Color32(10, 0, 20, 210);
+        StartCoroutine(Hole(root, fill, dashes, centre, size));
+    }
+
+    private IEnumerator Hole(GameObject root, SpriteRenderer fill, SpriteRenderer[] dashes, Vector2 centre, Vector2 size)
+    {
+        var pop = new Spring { Value = 1.06f };
+        for (float t = 0f; t < T.SelectHole && root; t += Tick)
+        {
+            // The floor is really gone. It opens with a jerk and is sucked shut at the end.
+            float shut = Mathf.Clamp01((t - T.SelectHole + .3f) / .3f), open = pop.Step(1f, 5f, .45f, Time.deltaTime) * (1f - shut * shut);
+            fill.size = size * open;
+            March(dashes, centre, size * Mathf.Max(.05f, open), t * .9f, Purple);
+            yield return null;
+        }
         Leave(root);
+    }
+
+    private static SpriteRenderer[] Dashes(Transform parent, Vector2 size)
+    {
+        var dashes = new SpriteRenderer[Mathf.RoundToInt((size.x + size.y) * 2f / .6f)];
+        for (int i = 0; i < dashes.Length; i++)
+        {
+            dashes[i] = Quad(parent, Color.clear, "Foreground", 4, Vector2.zero, new Vector2(.34f, .08f));
+            dashes[i].name = "Dash";
+        }
+        return dashes;
+    }
+
+    // The marked edge of an old paint program: its dashes walk around, in small steps.
+    private static void March(SpriteRenderer[] dashes, Vector2 middle, Vector2 size, float offset, Color color)
+    {
+        float whole = (size.x + size.y) * 2f, step = whole / dashes.Length;
+        offset = Reduced ? 0f : Mathf.Floor(offset / .15f) * .15f;
+        for (int i = 0; i < dashes.Length; i++)
+        {
+            float at = Mathf.Repeat(i * step + offset, whole);
+            bool wide = at < size.x || at >= size.x + size.y && at < size.x * 2f + size.y;
+            Vector2 place = at < size.x ? new Vector2(at - size.x * .5f, size.y * .5f) : at < size.x + size.y ? new Vector2(size.x * .5f, size.y * .5f - (at - size.x)) :
+                at < size.x * 2f + size.y ? new Vector2(size.x * .5f - (at - size.x - size.y), -size.y * .5f) : new Vector2(-size.x * .5f, at - size.x * 2f - size.y - size.y * .5f);
+            Place(dashes[i], middle + place, wide ? new Vector2(.34f, .08f) : new Vector2(.08f, .34f));
+            dashes[i].color = color;
+        }
     }
 
     private static void Frame(SpriteRenderer[] edges, Vector2 middle, Vector2 size, float width, Color color)
@@ -561,11 +690,13 @@ public sealed class VirusDirector : MonoBehaviour
     }
 
     private Bar _bar;
-    private static readonly Color32 Running = new(122, 44, 196, 255), Stopped = new(92, 88, 110, 255), DeepRed = new(150, 16, 26, 255);
+    private static readonly Color32 Running = new(122, 44, 196, 255), Stopped = new(92, 88, 110, 255), Bright = new(178, 98, 250, 255);
 
-    // She installs herself. The bar hangs at 99 percent, which is the last chance.
-    private IEnumerator Install()
+    // She installs herself, and everybody she loses makes room for her. forced: the first one, which no cut can stop.
+    private IEnumerator Install(bool forced)
     {
+        _installing = true;
+        _freed = 0;
         Introduce(Event.Install);
         const float height = 3.15f;
         Vector2 place = (Vector2)_room.transform.position + Vector2.up * height;
@@ -595,19 +726,28 @@ public sealed class VirusDirector : MonoBehaviour
             Root = root,
             Cells = cells,
             Percent = Text(root.transform, "", Snow, "Foreground", 8, Vector2.zero, new Vector2(5f, .4f), 2.6f, TextAlignmentOptions.Center),
-            Left = Text(root.transform, Localization.Format("event.install.cut", coins), Snow, "Foreground", 8, new Vector2(-1.75f, .645f), new Vector2(1.8f, .3f), 2.4f, TextAlignmentOptions.Left),
+            Left = Text(root.transform, forced ? Localization.Get("event.install.locked") : Localization.Format("event.install.cut", coins), Snow, "Foreground", 8, new Vector2(-1.75f, .645f), new Vector2(1.8f, .3f), 2.4f, TextAlignmentOptions.Left),
             Right = Text(root.transform, Localization.Get("event.install.full"), Snow, "Foreground", 8, new Vector2(1f, .645f), new Vector2(3.3f, .3f), 2.4f, TextAlignmentOptions.Right)
         };
-        float value = T.InstallStart, hold = 0f, cut = 0f, shake = 0f, age = 0f;
+        if (!forced) _setupLevel = Level;
+        else _setupRooms++;
+        // It never goes back below where it stood when this room began.
+        float least = forced ? Mathf.Max(T.FirstLeast[Mathf.Min(_setupRooms, T.FirstLeast.Length) - 1], _setup) : 0f;
+        float value = forced ? least : T.InstallStart, shownValue = value, cut = 0f, shake = 0f, age = 0f;
         int shown = -1;
         bool watching = true;
-        while (true)
+        while (value < 100f)
         {
             float dt = Tick;
             age += dt;
             if (watching && age > 1.4f) { watching = false; Free(); }
-            if (value < 99f) value = Mathf.Min(99f, value + T.InstallFill * dt);
-            else if ((hold += dt) >= T.InstallHold) break;
+            value += T.InstallSpeed * dt;
+            if (_freed > 0)
+            {
+                value += T.InstallPerEnemy * _freed;
+                _freed = 0;
+                shake = Mathf.Max(shake, .12f);
+            }
             cut -= dt;
             shake = Mathf.Max(0f, shake - dt);
             var area = new Rect(Vector2.up * height - size * .5f, size);
@@ -615,8 +755,7 @@ public sealed class VirusDirector : MonoBehaviour
             {
                 cut = .4f;
                 shake = .22f;
-                value = value >= 99f ? 60f : value - T.InstallCut;
-                hold = 0f;
+                value = Mathf.Max(least, value - T.InstallCut);
                 GameFeel.Instance.PlayBlocked(Pointer, CursorManager.Instance.MoveDirection);
                 Fx.Shards(Pointer, Purple, 5, CursorManager.Instance.MoveDirection, 4f);
                 if (value <= 0f)
@@ -626,45 +765,107 @@ public sealed class VirusDirector : MonoBehaviour
                     Fx.Shards(root.transform.position, Purple, 14, Vector2.zero, 7f);
                     Result(bar, Localization.Format("event.install.won", coins), Color.clear);
                     RunHud.Say("install.won");
+                    _installing = false;
                     yield return Read(bar);
                     yield break;
                 }
             }
-            float pop = Back(age / .35f), wobble = Mathf.Sin(shake * 70f) * shake;
+            if (forced) _setup = value;
+            float pop = Back(age / .35f), wobble = Mathf.Sin(shake * 70f) * shake * Juice.Motion;
             root.transform.localScale = new Vector3(pop * (1f + wobble * .3f), pop * (1f - wobble * .6f), 1f);
             root.transform.localRotation = Quaternion.Euler(0, 0, wobble * 22f);
-            bool stuck = value >= 99f;
+            // The blocks run after the number, so every enemy that falls is seen going into the bar.
+            shownValue = Mathf.Lerp(shownValue, value, 1f - Mathf.Exp(-9f * dt));
+            bool last = value > 80f;
             for (int i = 0; i < blocks; i++)
             {
-                bool on = value > i * 100f / blocks;
-                cells[i].enabled = on;
-                cells[i].color = stuck ? Pulse(hold) ? DeepRed : Red : Running;
+                cells[i].enabled = shownValue > i * 100f / blocks;
+                cells[i].color = last ? Pulse(age) ? Bright : Running : Running;
                 // A small wave runs through the blocks, the way the old bars did.
                 float wave = Mathf.Max(0f, Mathf.Sin(age * 5f - i * .45f));
                 cells[i].transform.localScale = new Vector3(1f, .84f + .16f * wave, 1f);
             }
-            int percent = Mathf.FloorToInt(value);
+            int percent = Mathf.Min(99, Mathf.FloorToInt(value));
             if (percent != shown)
             {
                 bar.Percent.text = Localization.Format("event.install", shown = percent);
-                bar.Right.text = Localization.Get(stuck ? "event.install.last" : "event.install.full");
+                bar.Right.text = Localization.Get(last ? forced ? "event.install.near" : "event.install.last" : "event.install.full");
             }
             yield return null;
         }
-        // It is full: no money, and what the right side promised.
-        Result(bar, Localization.Get("event.install.done"), DeepRed);
-        RunHud.Say("install.done");
-        Vector2 mouth = (Vector2)_room.transform.position + Vector2.up * 2.3f;
-        Glitch.Kick(.8f, .4f);
-        for (int i = 0; i < 2; i++)
-        {
-            Bullets.I.Ring(mouth, 18, 2.7f, VirusTuning.I.LevelDamage[Level], i * .5f, false, new Shooter(ShotShape.Cross, _hand));
-            _room.Decay.Pulse(.2f);
-            yield return Wait(.6f);
-            bar.Read += .6f;
-        }
-        if (_room.SpawnedEnemyCount > 0) _room.Reinforce(EnemyKind.Runt, mouth);
+        Finish(bar);
         yield return Read(bar);
+    }
+
+    // It is through. The whole screen hears about it, and from now on she is the administrator.
+    private void Finish(Bar bar)
+    {
+        _installing = false;
+        _first = false;
+        _setup = -1f;
+        _setupLevel = Level;
+        Free();
+        foreach (var cell in bar.Cells) cell.enabled = true;
+        Result(bar, Localization.Get("event.install.done"), Running);
+        InstallShow.Play(() => { _admin = T.AdminRooms; if (_instance) _instance._helped = true; });
+        // Nothing is being installed any more, so her pointer says nothing about it.
+        Tell(null, null);
+    }
+
+    // The fight was over first. The setup waits and goes on in the next room, the third room always sees the end of it.
+    private IEnumerator Pause(Bar bar)
+    {
+        if (_setupRooms >= T.FirstLeast.Length || _setup >= 90f)
+        {
+            Finish(bar);
+            yield return Read(bar);
+            yield break;
+        }
+        _bar = bar;
+        Result(bar, Localization.Format("event.install.later", Mathf.FloorToInt(_setup)), Running);
+        foreach (var door in _room.DoorList)
+            if (door.type == Door.DoorType.top) door.KeepSign(VirusTuning.I.Fight.InstallResult + VirusTuning.I.Fight.InstallFall);
+        yield return Read(bar);
+    }
+
+    private GameObject _sign;
+
+    // Where her setup stood: who is in charge here now, and for how long.
+    private void Sign()
+    {
+        _sign = Root("Admin");
+        _sign.transform.position += Vector3.up * 3.31f;
+        var group = _sign.AddComponent<UnityEngine.Rendering.SortingGroup>();
+        group.sortingLayerName = "Foreground";
+        group.sortingOrder = 7;
+        Quad(_sign.transform, UiKit.Ink, "Foreground", 0, Vector2.zero, new Vector2(4.7f, .54f));
+        Quad(_sign.transform, Running, "Foreground", 1, Vector2.zero, new Vector2(4.6f, .44f));
+        Text(_sign.transform, Localization.Format("event.admin", _admin), Snow, "Foreground", 2, Vector2.zero, new Vector2(4.4f, .42f), 2.6f, TextAlignmentOptions.Center);
+        Juice.Add(_sign.transform, 4f, .02f);
+        Sfx.Play(Sound.Tick, .3f, .7f);
+    }
+
+    // As long as she is the administrator, every fight gets one small helper with her hat.
+    private void Help()
+    {
+        _helped = true;
+        _admin--;
+        // One trick of hers in a room is enough.
+        _doorDone = true;
+        Vector2 at = ByHedge();
+        if (_room.SpawnedEnemyCount == 0) return;
+        var helper = _room.Reinforce(EnemyKind.Runt, at);
+        var hat = Grain.On(new GameObject("Hat").AddComponent<SpriteRenderer>());
+        hat.sprite = VirusArt.Get("helper_hat");
+        if (!hat.sprite) { Destroy(hat.gameObject); return; }
+        hat.transform.SetParent(helper.transform, false);
+        hat.sortingLayerName = "MidgroundUp";
+        hat.sortingOrder = 26;
+        float size = helper.HitRadius * 1.7f / helper.transform.lossyScale.x;
+        hat.transform.localScale = Vector3.one * (size / hat.sprite.bounds.size.x);
+        hat.transform.localPosition = Vector3.up * (helper.HitRadius * 1.15f / helper.transform.lossyScale.x);
+        Juice.Add(hat.transform, 6f, .06f);
+        Fx.Puffs(at, 0f, .8f);
     }
 
     // The enemies were faster than the setup.
@@ -833,6 +1034,7 @@ public sealed class VirusDirector : MonoBehaviour
         int step = 0, last = Mathf.Min(T.CropSizes.Length - 1, Level == 3 ? 3 : 2);
         float clock = T.CropEvery - 2.5f, nextHurt = 0f, nextCut = 0f, time = 0f;
         Vector2 shown = T.CropSizes[0];
+        Spring wide = new() { Value = shown.x }, tall = new() { Value = shown.y };
         bool pulling = false;
         while (true)
         {
@@ -840,7 +1042,7 @@ public sealed class VirusDirector : MonoBehaviour
             time += dt;
             clock += dt;
             Vector2 kept = T.CropSizes[step];
-            bool warning = step < last && clock > T.CropEvery - 1.5f;
+            bool warning = step < last && clock > T.CropEvery - T.CropWarn;
             if (warning && !pulling)
             {
                 pulling = true;
@@ -856,13 +1058,20 @@ public sealed class VirusDirector : MonoBehaviour
                 step++;
                 kept = T.CropSizes[step];
                 LevelAudio.Instance.PlayEnemyDash();
-                Glitch.Kick(.3f, .2f);
+                Glitch.Kick(.6f, .25f);
+                nextHurt = Mathf.Max(nextHurt, time + .25f);
+                Slam(root.transform, home, kept, T.CropSizes[step - 1]);
             }
             _room.Kept = kept;
-            if (dt > 0f) shown = Vector2.Lerp(shown, kept, 1f - Mathf.Exp(-14f * dt));
+            // The walls draw back before they come, and go a little too far.
+            float near = warning ? Mathf.InverseLerp(T.CropEvery - .45f, T.CropEvery - .05f, clock) : 0f;
+            if (dt > 0f && Reduced) shown = kept;
+            else if (dt > 0f) shown = new Vector2(wide.Step(kept.x + .35f * near, 4.5f, .5f, dt), tall.Step(kept.y + .35f * near, 4.5f, .5f, dt));
             Bands(bands, shown, T.CropSizes[0]);
             Vector2 next = step < last ? T.CropSizes[step + 1] : kept;
-            Bands(coming, next, kept);
+            // The warning walks in from the wall.
+            float walked = warning ? Mathf.SmoothStep(0f, 1f, (clock - T.CropEvery + T.CropWarn) / (T.CropWarn * .6f)) : 0f;
+            Bands(coming, Vector2.Lerp(kept, next, walked), kept);
             Color32 tone = Warn;
             tone.a = (byte)(warning ? Pulse(clock) ? 140 : 80 : 0);
             foreach (var band in coming) band.color = tone;
@@ -874,7 +1083,7 @@ public sealed class VirusDirector : MonoBehaviour
                 Vector2 at = new((i % 2 == 0 ? -1 : 1) * shown.x, (i < 2 ? -1 : 1) * shown.y);
                 handles[i].localPosition = at;
                 float kick = Mathf.Max(0f, nextCut - time);
-                handles[i].localScale = Vector3.one * (1f + .08f * Mathf.Sin(time * 4f + i) + kick);
+                handles[i].localScale = Vector3.one * ((1f + .6f * walked) * (1f + .08f * Mathf.Sin(time * (warning ? 12f : 4f) + i)) + kick);
                 if (time < nextCut || !Cutting || Bullets.Distance(at, a, b) > .5f) continue;
                 nextCut = time + .25f;
                 Fx.Shards(handles[i].position, Purple, 4, CursorManager.Instance.MoveDirection, 4f);
@@ -892,6 +1101,44 @@ public sealed class VirusDirector : MonoBehaviour
             }
             yield return null;
         }
+    }
+
+    // What was cut off drops out of the picture, and the hedge loses its flowers.
+    private void Slam(Transform root, Vector2 home, Vector2 inner, Vector2 outer)
+    {
+        Sfx.Play(Sound.Thud, .7f, .7f);
+        for (int i = 0; i < 4; i++)
+        {
+            bool side = i >= 2;
+            Vector2 at = home + new Vector2(side ? (i == 2 ? -1f : 1f) * inner.x : 0f, side ? 0f : (i == 0 ? 1f : -1f) * inner.y);
+            for (int n = -1; n <= 1; n++) Fx.Leaves(at + (side ? Vector2.up * (n * inner.y * .6f) : Vector2.right * (n * inner.x * .6f)), 4, 6f, .6f);
+        }
+        if (Reduced) return;
+        var strips = new SpriteRenderer[4];
+        for (int i = 0; i < 4; i++) strips[i] = Quad(root, Snow, "Foreground", 2, Vector2.zero, Vector2.zero);
+        Bands(strips, inner, outer);
+        StartCoroutine(Drop(strips));
+    }
+
+    private static readonly Vector2[] Outward = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
+
+    private static IEnumerator Drop(SpriteRenderer[] strips)
+    {
+        var from = new Vector3[strips.Length];
+        for (int i = 0; i < from.Length; i++) from[i] = strips[i].transform.localPosition;
+        // Each one leaves over its own edge, never across the fight: a short jerk inwards, then out and gone.
+        for (float t = 0f; t < .34f; t += Time.deltaTime)
+        {
+            float k = Mathf.Clamp01((t - .06f) / .28f), way = t < .06f ? -.12f * t / .06f : -.12f + 3.12f * k * k;
+            for (int i = 0; i < strips.Length; i++)
+            {
+                if (!strips[i]) continue;
+                strips[i].transform.localPosition = from[i] + (Vector3)(Outward[i] * way);
+                strips[i].transform.localRotation = Quaternion.Euler(0f, 0f, (i % 2 == 0 ? 6f + i : -8f - i * .6f) * k);
+            }
+            yield return null;
+        }
+        foreach (var strip in strips) if (strip) Destroy(strip.gameObject);
     }
 
     private static void Bands(SpriteRenderer[] bands, Vector2 inner, Vector2 outer)
@@ -945,7 +1192,7 @@ public sealed class VirusDirector : MonoBehaviour
     // Nobody chose a door for a while: her hand comes out beside a real one and knocks twice.
     private void PointOut(Room room)
     {
-        if (_knocked || room.Role == RoomRole.Start || _handTask || Herself) return;
+        if (_knocked || room.Role == RoomRole.Start || _handTask && !_acting || Herself) return;
         _doorWait += Time.deltaTime;
         if (_doorWait < VirusTuning.I.ClearSilence + VirusTuning.I.DoorHandAfter) return;
         _knocked = true;
@@ -991,6 +1238,7 @@ public sealed class VirusDirector : MonoBehaviour
     private float _tipFrom;
     private float _handSide = 1f, _handLag, _nextLook, _dashAge = 1f, _dashTime = 1f, _slapped, _laugh, _tipWide;
     private Spring _press, _pushX, _pushY;
+    private Vector2 _tipOff;
 
     private void BuildHand()
     {
@@ -1014,8 +1262,9 @@ public sealed class VirusDirector : MonoBehaviour
         _arrow.sprite = picture ? picture : VirusArt.I.Pointer;
         _arrow.color = picture ? Color.white : Purple;
         // The tip of the arrow is the place she points at. The other pictures point with their middle.
-        _arrow.transform.localPosition = picture == _looks[0] ? new Vector2(.18f, -.3f) : Vector2.zero;
-        _arrow.transform.localScale = Vector3.one * (picture ? Bullets.Native(picture) : .68f / _arrow.sprite.bounds.size.y);
+        _tipOff = picture == _looks[0] ? new Vector2(.18f, -.3f) * VirusTuning.I.Meddle.Size : Vector2.zero;
+        _arrow.transform.localPosition = _tipOff;
+        _arrow.transform.localScale = Vector3.one * VirusTuning.I.Meddle.Size * (picture ? Bullets.Native(picture) : .68f / _arrow.sprite.bounds.size.y);
     }
 
     private void Tell(string key, string file)
@@ -1036,7 +1285,14 @@ public sealed class VirusDirector : MonoBehaviour
         Tell(key, file);
     }
 
+    // An event or a knock needs the hand: whatever it was doing for itself ends.
     private void Aim(Vector2 goal, Look look, string key, string file)
+    {
+        if (_acting) EndAct();
+        Point(goal, look, key, file);
+    }
+
+    private void Point(Vector2 goal, Look look, string key, string file)
     {
         _handTask = true;
         _drag = false;
@@ -1150,7 +1406,10 @@ public sealed class VirusDirector : MonoBehaviour
         }
         _hand.position = at;
         float press = Mathf.Clamp(_press.Step(0f, 7f, .5f, dt), -.4f, .4f);
-        _arrow.transform.localRotation = Quaternion.Euler(0f, 0f, press * 25f);
+        // Turns around its tip, so it can look at what it means.
+        var turn = Quaternion.Euler(0f, 0f, press * 25f + _face.Step(_faceGoal, 3.2f, .6f, dt) * Juice.Motion);
+        _arrow.transform.localRotation = turn;
+        _arrow.transform.localPosition = turn * _tipOff;
         if (!_tipOn) return;
         // Below the pointer, on the inner side of the screen.
         bool flip = at.x - centre.x > 7.6f - _tipWide;
@@ -1164,15 +1423,17 @@ public sealed class VirusDirector : MonoBehaviour
     private void Slap(Vector2 centre)
     {
         var cursor = CursorManager.Instance;
-        if (Time.time < _slapped || cursor.StrokeSpeed < 14f || cursor.StrokeStart == cursor.StrokeEnd || Mathf.Abs(_handAt.x - centre.x) > 9f) return;
+        if (Time.time < _slapped || cursor.StrokeSpeed < (_onJob ? M.HitSpeed : 14f) || cursor.StrokeStart == cursor.StrokeEnd || Mathf.Abs(_handAt.x - centre.x) > 9f) return;
         Vector2 way = cursor.StrokeEnd - cursor.StrokeStart, near = cursor.StrokeStart + way * Mathf.Clamp01(Vector2.Dot(_handAt - cursor.StrokeStart, way) / way.sqrMagnitude);
         if ((near - _handAt).sqrMagnitude > .45f * .45f) return;
-        _slapped = Time.time + 1.2f;
+        _slapped = Time.time + .8f;
+        _struck = true;
+        _slaps++;
         way.Normalize();
         _pushX.Speed += way.x * 22f * Juice.Motion;
         _pushY.Speed += way.y * 22f * Juice.Motion;
         Fx.Shards(_handAt, Purple, 5, way, 4f);
         Sfx.Play(Sound.Pop, .3f, 1.6f);
-        RunHud.Say("rage");
+        RunHud.Say(_slaps >= 3 ? "three" : "rage");
     }
 }

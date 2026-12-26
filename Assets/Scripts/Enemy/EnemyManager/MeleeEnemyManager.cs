@@ -17,13 +17,15 @@ public class MeleeEnemyManager : BaseEnemyManager
 
     private Vector2 _dashTarget;
     private Vector2 _dashOrigin;
+    // Runs further than it can stop, and the end of its way is a wall.
+    private bool _far, _edge;
     private enum ShadowPhase { None, Outbound, Returning }
     private ShadowPhase _phase;
     private ShadowEffects _shadow;
     private LineRenderer _telegraph;
     private Vector2 ToCursor => (Vector2)CursorManager.Instance.transform.position - Body.position;
 
-    protected override float ChaseTime => recovery;
+    protected override float ChaseTime => Mathf.Max(.5f, recovery * VirusTuning.I.RestNow);
     protected override float WarningTime => Mathf.Max(.1f, windup);
     protected override bool IsChasing => base.IsChasing && _phase != ShadowPhase.Returning;
     protected override bool InRange => _phase == ShadowPhase.Returning ||
@@ -56,12 +58,14 @@ public class MeleeEnemyManager : BaseEnemyManager
             return;
         }
 
+        _far = Second && Second.Claim();
         // Commit before the warning so dodging the telegraph is reliable.
         Vector2 aim = ToCursor;
         // Chase inside the flower border, but allow a committed attack to reach the edge.
         Vector2 center = Room.transform.position;
-        Vector2 offset = Body.position + aim + aim.normalized * dashOvershoot - center;
+        Vector2 offset = Body.position + aim + aim.normalized * (_far ? Second.Overshoot : dashOvershoot) - center;
         _dashTarget = center + new Vector2(Mathf.Clamp(offset.x, -8.55f, 8.55f), Mathf.Clamp(offset.y, -4.65f, 4.65f));
+        _edge = Mathf.Abs(offset.x) > 8.55f || Mathf.Abs(offset.y) > 4.65f;
         _telegraph.SetPosition(0, Body.position);
         _telegraph.SetPosition(1, _dashTarget);
         _telegraph.startWidth = .07f;
@@ -77,6 +81,7 @@ public class MeleeEnemyManager : BaseEnemyManager
     }
 
     private float _pace;
+    private void LateUpdate() => Walk(VirusTuning.I.Second.HunterWalk);
 
     protected override void StartAttack()
     {
@@ -115,7 +120,10 @@ public class MeleeEnemyManager : BaseEnemyManager
         if (CurrentState != EnemyState.Attack || Resting) return;
         if (Body.position == _dashTarget)
         {
+            bool hit = _far && _edge && _phase != ShadowPhase.Returning;
+            Vector2 way = Visual.Dash;
             EndAttack();
+            if (hit) Second.Crash(way);
             return;
         }
 
@@ -126,6 +134,7 @@ public class MeleeEnemyManager : BaseEnemyManager
         {
             Visual.Kick();
             _dashTarget = Body.position;
+            _edge = true;
             return;
         }
         Body.MovePosition(next);
@@ -151,12 +160,15 @@ public class MeleeEnemyManager : BaseEnemyManager
         Visual.Warning = 0f;
         Visual.Tint = Color.white;
         _telegraph.enabled = false;
+        if (Second) Second.Release();
         // The hunter with a shadow keeps its way back and warns once more.
         base.EndAttack();
     }
 
     protected override void EndAttack()
     {
+        // However the run ends, the next one in the room may use its rule.
+        if (Second) Second.Release();
         Visual.Tint = Color.white;
         base.EndAttack();
         if (_phase == ShadowPhase.Outbound)

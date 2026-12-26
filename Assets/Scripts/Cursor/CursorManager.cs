@@ -371,6 +371,7 @@ public class CursorManager : MonoBehaviour
             CursorHealth = VirusTuning.I.RestoreHealth;
             _invulnerableTimer = 2f;
             Bullets.I.Clear();
+            IngameUIManager.Instance.Zero();
         }
         IngameUIManager.Instance.SetHealth(CursorHealth, _maxHealth);
         IngameUIManager.Instance.ShowDamage();

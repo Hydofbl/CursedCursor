@@ -77,6 +77,79 @@ MonoBehaviour:
     File: HH|LM
     Risk: LS|GEHH
     Boss: B
+  Meddle:
+    Size: 1.45
+    Every:
+    - 3.4
+    - 3
+    - 2.6
+    - 2.2
+    PerRoom: 01000000020000000300000004000000
+    JobChance: 0.45
+    StealChance: 0.5
+    DoorChance: 0.4
+    AdminHurry: 0.7
+    QuietShots: 30
+    QuietHealth: 25
+    HitSpeed: 8
+    MimicLate: 0.48
+    MimicTime: 1.8
+    SulkTime: 4
+    StealTime: 2.2
+    StealCoins: 5
+    AbductFar: 3
+    HealTime: 1.2
+    HealShare: 0.35
+    DoorTime: 1.5
+  Stages:
+    Pause: 1.2
+    BoxWarn: 1.3
+    WallRest: 1.5
+    WindowReach: 0.75
+    BoxOn: 0.35
+    Closed: 3
+    ScanSpeed: 9
+    HangCopies: 5
+    HangWait: 0.5
+    TraceBehind: 1.3
+    TraceTime: 2.6
+    TraceRest: 1.6
+    Windows: 3
+  Second:
+    FromLevel: {x: 2, y: 5, z: 4}
+    AdvertFrom: 5
+    Below: 0.5
+    MostShots: 40
+    Every: 4
+    Overshoot: 3
+    Stun: 1.4
+    OpenTimes: 2
+    ComeWait: 0.4
+    ComeSpeed: 5
+    ShieldArc: 120
+    ShieldTurn: 120
+    ShieldDown: 0.6
+    ConeAngle: 60
+    ConeFar: 4
+    ConeTime: 3
+    ConeTurn: 50
+    ConeHold: 0.8
+    PageWarn: 0.65
+    PageFar: 2
+    PageTime: 0.42
+    PageFree: 1.5
+    SuckWarn: 0.7
+    SuckTime: 1.5
+    SuckFar: 3
+    Burst: 0.4
+    Full: 3
+    ChainWarn: 0.7
+    ChainTime: 5
+    ThrowerWalk: {x: 1.1, y: 7, z: 0}
+    HunterWalk: {x: 3, y: 0, z: 0.15}
+    AdWalk: {x: 2.2, y: 0, z: 0.3}
+    BinWalk: {x: 1.05, y: 6, z: 0}
+    LockWalk: {x: 0.8, y: 3, z: 0}
   ShuffleFights: 1
   AltWaveChance: 0.5
   FirstFightMax: 4
@@ -122,6 +195,11 @@ MonoBehaviour:
     LongChance: 0.7
     SelectSmall: {x: 4.5, y: 3}
     SelectLarge: {x: 6, y: 3.6}
+    SelectScale: 1.35
+    SelectTwo: 1.1
+    SelectLock: 0.4
+    SelectHole: 2
+    SelectBetween: 0.45
     SelectEnemyShare: 0.5
     SwarmCount: 8
     SwarmRadius: 3
@@ -130,17 +208,24 @@ MonoBehaviour:
     CardCopyEvery: 0.14
     CardCopyLife: 0.8
     CardCoins: 15
-    InstallStart: 40
-    InstallFill: 4.2
+    InstallStart: 60
+    InstallSpeed: 3
+    InstallPerEnemy: 6
     InstallCut: 8
-    InstallHold: 3
     InstallCoins: 40
+    FirstLeast:
+    - 40
+    - 85
+    ShowSilence: 0.4
+    ShowTime: 2
+    AdminRooms: 3
     CropSizes:
     - {x: 7.2, y: 3.7}
     - {x: 6.1, y: 3.1}
     - {x: 5, y: 2.6}
     - {x: 4.4, y: 2.4}
     CropEvery: 7
+    CropWarn: 1.8
     LaneEvery: 3
     LaneWarn: 0.9
     LaneOn: 0.5
@@ -220,6 +305,31 @@ MonoBehaviour:
     Sticks: 1.5
     Shutdown: 60
     Black: 1.1
+    Worm:
+      Most: 2
+      Every: 40
+      Width: 620
+      Grow: 1.2
+      Spacing: 170
+      Least: 26
+      Copies: 34
+      Come: 0.3
+      Shake: 0.3
+      Fill: 1.4
+      PaceFrom: 0.07
+      PaceTo: 0.04
+      Hold: 1.6
+      Silence: 0.15
+      Wave: 1
+      WaveHeight: 26
+      LookTurn: 9
+      LookLean: 20
+      Leave: 0.9
+      RollUp: 0.68
+      Sag: 0.55
+      Dissolve: 0.2
+      RealLeast: 4
+      RealMost: 6
   Cards:
     First: 0.06
     Step: 0.09
@@ -257,7 +367,7 @@ MonoBehaviour:
     Large: 1.15
     Copies: 3
     Hand:
-      Size: 100
+      Size: 140
       Dash: 0.13
       DashPerThousand: 0.1
       Overshoot: 0.06
@@ -271,6 +381,23 @@ MonoBehaviour:
       PullFrom: 200
       PullTo: 400
       Guard: 3
+      MostRest: 2.2
+      Stays: 0.8
+      ThinkFrom: 0.1
+      ThinkTo: 0.24
+      Personal: 85
+      Startled: 0.2
+      CuriousAfter: 1.5
+      CuriousGap: 9
+      Circle: 105
+      CircleTime: 0.9
+      CopyLag: 0.48
+      CopyTime: 1.1
+      Doubt: 0.6
+      JealousTime: 0.9
+      JealousGap: 9
+      Pokes: 3
+      Sulk: 1.2
     Decay:
       Cell: 108
       Before: 0.6
@@ -292,29 +419,31 @@ MonoBehaviour:
     ShadowStep: 6
     ShadowSteps: 5
     Ending:
-      ShadowLeaves: 1.2
-      ShadowTime: 0.7
-      PhotoHome: 2
-      PhotoTime: 0.4
-      HoleOpens: 2.6
-      HoleTime: 0.4
-      SheComes: 3.2
-      SheStep: 0.3
-      Message: 4.5
-      Button: 6
-      Friend: 6.5
-      PhotoSize: 560
-      HoleSize: 0.75
-      SheFrom: 40
-      SheTo: 320
+      QuietTime: 1.5
+      PourTime: 5.5
+      FirstGap: 0.4
+      LastGap: 0.04
+      FreezeTime: 0.3
+      SwipeFrom: 0.6
+      SwipeWait: 6
+      SwipeWay: 320
+      SwipeTime: 0.16
+      FallTime: 6.8
+      NameEvery: 1.2
+      Gravity: 2400
+      Bounce: 0.72
+      SilenceTime: 2.6
+      CatchTime: 1.1
+      WaitTime: 2
+      ChaseTime: 5.4
+      FlagTime: 2
+      HomeTime: 1.1
+      StareTime: 0.8
+      PressRest: 0.45
+      CloseLimit: 45
       Clouds: 12
-      DriftEvery: 9
-      DriftWay: 40
-      DriftFade: 3
-      LiftEvery: 15
-      LiftHold: 1.4
-      MoveEvery: 4.5
-      MoveLater: 12
+      PeekEvery: 7
+      VisitEvery: 11
   Fight:
     Sum: 0.35
     HitTime: 0.5
@@ -386,7 +515,7 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    HeavyRecoil: 0.4
+    HeavyRecoil: 0.7
     SwipeTime: 0.14
     SwipeWidth: 0.42
     SwipeInk: 0.03
@@ -406,6 +535,21 @@ MonoBehaviour:
     CoinPiece: 0.6
     DecorPieces: 120
     MostPieces: 160
+    Flow:
+      Speed: 3.4
+      CutSpeed: 5.5
+      DeathSpeed: 7
+      Reach: 1.6
+      Fade: 0.7
+      Follow: 6
+      Own: 0.3
+      FromSword: 0.9
+      FromShot: 0.7
+      Most: {x: 30, y: 70, z: 90, w: 45}
+      Run: 2
+      RiverEvery: 4
+      RiverTime: 0.95
+      RiverPieces: 16
     RemainMost: 12
     SelectFrom: 0.24
     SelectFull: 0.54
@@ -431,7 +575,7 @@ MonoBehaviour:
     WallStep: 0.48
     WallRadius: 0.2
     CrossFrom: 0.35
-    CrossShare: 0.5
+    CrossShare: 0.6
     CrossFall: 0.2
     CrossReach: 0.3
     RoomShots: 0000000000000000000000000c000000
@@ -443,6 +587,14 @@ MonoBehaviour:
     EdgeTime: 0.1
     EdgeWide: 0.11
     EdgeSquash: 3
+    BurstWide: 0.26
+    BurstBoss: 0.38
+    BurstTime: 0.36
+    BurstHold: 0.14
+    Swell: 0.24
+    SwellBoss: 0.11
+    BossHitStop: 0.06
+    HitBarTime: 1.6
     HansetteTall: {x: 3.1, y: 3.5, z: 3.9}
     HansetteLine: 0.05
     ShadowBirth: 0.8
@@ -485,43 +637,54 @@ MonoBehaviour:
     SheetDamping: 0.6
     PullEvery: 0.09
     PullTime: 0.3
-  LevelHealth: 1e00000028000000320000004b000000
+  LevelHealth: 2e0000003e0000005000000068000000
+  HealthRamp: {x: 0.85, y: 1.15}
+  RestRamp: {x: 1.1, y: 0.85}
+  ThrowerHealth: 0.8
   LevelDamage: 0a0000000e0000001000000014000000
-  BossHealth: e0010000bc020000b603000078050000
+  BossHealth: bc0200001a040000dc05000034080000
+  ToughPerRoom: 01000000020000000200000003000000
+  ToughFrom: 3
+  Peels: 01000000010000000200000002000000
+  LockBolts: 3
+  MinimizeTime: 2.5
+  MinimizeBack: 0.45
+  MinimizeSure: 0.35
+  BinKeeps: 4
   CoinPerEnemy: 25
   CoinPerBoss: 250
   RiskCoinMultiplier: 3
   Kinds:
   - Kind: 3
-    Health: 1.5
+    Health: 1.3
     Rest: 1.7
     Warning: 0.6
     Speed: 1.2
     Distance: 4
     Radius: 0.6
   - Kind: 4
-    Health: 1.3
+    Health: 1.2
     Rest: 1.6
     Warning: 0.45
     Speed: 2.1
     Distance: 5
     Radius: 0.6
   - Kind: 5
-    Health: 1.7
+    Health: 1.4
     Rest: 2.4
     Warning: 0.9
     Speed: 1.4
     Distance: 5.5
     Radius: 0.6
   - Kind: 6
-    Health: 1.4
+    Health: 1.3
     Rest: 2.2
     Warning: 0.6
     Speed: 1.9
     Distance: 4.5
     Radius: 0.6
   - Kind: 7
-    Health: 2
+    Health: 1.8
     Rest: 1.8
     Warning: 0.7
     Speed: 0.9

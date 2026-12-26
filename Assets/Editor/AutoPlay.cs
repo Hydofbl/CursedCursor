@@ -47,6 +47,7 @@ public static class AutoPlay
     private static object Get(this System.Reflection.MemberInfo member, object from) =>
         member is System.Reflection.FieldInfo field ? field.GetValue(from) : ((System.Reflection.PropertyInfo)member).GetValue(from);
 
+    internal static bool On => SessionState.GetBool(Key, false);
     static AutoPlay() => EditorApplication.update += Tick;
 
     [MenuItem(Menu_)]

@@ -188,8 +188,10 @@ internal sealed class Deaths
         // The hit before it, the face, its parts, the clouds, the coins and what the object throws itself.
         int own = scene.Kind == Kind.Plain ? 0 : scene.Kind == Kind.Bin ? 4 : 1;
         int chips = Mathf.Clamp(T.DeathPieces - T.HitPieces - 1 - scene.Count - 3 - 3 - own, 2, 8);
+        // Along the cut, not in all directions: the next thing already knows where to go.
         Vector2 at = scene.Kind is Kind.Plain or Kind.Popup or Kind.Lock ? scene.Land : scene.At;
-        Fx.Chips(at, scene.Way, chips, 180f, T.TearSpeed, T.TearLife, new Vector2(.6f, 1.1f));
+        Fx.Stir(at, scene.Way, T.Flow.DeathSpeed);
+        Fx.Chips(at, scene.Way, chips, 50f, T.TearSpeed, T.TearLife, new Vector2(.6f, 1.1f));
         Fx.Puffs(at);
     }
 

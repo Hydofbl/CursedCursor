@@ -35,7 +35,7 @@ public sealed class FightNumbers : MonoBehaviour
         public int HitPieces = 5;
         [Tooltip("Seconds after contact and units along the swipe")] public AnimationCurve HitRecoil = new AnimationCurve(
             new Keyframe(0f, 0f), new Keyframe(.03f, .22f), new Keyframe(.11f, -.05f), new Keyframe(.22f, 0f));
-        [Tooltip("A guardian moves this share of it")] public float HeavyRecoil = .4f;
+        [Tooltip("A guardian moves this share of it")] public float HeavyRecoil = .7f;
         [Tooltip("The mark of the sword: seconds, units, width of its ink edge, and the speeds where it starts and is full")] public float SwipeTime = .14f, SwipeWidth = .42f, SwipeInk = .03f;
         public Vector2 SwipeSpeed = new Vector2(3f, 14f);
         [Header("A death, seconds after the last cut")] [Tooltip("Everything stands still until then")] public float DeathStop = .055f;
@@ -50,6 +50,7 @@ public sealed class FightNumbers : MonoBehaviour
         [Tooltip("The wings flap on for so long, the empty box stands for so long")] public float FlapTime = .25f, EmptyStands = 1f;
         public float CoinPiece = .6f;
         [Tooltip("No more nice to have pieces from the first number on. Above the second the oldest one goes")] public int DecorPieces = 120, MostPieces = 160;
+        public FlowTuning Flow = new();
         [Tooltip("Marks of the deleted ones on the floor. At most 12")] public int RemainMost = 12;
         [Header("Room won: select all, delete. Seconds after the last cut")] [Tooltip("The frame starts, and is around everything")] public float SelectFrom = .24f;
         public float SelectFull = .54f;
@@ -68,7 +69,7 @@ public sealed class FightNumbers : MonoBehaviour
         [Tooltip("Degrees the cross rocks. Turned by 45 it would read as a plus")] public float ShotRock = 8f;
         [Tooltip("The wall of arrows: distance of two arrows, and how far each one reaches. No gap to slip through")] public float WallStep = .48f, WallRadius = .2f;
         [Tooltip("From this part of the warning on the cross can be cut down")] public float CrossFrom = .35f;
-        [Tooltip("Share of the level's enemy health a fallen cross takes from its owner")] public float CrossShare = .5f;
+        [Tooltip("Share of the health of its owner a fallen cross takes")] public float CrossShare = .6f;
         public float CrossFall = .2f, CrossReach = .3f;
         [Tooltip("Most enemy shots at once in a room without a guardian, per level. 0 = no limit")] public int[] RoomShots = { 0, 0, 0, 12 };
         [Header("Guardians")] [Tooltip("Rings and spirals start at least this far from the middle, and take so long to grow there")] public float RingFrom = 1.39f;
@@ -77,6 +78,9 @@ public sealed class FightNumbers : MonoBehaviour
         [Tooltip("Seconds between the marked road and the dash")] public float DashWarn = .6f;
         [Tooltip("Nothing but the guardian and its name for so many seconds after it stands")] public float BossAlone = 1.2f;
         [Tooltip("A cut into a guardian: seconds and width of the white edge, and how hard it is pressed")] public float EdgeTime = .1f, EdgeWide = .11f, EdgeSquash = 3f;
+        [Tooltip("A wound: units of the white border around a head and around a guardian, seconds in all, seconds at full width")] public float BurstWide = .26f, BurstBoss = .38f, BurstTime = .36f, BurstHold = .14f;
+        [Tooltip("How much it grows for a moment, and how long the picture stands still for a guardian")] public float Swell = .24f, SwellBoss = .11f, BossHitStop = .06f;
+        [Tooltip("Seconds the small health bar stays")] public float HitBarTime = 1.6f;
         [Tooltip("Hansette in her three forms: height, and the line around the last two")] public Vector3 HansetteTall = new Vector3(3.1f, 3.5f, 3.9f);
         public float HansetteLine = .05f;
         [Tooltip("Her way out of the shadow of the photo")] public float ShadowBirth = .8f;
@@ -90,6 +94,20 @@ public sealed class FightNumbers : MonoBehaviour
         [Header("Her pointer")] [Tooltip("Shortest and longest dash, and seconds per unit")] public Vector2 HandDash = new Vector2(.1f, .26f);
         public float HandPerUnit = .022f, HandOver = .06f, HandPause = .12f;
         [Tooltip("Her yellow box keeps away from shots, and from numbers and the sword")] public float TipFromShot = .56f, TipFromSword = .74f;
+    }
+
+    // Everything that only decorates moves in one stream. The cuts of the player steer it, and it keeps away from what can hurt.
+    [System.Serializable]
+    public class FlowTuning
+    {
+        [Tooltip("Speed of the stream after a fast stroke, and the speed a cut or a death leaves behind")] public float Speed = 3.4f, CutSpeed = 5.5f, DeathSpeed = 7f;
+        [Tooltip("How far such a current reaches, and how long it lasts")] public float Reach = 1.6f, Fade = .7f;
+        [Tooltip("How fast a piece takes over the stream, and what it keeps of its own way")] public float Follow = 6f, Own = .3f;
+        [Tooltip("Free space around the sword and around a shot")] public float FromSword = .9f, FromShot = .7f;
+        [Tooltip("Decorating pieces at once: quiet, after two kills, after four, and while many shots fly")] public Vector4 Most = new(30f, 70f, 90f, 45f);
+        [Tooltip("Kills within so many seconds count as one run")] public float Run = 2f;
+        [Tooltip("The river: from the fourth kill of a run on, at most this often, this long, and its pieces")] public float RiverEvery = 4f, RiverTime = .95f;
+        public int RiverPieces = 16;
     }
 
     private sealed class Entry

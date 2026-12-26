@@ -74,6 +74,8 @@ public static class RunProgress
     {
         _permissions = Corruption = 0;
         WindowTally.Run = 0;
+        InstallShow.Sealed = false;
+        SecondState.NewRun();
         Array.Clear(_offers, 0, _offers.Length);
         _restored = false;
         _shieldReady = _starterConsumed = false;
@@ -115,7 +117,7 @@ public static class RunProgress
             "by.floor" => "flame_1",
             "by.boss1" => "boss_error",
             "by.boss2" => "boss_shadow",
-            "by.boss3" => "boss_firewall",
+            "by.boss3" => "boss_guard_1",
             "by.boss4" => "hansette_face_ds",
             "by.swarm" => "ghost_cursor",
             "by.select" or "by.crop" => "hans_cross",

@@ -53,6 +53,74 @@ public abstract class BaseEnemyManager : MonoBehaviour
     internal int Damage => Stats.CurrentDamage;
     private float _nextHit;
     private Vector2 _lastCut;
+    // Where the sword touched it, and when that is known.
+    private Vector2? _cutAt;
+    protected virtual Vector2 Contact(Vector2 at) => transform.position;
+
+    // ------------------------------------------------ what makes it last longer than one cut
+
+    // Peel or windows around it. While one is left, a cut takes that instead of health.
+    internal Plates Armor;
+    // A cut never takes more than this allows.
+    protected virtual int Bound(int damage) => damage;
+    // Its health is gone. False: it found a way to stay.
+    protected virtual bool Falls() => true;
+    // Where the head reaches higher than the body.
+    protected virtual float NumberLift => 0f;
+    // Only its button is there. Nobody helps it or carries it away.
+    internal virtual bool Minimized => false;
+    // Helpers and those that came back are never kept by a bin.
+    internal bool Small;
+    // What it has learned since half of its health was gone, and the padlock that holds it.
+    internal SecondState Second;
+    internal BaseEnemyManager Chained;
+    internal virtual EnemyKind Kin => EnemyKind.Hunter;
+    internal int MostHealth => Stats.MaxHealth;
+    internal void Swell(float speed) => Visual.Blow(speed);
+    internal void Rest(float seconds) => _restUntil = Mathf.Max(_restUntil, Time.time + seconds);
+    // Attacks now instead of later.
+    internal void Hurry() { if (CurrentState == EnemyState.Idle) { _restUntil = 0f; _stateTimer = Mathf.Max(_stateTimer, ChaseTime); } }
+
+    internal static List<BaseEnemyManager> In(Room room) => Active.FindAll(e => e.Room == room && e.CurrentState != EnemyState.Die);
+
+    // Its own way of walking. x: swings a second, y: degrees, z: how far the picture lags behind before it catches up.
+    private Vector2 _step;
+    private float _stepAt;
+    protected void Walk(Vector3 gait)
+    {
+        bool on = CurrentState == EnemyState.Idle && !Resting && !IsPassive;
+        Visual.Sway = on && gait.y > 0f ? Mathf.Sin((Time.time + GetInstanceID() % 7) * gait.x * Mathf.PI * 2f) * gait.y : 0f;
+        if (gait.z <= 0f) return;
+        if (Time.time >= _stepAt) { _stepAt = Time.time + 1f / gait.x; _step = transform.position; }
+        Visual.Reach = on ? Vector2.ClampMagnitude(_step - (Vector2)transform.position, gait.z) * Juice.Motion : Vector2.zero;
+    }
+    // Nobody moves or attacks until then.
+    internal static float FrozenUntil;
+    private static bool Frozen => Time.time < FrozenUntil;
+    internal float Left => Mathf.Clamp01((float)Stats.CurrentHealth / Stats.MaxHealth);
+    internal bool Calm => CurrentState == EnemyState.Idle && !IsPassive && !Resting && Pushable && !Minimized;
+
+    // Her pointer drags it away.
+    internal void Taken(Vector2 to, float seconds) => Shove(to, seconds, .15f);
+    // It was dropped and does not know where it is.
+    internal void Daze(float seconds)
+    {
+        _restUntil = Mathf.Max(_restUntil, Time.time + seconds);
+        Visual.Kick(24f);
+    }
+    internal void Mend(float share)
+    {
+        if (CurrentState == EnemyState.Die) return;
+        Stats.CurrentHealth = Mathf.Min(Stats.MaxHealth, Stats.CurrentHealth + Mathf.RoundToInt(Stats.MaxHealth * share));
+        Visual.ShowHealth(Left);
+        Visual.Kick(18f);
+        Fx.Shards(transform.position, Fx.Mint, 6, Vector2.zero, 3f);
+    }
+    internal void Halve()
+    {
+        Stats.CurrentHealth = Mathf.Max(1, Stats.CurrentHealth / 2);
+        Visual.ShowHealth(Left);
+    }
 
     protected virtual bool IsDangerous => false;
     // Text key of the end window when this body took the last health.
@@ -157,7 +225,7 @@ public abstract class BaseEnemyManager : MonoBehaviour
             return;
         }
 
-        if (IsPassive)
+        if (IsPassive || Frozen)
         {
             return;
         }
@@ -233,13 +301,13 @@ public abstract class BaseEnemyManager : MonoBehaviour
     // Damage from a card, not from the pointer. Never triggers other cards.
     internal void TakePower(int damage, Vector2 direction)
     {
-        if (CurrentState != EnemyState.Die && Vulnerable) ApplyHit(damage, direction, echo: true);
+        if (CurrentState != EnemyState.Die && Vulnerable && !Chained) ApplyHit(damage, direction, echo: true);
     }
 
     // Kinematic bodies don't push each other out of the way.
     protected void Steer(Vector2 velocity, float speed)
     {
-        if (Resting) return;
+        if (Resting || Frozen) return;
         Vector2 separation = Vector2.zero;
         foreach (var other in Active)
         {
@@ -268,12 +336,28 @@ public abstract class BaseEnemyManager : MonoBehaviour
         foreach (var enemy in Active)
         {
             if (enemy.Room != room || enemy.CurrentState == EnemyState.Die) continue;
+            if (enemy.Armor && enemy.Vulnerable && enemy.Armor.Cut(start, end, radius))
+            {
+                LastHit = Time.time;
+                enemy.Visual.Kick(14f);
+                continue;
+            }
             Vector2 offset = enemy.Body.position - start;
             float reach = enemy._radius + radius;
             // A fresh entry is required. Staying inside or leaving doesn't hit again.
             if (offset.sqrMagnitude <= reach * reach) continue;
             float t = Mathf.Clamp01(Vector2.Dot(offset, stroke) / lengthSquared);
             if ((offset - stroke * t).sqrMagnitude > reach * reach) continue;
+            if (SecondState.Blocks(enemy, start + stroke * t, start))
+            {
+                if (Time.time < enemy._nextHit) continue;
+                enemy._nextHit = Time.time + enemy.HitCooldown;
+                LastHit = Time.time;
+                enemy.Visual.Kick(14f);
+                GameFeel.Instance.PlayBlocked(start + stroke * t, stroke.normalized);
+                continue;
+            }
+            enemy._cutAt = enemy.Contact(start + stroke * t);
             if (enemy.IsDangerous) enemy.Strike();
             else enemy.GetHit(damage);
             if (!CursorManager.CombatActive) break;
@@ -329,25 +413,50 @@ public abstract class BaseEnemyManager : MonoBehaviour
 
     private void ApplyHit(int hitDamage, Vector2 direction, bool echo = false)
     {
+        if (Armor && Armor.Count > 0)
+        {
+            // Her windows are cut themselves. The body behind them only says no.
+            if (Armor.Orbits)
+            {
+                if (!Armor.JustCut) GameFeel.Instance.PlayBlocked(transform.position, direction);
+                return;
+            }
+            Armor.Take(direction);
+            Visual.PlayHit(direction);
+            GameFeel.Instance.PlayBlocked(transform.position, direction);
+            return;
+        }
+        if (Second) hitDamage = Second.Scale(hitDamage);
+        hitDamage = Bound(hitDamage);
+        if (hitDamage <= 0) return;
+        float before = Left;
         Stats.CurrentHealth -= hitDamage;
         _lastCut = direction;
         Visual.ShowHealth((float)Stats.CurrentHealth / Stats.MaxHealth);
         Visual.PlayHit(direction);
-        GameFeel.Instance.Number((Vector2)transform.position + Vector2.up * (_radius + .15f), hitDamage, NumberKind.Hit, this);
+        GameFeel.Instance.Number((Vector2)transform.position + Vector2.up * (_radius + .15f + NumberLift), hitDamage, NumberKind.Hit, this);
         if (echo) GameFeel.Instance.PlayCopyHit(transform.position, direction);
-        else GameFeel.Instance.PlayEnemyHit(transform.position, direction);
+        else GameFeel.Instance.PlayEnemyHit(_cutAt ?? transform.position, direction, this is BossEnemy);
+        _cutAt = null;
 
-        if (Stats.CurrentHealth <= 0)
+        if (Stats.CurrentHealth <= 0 && Falls())
         {
             CurrentState = EnemyState.Die;
         }
         OnHurt();
+        SecondState.Try(this);
+        // Whoever is still standing shows how much is left. A guardian has its own bar.
+        if (CurrentState != EnemyState.Die && ShowsHealth) HitBar.Show(transform, _radius, before, Left);
     }
+
+    protected virtual bool ShowsHealth => true;
 
     private void Die()
     {
         if (RunPowers.I) RunPowers.I.Killed(this);
-        Visual.LeaveBody(_lastCut);
+        VirusDirector.Fell(Room, transform.position);
+        if (PatternEnemy.Bin(Room, this) is { } bin) bin.Swallow(this, Visual.Portrait, Visual.Size);
+        else Visual.LeaveBody(_lastCut);
         Room.Decay.Heal(transform.position, VirusTuning.I.KillHealRadius);
         Room.LastFell = Body.position;
         Room.SpawnedEnemyCount--;
@@ -356,7 +465,8 @@ public abstract class BaseEnemyManager : MonoBehaviour
         int coins = CursorManager.Instance.ApplyCoinGain(Mathf.RoundToInt(
             Stats.CurrentCoinAward * (Room.Role == RoomRole.Risk ? VirusTuning.I.RiskCoinMultiplier : 1f)));
         GameDataManager.Instance.AddCoin(coins);
-        Fx.Coins(transform.position, coins, VirusTuning.I.Fight.CoinsOut);
+        // Out of the place where it came apart, along the cut.
+        Fx.Coins(Fx.Deaths.LastSpot, coins, VirusTuning.I.Fight.CoinsOut, _lastCut.normalized);
         GameFeel.Instance.Number((Vector2)transform.position + Vector2.up * (_radius + .15f), coins, NumberKind.Coin);
         IngameUIManager.Instance.SetCurrentEnemy(DungeonController.Instance.CurrentEnemyCount);
 

@@ -88,14 +88,17 @@ public class GameFeel : MonoBehaviour
         _wipe.enabled = width < .999f || height < .999f;
     }
 
-    public void PlayEnemyHit(Vector2 position, Vector2 direction)
+    internal void PlayEnemyHit(Vector2 position, Vector2 direction, bool boss = false)
     {
         var t = VirusTuning.I.Fight;
         Slash(position, direction).Resize(t.SlashSize);
         LevelAudio.Instance.PlayCursorAttack();
         // Only a death shakes the room.
-        Play(new Impact { HitStop = VirusTuning.I.HitStop });
-        Fx.Chips(position, direction, t.HitPieces, 35f, 9f, new Vector2(.18f, .3f), new Vector2(.5f, .9f));
+        Play(new Impact { HitStop = boss ? t.BossHitStop : VirusTuning.I.HitStop });
+        Sfx.Play(Sound.Thud, boss ? .55f : .35f, boss ? .9f : 1.5f, .05f);
+        if (boss) Fx.Slit(position, direction);
+        Fx.Stir(position, direction, t.Flow.CutSpeed);
+        Fx.Chips(position, direction, boss ? t.HitPieces * 2 : t.HitPieces, 35f, 9f, new Vector2(.18f, .3f), new Vector2(.5f, .9f));
     }
 
     // ------------------------------------------------ numbers and curses
@@ -169,6 +172,9 @@ public class GameFeel : MonoBehaviour
     {
         Play(lastEnemyDeath);
         LevelAudio.Instance.PlayEnemyDeath();
+        LevelAudio.Instance.Duck(.05f, .5f);
+        BarBody.Middle(10f);
+        RunHud.Tip(4f);
     }
 
     public void PlayCopyHit(Vector2 position, Vector2 direction)
@@ -191,7 +197,10 @@ public class GameFeel : MonoBehaviour
         Play(isLast ? new Impact { HitStop = f.BossStop, ShakeAmount = lastEnemyDeath.ShakeAmount, ShakeTime = lastEnemyDeath.ShakeTime } :
             roomDone ? new Impact { HitStop = f.RoomShake.x, ShakeAmount = f.RoomShake.y, ShakeTime = f.RoomShake.z } :
             new Impact { HitStop = f.DeathStop, ShakeAmount = f.DeathShake.x, ShakeTime = f.DeathShake.y });
+        Fx.Killed();
+        if (roomDone && !isLast) Fx.RoomDone();
         Juice.Ring(position, isLast ? t.RingPowerLast : roomDone ? .14f : t.RingPower);
+        if (isLast || roomDone) BarBody.Middle(isLast ? 24f : 14f);
         if (!isLast && !roomDone) { LevelAudio.Instance.PlayEnemyDeath(); return; }
         Sfx.Play(Sound.Death, 1f, isLast ? .6f : .8f);
         LevelAudio.Instance.Duck(isLast ? 0f : .14f, isLast ? .7f : .48f);
@@ -204,6 +213,7 @@ public class GameFeel : MonoBehaviour
         Play(new Impact { HitStop = VirusTuning.I.Fight.HurtStop, ShakeAmount = cursorHit.ShakeAmount, ShakeTime = cursorHit.ShakeTime });
         var dose = VirusTuning.I.Fight.HurtGlitch;
         Glitch.Kick(dose.x, dose.y);
+        Fx.Calm();
         // Only a living pointer comes here. If the blow took everything, the restore point has just been used.
         if (!_fatal) return;
         _fatal = false;
@@ -265,7 +275,17 @@ public class GameFeel : MonoBehaviour
     internal void BossShot(int level, Vector2 at, float birth)
     {
         LeaveAlone(birth + VirusTuning.I.Fight.BossAlone);
+        // Everything holds its breath, then feels the weight.
+        LevelAudio.Instance.Duck(.05f, .45f);
+        StartCoroutine(Weight(birth));
         Shot(BossIn(level, at, birth));
+    }
+
+    private static IEnumerator Weight(float wait)
+    {
+        yield return new WaitForSeconds(wait);
+        BarBody.Middle(18f);
+        RunHud.Tip(4f);
     }
 
     private IEnumerator BossIn(int level, Vector2 at, float birth)

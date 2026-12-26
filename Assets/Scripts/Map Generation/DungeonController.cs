@@ -326,6 +326,8 @@ public class DungeonController : MonoBehaviour
     private IEnumerator Reward(Room room)
     {
         var t = VirusTuning.I.Fight;
+        // Her setup can come through in the same moment. One thing after the other.
+        while (InstallShow.Running) yield return null;
         yield return new WaitForSeconds((room.Role == RoomRole.Card ? .25f : .7f) - t.CardFall - t.CardLies);
         var card = RoomAtmosphere.Card(room);
         yield return RoomAtmosphere.Fall(card, t.CardFall);

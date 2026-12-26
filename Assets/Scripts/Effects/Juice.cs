@@ -45,6 +45,8 @@ public sealed class Juice : MonoBehaviour
     // Runs from 0 to 128 and starts over with the music.
     public static float Beat { get; private set; }
     // Reduced motion uses the existing Screen Shake switch.
+    // Where the last strokes went, one long at full speed. The stream of all decoration.
+    public static Vector2 Flow { get; private set; }
     public static float Motion => GameFeel.IsScreenShakeOn ? 1f : 0f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -121,6 +123,9 @@ public sealed class Juice : MonoBehaviour
         {
             at = cursor.transform.position;
             Vector2 stroke = cursor.StrokeEnd - cursor.StrokeStart;
+            Vector2 pace = Vector2.ClampMagnitude(stroke / Mathf.Max(.001f, dt) / 22f, 1f);
+            // Taken over quickly, forgotten slowly.
+            Flow = Vector2.Lerp(Flow, pace, 1f - Mathf.Exp(-(pace.sqrMagnitude > Flow.sqrMagnitude * .3f ? 9f : 1.6f) * dt)) * Motion;
             push = stroke.normalized * (Mathf.Clamp01(stroke.magnitude / Mathf.Max(.001f, dt) / 30f) * t.Wake * Motion);
         }
         Shader.SetGlobalVector(WakeId, new Vector4(at.x, at.y, _wakeX.Step(push.x, 3f, .35f, dt), _wakeY.Step(push.y, 3f, .35f, dt)));

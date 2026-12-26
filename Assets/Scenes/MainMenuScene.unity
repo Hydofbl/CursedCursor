@@ -4927,6 +4927,7 @@ GameObject:
   - component: {fileID: 158091688}
   - component: {fileID: 158091687}
   - component: {fileID: 158091689}
+  - component: {fileID: 158091690}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -4975,7 +4976,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: "<b><size=30>Bu oyun MA\u011EARAJAM'23 i\xE7in 72 saatte yap\u0131ld\u0131,
     sonradan elden ge\xE7irildi.</size></b>\n\n<b><size=30>S\u0130Z K\u0130MS\u0130N\u0130Z?
-    diye soruyorsan:</size></b>\nBiz Panda Panda ekibi olarak Ma\u011FaraJam'23'\xFCn
+    diye soruyorsan:</size></b>\nBiz Team Panpoko olarak Ma\u011FaraJam'23'\xFCn
     fiziksel k\u0131sm\u0131nda yar\u0131\u015Ft\u0131k. \xC7ok keyifli ve a\u015F\u0131r\u0131
     e\u011Flenceli bir 72 saat ge\xE7irdik. \xDC\xE7 ki\u015Filik bir jam ekibiyiz
     ve oyunumuzu sizlere ula\u015Ft\u0131rabildi\u011Fimiz i\xE7in \xE7ok mutluyuz!\n\n<b><size=30>PEK\u0130
@@ -4985,7 +4986,7 @@ MonoBehaviour:
     png'ler hari\xE7) 2D artistimiz Yaren \"Ada\" \xC7etinkaya'ya ait. Kodlamada
     ise 72 saat boyunca minimal uyku, maksimal efektiflik ile \xE7al\u0131\u015Fan
     Hidayet Furkan Birel var. Biz \xE7ok e\u011Flendik, umar\u0131z siz de e\u011Flenmi\u015Fsinizdir!
-    Oyunu yukar\u0131daki \xE7arp\u0131 i\u015Faretiyle kapatabilirsiniz!"
+    Oyunu yukar\u0131daki \xE7arp\u0131 i\u015Faretiyle kapatabilirsiniz!\n\n<link=\"https://panpoko.com\"><color=#0F4CBF><u>panpoko.com</u></color></link>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 818b98902f280a84b9ae942e29e57183, type: 2}
   m_sharedMaterial: {fileID: 5152237377509450406, guid: 818b98902f280a84b9ae942e29e57183, type: 2}
@@ -5078,6 +5079,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalizedText
   key: thanks.body
+--- !u!114 &158091690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158091685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 339adea29052fdb40978e37d584c1176, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WebLink
 --- !u!1 &165915371
 GameObject:
   m_ObjectHideFlags: 0
@@ -6079,8 +6092,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1850145435}
-  _errorTab: {fileID: 1357404416}
-  readMeOpened: 0
 --- !u!1 &197245720
 GameObject:
   m_ObjectHideFlags: 0
@@ -7811,8 +7822,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1401419930}
-  _errorTab: {fileID: 1357404416}
-  readMeOpened: 0
 --- !u!1 &235169464
 GameObject:
   m_ObjectHideFlags: 0
@@ -9343,8 +9352,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1601544680}
-  _errorTab: {fileID: 16559891}
-  readMeOpened: 1
 --- !u!222 &292383474
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10127,8 +10134,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1677744765}
-  _errorTab: {fileID: 1677744765}
-  readMeOpened: 1
 --- !u!114 &313158933
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12268,8 +12273,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1038175271}
-  _errorTab: {fileID: 1357404416}
-  readMeOpened: 1
 --- !u!222 &381989946
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -14525,8 +14528,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 121877569}
-  _errorTab: {fileID: 0}
-  readMeOpened: 1
 --- !u!114 &463292477
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15316,8 +15317,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 2008722063}
-  _errorTab: {fileID: 1601544680}
-  readMeOpened: 1
 --- !u!222 &490958451
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -16635,8 +16634,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 978777093}
-  _errorTab: {fileID: 978777093}
-  readMeOpened: 1
 --- !u!114 &554337476
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17498,8 +17495,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 461174448}
-  _errorTab: {fileID: 0}
-  readMeOpened: 1
 --- !u!114 &575474212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26077,8 +26072,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 729525636}
-  _errorTab: {fileID: 729525636}
-  readMeOpened: 1
 --- !u!222 &978707622
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -26432,8 +26425,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1936690918}
-  _errorTab: {fileID: 904839931}
-  readMeOpened: 1
 --- !u!222 &982298010
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -27597,8 +27588,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 897583489}
-  _errorTab: {fileID: 897583489}
-  readMeOpened: 1
 --- !u!114 &1014924042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -31121,8 +31110,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd41197973870d442ae00db3b0110662, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  msnEventTimer: 15
-  msnObject: {fileID: 624985258}
 --- !u!1 &1144519169
 GameObject:
   m_ObjectHideFlags: 0
@@ -31930,8 +31917,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1471729006}
-  _errorTab: {fileID: 0}
-  readMeOpened: 1
 --- !u!1 &1185402881
 GameObject:
   m_ObjectHideFlags: 0
@@ -32581,8 +32566,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 2123691928}
-  _errorTab: {fileID: 904839931}
-  readMeOpened: 1
 --- !u!222 &1206528825
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -33630,8 +33613,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1038175271}
-  _errorTab: {fileID: 1357404416}
-  readMeOpened: 0
 --- !u!1 &1245230509
 GameObject:
   m_ObjectHideFlags: 0
@@ -39581,7 +39562,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<indent=90><b>Panda Panda</b></indent>\n\n<size=30>2D Art<pos=205>- Yaren
+  m_text: "<indent=90><b>Team Panpoko</b></indent>\n\n<size=30>2D Art<pos=205>- Yaren
     \xC7etinkaya\nUnity Dev<pos=205>- Hidayet Furkan Birel\nGame Design<pos=205>-
     O\u011Fuzhan Kayal\u0131</size>"
   m_isRightToLeft: 0
@@ -39811,8 +39792,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1401419930}
-  _errorTab: {fileID: 1357404416}
-  readMeOpened: 0
 --- !u!1 &1458626632
 GameObject:
   m_ObjectHideFlags: 0
@@ -41280,8 +41259,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1038175271}
-  _errorTab: {fileID: 1357404416}
-  readMeOpened: 1
 --- !u!222 &1513790838
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -44873,8 +44850,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 382854230}
-  _errorTab: {fileID: 382854230}
-  readMeOpened: 1
 --- !u!222 &1656087235
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -46803,8 +46778,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1539814927}
-  _errorTab: {fileID: 1539814927}
-  readMeOpened: 1
 --- !u!222 &1728829646
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -46863,12 +46836,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d9cbecb84a10874eb098b697f81c2eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  activationTimer: 1
-  introTimer: 4
-  fadeOutTimer: 2
   introGroup: {fileID: 1975651466}
   introObj: {fileID: 1735800236}
   _clip: {fileID: 8300000, guid: a9af7e60feda6f2439567ef12edc8168, type: 3}
+  blackTime: 0.12
+  firstAt: 0.3
+  firstPass: 0.95
+  secondPass: 1.25
+  stillTime: 0.2
+  grabTime: 0.62
+  grabReach: 58
+  letterStep: 0.012
+  cutAfter: 0.3
+  gravity: 3600
+  bounce: 0.28
 --- !u!1 &1736098270
 GameObject:
   m_ObjectHideFlags: 0
@@ -51189,8 +51170,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 793962971}
-  _errorTab: {fileID: 0}
-  readMeOpened: 1
 --- !u!222 &1915254754
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -52300,8 +52279,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 2070725783}
-  _errorTab: {fileID: 2123691928}
-  readMeOpened: 1
 --- !u!222 &1969745055
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -55198,8 +55175,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _timer: 0.25
   _tab: {fileID: 1375117446}
-  _errorTab: {fileID: 0}
-  readMeOpened: 1
 --- !u!222 &2098276349
 CanvasRenderer:
   m_ObjectHideFlags: 0

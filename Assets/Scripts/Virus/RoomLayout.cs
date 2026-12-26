@@ -196,7 +196,7 @@ public sealed class RoomLayout : MonoBehaviour
         if (!_wear) _wear = new Material(shader) { hideFlags = HideFlags.DontSave };
         _wearLevel = level;
         _wear.SetFloat("_Level", level);
-        _wear.SetFloat("_Grain", level == 1 ? .06f : level == 2 ? .035f : .04f);
+        _wear.SetFloat("_Grain", Grain.Levels[level]);
         _wear.SetFloat("_Patch", VirusTuning.I.FolderPatches[level]);
         var mask = VirusArt.Get("wear_mask_" + (level + 1));
         if (mask) _wear.SetTexture("_WearMask", mask.texture);

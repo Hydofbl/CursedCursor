@@ -71,6 +71,20 @@ public sealed class RunHud : MonoBehaviour
         return far * hertz * Mathf.PI * 2f * Mathf.Exp(damping / root * Mathf.Atan2(root, damping));
     }
 
+    // Too long for a fight. She says it as soon as the room is quiet.
+    private static string _after;
+    internal static void After(string key) => _after = key;
+
+    private void SayAfter()
+    {
+        if (_after == null || !RoomDone || RunProgress.Choosing || _line.gameObject.activeSelf) return;
+        _lineText.text = Localization.Get(_after);
+        _after = null;
+        _lineUntil = Time.unscaledTime + 5f;
+        _lineAge = 0f;
+        _line.gameObject.SetActive(true);
+    }
+
     private const float SayEvery = 25f;
     private const int LongestLine = 28;
     private static float _nextSay;
@@ -80,13 +94,13 @@ public sealed class RunHud : MonoBehaviour
     internal static void Say(string moment)
     {
         if (!_instance || GameFeel.BossAlone || Time.unscaledTime < _nextSay) return;
-        bool worth = moment is "low" or "boss" or "bossHalf" or "bossLast" or "install.won" or "install.done" or "pop" or "key" or "shield"
+        bool worth = moment is "low" or "boss" or "bossHalf" or "bossLast" or "install.won" or "install.done" or "three" or "coin" or "pop" or "key" or "shield"
             || moment == "yes" && RunProgress.Corruption == 1;
         var room = DungeonController.Instance ? DungeonController.Instance.CurrentRoom : null;
         if (!worth || !room || room == _instance._spokeIn) return;
         string key = "hans." + moment, own = key + "." + (VirusTuning.LevelIndex + 1);
         // Every guardian gets words of its own. The first one has the plain key.
-        string text = Localization.Get(moment == "boss" && Localization.Has(own) ? own : key);
+        string text = Localization.Get(moment.StartsWith("boss", System.StringComparison.Ordinal) && Localization.Has(own) ? own : key);
         if (text.Length > LongestLine)
         {
             Debug.LogWarning($"hans.{moment} has {text.Length} letters, a fight has room for {LongestLine}.");
@@ -108,13 +122,14 @@ public sealed class RunHud : MonoBehaviour
         _shieldWell = Well(strip, "Shield", 388, 196, "hud.shield", out _shieldState);
         _shield = UiKit.Box(_shieldWell, "Icon", -60, 0, 60, 60, Color.clear);
         _bodies[ShieldSlot] = UiKit.Box(_shield, "Body", 0, 0, 0, 0, Color.clear);
-        _shieldIcon = UiKit.Picture(_bodies[ShieldSlot], "Shield", 0, 0, 60, 60, VirusArt.Get("card_Shield"));
-        _strips[ShieldSlot] = UiKit.Box(_bodies[ShieldSlot], "Curse", 0, -33, 60, 8, UiKit.Virus);
+        _shieldIcon = UiKit.Picture(_bodies[ShieldSlot], "Shield", 0, 0, 54, 54, VirusArt.Get("card_Shield"));
+        for (int i = 0; i < 2; i++) _halves[i] = UiKit.Picture(_bodies[ShieldSlot], "Half", 0, 0, 54, 54, VirusArt.Get(i == 0 ? "shield_half_l" : "shield_half_r"));
+        _strips[ShieldSlot] = UiKit.Box(_bodies[ShieldSlot], "Curse", 0, -29, 54, 8, UiKit.Virus);
         _keyWell = Well(strip, "Key", 592, 196, "hud.key", out _keyState);
         _key = UiKit.Box(_keyWell, "Icon", -60, 0, 60, 60, Color.clear);
         _keyIcon = UiKit.Picture(_key, "Key", 0, 0, 60, 60, VirusArt.Get("key"));
         _noKey = NoKey(_key);
-        _cardsWell = UiKit.Box(strip, "Cards", 0, IngameUIManager.BarHeight * .5f, 880, IngameUIManager.WellHeight, UiKit.Well);
+        _cardsWell = UiKit.Box(strip, "Cards", 0, IngameUIManager.BarHeight * .5f, 880, IngameUIManager.WellHeight, Color.clear);
         for (int i = 0; i < ShieldSlot; i++)
         {
             var slot = CardSlot(_cardsWell, 0, 0, SlotSize, null, out var icon, out _strips[i]);
@@ -123,8 +138,13 @@ public sealed class RunHud : MonoBehaviour
             _slotItems.Add(Juice.Add(slot, 0f, 0f));
             _cards.Add(icon);
         }
-        _noCards = UiKit.Fit(UiKit.Label(_cardsWell, font, "", 0, 0, 800, 44, 26, Faint, TextAlignmentOptions.Left), 20);
+        _noCards = UiKit.Fit(UiKit.Label(_cardsWell, font, "", 0, 0, 640, 44, 26, Color.white, TextAlignmentOptions.Left), 20);
         PlaceCards();
+        (_her, _herHands) = UiKit.Holder(IngameUIManager.Instance.BarRoot, strip, HerSize);
+        _her.SetAsFirstSibling();
+        _her.anchorMin = _her.anchorMax = _herHands.anchorMin = _herHands.anchorMax = Vector2.zero;
+        _her.gameObject.SetActive(false);
+        _herHands.gameObject.SetActive(false);
         for (int i = 0; i < _tags.Length; i++) _tags[i] = MakeTag(strip, font);
 
         // The drawn map replaces the second camera.
@@ -172,7 +192,7 @@ public sealed class RunHud : MonoBehaviour
     private float _barAge, _hitAt, _nextJolt, _shownHealth = 1f, _bossLeft;
     private RectTransform _broken;
     private float _brokenAge = 9f;
-    private int _whole = 3;
+    private int _whole = 3, _bossStage = -1;
 
     private void MoveBoss(BossEnemy boss, bool playing)
     {
@@ -181,8 +201,7 @@ public sealed class RunHud : MonoBehaviour
         if (on && !_boss.gameObject.activeSelf)
         {
             _boss.gameObject.SetActive(true);
-            _bossName.text = Localization.Get(boss.NameKey);
-            _bossGoal.text = Localization.Get(boss.NameKey + ".goal");
+            _bossStage = -1;
             _shownHealth = boss.Health01;
             _fillSpring = _ghostSpring = new Spring { Value = boss.Health01 };
             _whole = Mathf.CeilToInt(boss.Health01 * 3f);
@@ -190,6 +209,13 @@ public sealed class RunHud : MonoBehaviour
             _barAge = 0f;
         }
         if (!_boss.gameObject.activeSelf) return;
+        if (boss && _bossStage != boss.Stage)
+        {
+            _bossStage = boss.Stage;
+            string goal = boss.NameKey + ".goal", own = goal + "." + (_bossStage + 1);
+            _bossName.text = Localization.Get(boss.NameKey) + "  " + (_bossStage + 1) + "/3";
+            _bossGoal.text = Localization.Get(Localization.Has(own) ? own : goal);
+        }
         _barAge += dt;
         _bossLeft = on ? 0f : _bossLeft + dt;
         // Leaves upward once the boss is gone, at once when a window opens.
@@ -230,17 +256,23 @@ public sealed class RunHud : MonoBehaviour
         }
         if (!_broken) return;
         _brokenAge += dt;
-        // Falls in four jerks, like everything this computer throws away.
-        float t = Mathf.Min(4, (int)(_brokenAge / .06f)) * .25f;
-        _broken.gameObject.SetActive(t < 1f && Juice.Motion > 0f);
-        _broken.anchoredPosition = new Vector2(_broken.anchoredPosition.x, -18f - 48f * t);
-        _broken.localRotation = Quaternion.Euler(0f, 0f, 12f * t);
+        // Falls through the whole picture, hits the bar at the bottom, jumps once and is gone.
+        float high = ((RectTransform)transform).rect.height - 54f - IngameUIManager.BarHeight - 32f, down = Mathf.Sqrt(2f * high / 3400f), after = _brokenAge - down;
+        float y_ = after < 0f ? high - 1700f * _brokenAge * _brokenAge : Mathf.Max(-200f, 620f * after - 1700f * after * after);
+        _broken.gameObject.SetActive(_brokenAge < down + .75f && Juice.Motion > 0f);
+        _broken.anchoredPosition = new Vector2(_broken.anchoredPosition.x, -18f - high + y_);
+        _broken.localRotation = Quaternion.Euler(0f, 0f, after < 0f ? 26f * _brokenAge / down : 26f - 90f * after);
+        if (after >= 0f && after - dt < 0f)
+        {
+            BarBody.Hit(_broken.position.x / Mathf.Max(.01f, transform.lossyScale.x), 22f);
+            Sfx.Play(Sound.Thud, .6f, .9f);
+        }
         _broken.GetComponent<Image>().color = Color.white;
     }
 
     // ------------------------------------------------ the parts of the bar
 
-    private const float SlotSize = 68f, SlotStep = 76f, CardsLeft = 796f;
+    private const float SlotSize = 68f, SlotStep = 73f, CardsLeft = 796f;
     private const int ShieldSlot = 10;
     private static readonly Color32 SlotOn = new(236, 233, 216, 255), Faint = new(154, 143, 184, 255);
     private readonly List<(TMP_Text Label, string Key)> _names = new();
@@ -269,7 +301,10 @@ public sealed class RunHud : MonoBehaviour
     private RectTransform Well(Transform strip, string name, float left, float width, string key, out TMP_Text state)
     {
         var font = IngameUIManager.Instance.HudFont;
-        var well = UiKit.Box(strip, name, left + width * .5f, IngameUIManager.BarHeight * .5f, width, IngameUIManager.WellHeight, UiKit.Well);
+        var well = UiKit.Box(strip, name, left + width * .5f, IngameUIManager.BarHeight * .5f, width, IngameUIManager.WellHeight, Color.clear);
+        // Up while there is something in it, pressed in while it is empty.
+        var plate = UiKit.Part(well, "Plate", 0, 0, width, IngameUIManager.WellHeight, "bar_down");
+        _buttons.Add(new Button { Well = well, Plate = plate, X = left + width * .5f });
         var label = UiKit.Title(well, font, "", 36, IngameUIManager.NameY, 118, 32, IngameUIManager.NameSize, Color.white, TextAlignmentOptions.Left);
         _names.Add((UiKit.Fit(label, 20), key));
         state = UiKit.Fit(UiKit.Label(well, font, "", 36, IngameUIManager.StateY, 118, 34, 26, Color.white, TextAlignmentOptions.Left), 20);
@@ -283,22 +318,117 @@ public sealed class RunHud : MonoBehaviour
         var slot = UiKit.Box(parent, "Card", x, y, size, size, Color.clear);
         var body = UiKit.Box(slot, "Body", 0, 0, 0, 0, Color.clear);
         float k = size / SlotSize;
-        UiKit.Window(body, "Window", 0, 0, size, size, "mini frame", .12f * k, SlotOn);
-        curse = UiKit.Box(body, "Curse", 0, -27f * k, 60f * k, 8f * k, UiKit.Virus);
+        UiKit.Picture(body, "Window", 0, 0, size, size, VirusArt.Get("card_tile"));
+        curse = UiKit.Picture(body, "Curse", 0, -24.5f * k, 58f * k, 9f * k, VirusArt.Get("card_curse_strip")).rectTransform;
         icon = UiKit.Picture(body, "Icon", 0, IconY * k, 44f * k, 44f * k, art);
         return slot;
     }
 
     // The outline of the missing key
+    private sealed class Button
+    {
+        public RectTransform Well;
+        public Image Plate;
+        public float X;
+        public bool Up;
+        public Spring Rise;
+    }
+
+    private const float Pressed = -2f, HerSize = 170f;
+    private readonly List<Button> _buttons = new(2);
+    private readonly Image[] _halves = new Image[2];
+    private RectTransform _her, _herHands;
+    private Spring _split, _peek;
+    private float _peekUntil, _peekNext, _cardsX;
+    private Room _peeked;
+
+    private void MoveBar()
+    {
+        float dt = Time.unscaledDeltaTime, middle = IngameUIManager.BarHeight * .5f;
+        var loose = BarBody.Spring;
+        for (int i = 0; i < _buttons.Count; i++)
+        {
+            var button = _buttons[i];
+            bool up = i == 0 ? _hadShield : _hadKey;
+            if (up != button.Up)
+            {
+                button.Up = up;
+                UiKit.Dress(button.Plate, up ? "bar_up" : "bar_down");
+                BarBody.Hit(button.X, up ? 8f : 5f);
+            }
+            const float in_ = Pressed;
+            float y = Juice.Motion > 0f ? button.Rise.Step(up ? 0f : in_, up ? loose.x : 9f, up ? loose.y : .8f, dt) : up ? 0f : in_;
+            button.Well.anchoredPosition = new Vector2(button.X, middle + y - BarBody.At(button.X));
+        }
+        _cardsWell.anchoredPosition = new Vector2(_cardsX, middle);
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            float x = _slots[i].anchoredPosition.x, low = -BarBody.At(_cardsX + x);
+            _slots[i].anchoredPosition = new Vector2(x, low);
+        }
+        // The shield that was used up stays there in two pieces.
+        bool broken = !_hadShield && _shieldGone;
+        if (_halves[0].gameObject.activeSelf != broken) { foreach (var half in _halves) half.gameObject.SetActive(broken); _split = new Spring { Speed = broken ? 26f * Juice.Motion : 0f }; }
+        _shieldIcon.enabled = !broken;
+        if (broken)
+        {
+            float gap = _split.Step(1f, 4f, .35f, dt);
+            _halves[0].rectTransform.anchoredPosition = new Vector2(-3f * gap, 1f * gap);
+            _halves[1].rectTransform.anchoredPosition = new Vector2(4f * gap, -4f * gap);
+            _halves[0].rectTransform.localRotation = Quaternion.Euler(0f, 0f, 7f * gap);
+            _halves[1].rectTransform.localRotation = Quaternion.Euler(0f, 0f, -11f * gap);
+        }
+        Peek(dt);
+    }
+
+    // She has the computer now: both hands on the edge, and the bar gives way.
+    internal static void Grab()
+    {
+        if (!_instance || Juice.Motion <= 0f) return;
+        _instance._peek = new Spring { Value = -1f };
+        _instance._peekUntil = Time.unscaledTime + 1.6f;
+        _instance._grabs = Time.unscaledTime + 1.6f;
+    }
+    private float _grabs;
+
+    // Everything on the screen feels a guardian. The windows tip outwards and swing back.
+    private Spring _tip;
+    internal static void Tip(float degrees) { if (_instance) _instance._tip.Speed += Kick(degrees, 2.4f, .35f) * Juice.Motion; }
+    private void MoveTip()
+    {
+        float tip = Mathf.Clamp(_tip.Step(0f, 2.4f, .35f, Time.unscaledDeltaTime), -6f, 6f);
+        _map.transform.localRotation = Quaternion.Euler(0f, 0f, -tip);
+        _boss.localRotation = Quaternion.Euler(0f, 0f, tip * .35f);
+    }
+
+    // Once a room is quiet she looks over the edge of the bar. Never in a fight, never over the health or the shield.
+    private void Peek(float dt)
+    {
+        var room = DungeonController.Instance ? DungeonController.Instance.CurrentRoom : null;
+        bool quiet = RoomDone && !RunProgress.Choosing && _flight == null && Bullets.I.Count == 0 && Juice.Motion > 0f;
+        if (quiet && room != _peeked && RunProgress.Corruption > 0)
+        {
+            if (_peekNext <= 0f) _peekNext = Time.unscaledTime + 1.6f;
+            if (Time.unscaledTime >= _peekNext) { _peeked = room; _peekNext = 0f; _peekUntil = Time.unscaledTime + 2.2f; _peek = new Spring { Value = -1f }; }
+        }
+        else if (!quiet && Time.unscaledTime > _grabs) { _peekNext = 0f; _peekUntil = Mathf.Min(_peekUntil, Time.unscaledTime); }
+        bool up = Time.unscaledTime < _peekUntil, seen = up || _peek.Value > -.95f && _her.gameObject.activeSelf;
+        if (_her.gameObject.activeSelf != seen) _her.gameObject.SetActive(seen);
+        if (!seen) { if (_herHands.gameObject.activeSelf) _herHands.gameObject.SetActive(false); return; }
+        float at = _peek.Step(up ? 0f : -1f, up ? 2.6f : 4f, up ? .45f : .9f, dt), x = _cardsX + 120f, edge = IngameUIManager.BarHeight - BarBody.At(x);
+        _her.anchoredPosition = new Vector2(x, edge + HerSize * (UiKit.HoldEdge + at));
+        bool hands = at > -.7f;
+        if (hands && !_herHands.gameObject.activeSelf && up) BarBody.Hit(x, 7f);
+        _herHands.gameObject.SetActive(hands);
+        _herHands.anchoredPosition = new Vector2(x, edge + HerSize * (UiKit.HoldEdge + Mathf.Max(0f, at)));
+    }
+
+    private bool _shieldGone;
+
     private static RectTransform NoKey(Transform parent)
     {
         var key = UiKit.Box(parent, "No key", 0, 0, 0, 0, Color.clear);
-        UiKit.Round(key, "Bow", -14, 0, 30, 30, 15, Faint);
-        UiKit.Round(key, "Hole", -14, 0, 18, 18, 9, UiKit.Well);
-        UiKit.Box(key, "Shaft", 13, 0, 28, 6, Faint);
-        UiKit.Box(key, "Tooth", 14, -7, 6, 9, Faint);
-        UiKit.Box(key, "Tooth", 24, -8, 6, 11, Faint);
-        key.localRotation = Quaternion.Euler(0f, 0f, -45f);
+        UiKit.Picture(key, "Outline", 0, 0, 62, 62, VirusArt.Get("key_hollow"));
         return key;
     }
 
@@ -310,9 +440,10 @@ public sealed class RunHud : MonoBehaviour
         _canvasWidth = canvas;
         float width = Mathf.Max(SlotStep * ShieldSlot + 8f, canvas - CardsLeft - IngameUIManager.CoinWidth - IngameUIManager.Gap * 2f);
         _cardsWell.sizeDelta = new Vector2(width, IngameUIManager.WellHeight);
-        _cardsWell.anchoredPosition = new Vector2(CardsLeft + width * .5f, IngameUIManager.BarHeight * .5f);
-        for (int i = 0; i < _slots.Count; i++) _slots[i].anchoredPosition = new Vector2(-width * .5f + 8f + SlotSize * .5f + SlotStep * i, 0f);
-        _noCards.rectTransform.anchoredPosition = new Vector2(-width * .5f + 420f, 0f);
+        _cardsX = CardsLeft + width * .5f;
+        _cardsWell.anchoredPosition = new Vector2(_cardsX, IngameUIManager.BarHeight * .5f);
+        for (int i = 0; i < _slots.Count; i++) _slots[i].anchoredPosition = new Vector2(-width * .5f + 32f + SlotSize * .5f + SlotStep * i, 0f);
+        _noCards.rectTransform.anchoredPosition = new Vector2(-width * .5f + 32f + 334f, 0f);
     }
 
     // Middle of a slot, from the lower left corner of the canvas
@@ -347,6 +478,7 @@ public sealed class RunHud : MonoBehaviour
     private void ShowStates()
     {
         bool owned = RunProgress.Shield || RunProgress.StartShield && RunProgress.Files > 0;
+        _shieldGone = owned;
         _shieldState.text = Localization.Get(_hadShield ? "hud.shield.ready" : owned ? "hud.shield.used" : "hud.key.none");
         _keyState.text = Localization.Get(_hadKey ? "hud.key.have" : "hud.key.none");
     }
@@ -407,7 +539,7 @@ public sealed class RunHud : MonoBehaviour
         public bool Curse;
     }
 
-    private const float TagHeight = 48f, TagRim = 4f, TagMiddle = 40f, TagRow = 62f;
+    private const float TagHeight = 40f, TagRim = 2f, TagMiddle = 30f, TagRow = 62f;
     private readonly Tag[] _tags = new Tag[2];
     private readonly float[] _tagAt = new float[ShieldSlot + 1];
 
@@ -418,12 +550,9 @@ public sealed class RunHud : MonoBehaviour
     private static Tag MakeTag(Transform strip, TMP_FontAsset font)
     {
         var root = UiKit.Box(strip, "Balloon", 0, 0, 0, 0, Color.clear);
-        var turn = Quaternion.Euler(0f, 0f, 45f);
-        var tag = new Tag { Root = root, Rim = UiKit.Round(root, "Rim", 0, TagMiddle, 100, TagHeight + TagRim * 2f, 16, UiKit.Ink) };
-        UiKit.Box(root, "Tip rim", 0, 17, 24, 24, UiKit.Ink).localRotation = turn;
-        tag.Plate = UiKit.Round(root, "Plate", 0, TagMiddle, 100, TagHeight, 12, UiKit.CurseBack);
-        UiKit.Box(root, "Tip", 0, 18, 16, 16, UiKit.CurseBack).localRotation = turn;
-        tag.Label = UiKit.Title(root, font, "", 0, TagMiddle, 480, TagHeight, 28, Color.white, TextAlignmentOptions.Center);
+        var tag = new Tag { Root = root, Rim = UiKit.Box(root, "Rim", 0, TagMiddle, 100, TagHeight + TagRim * 2f, UiKit.Ink) };
+        tag.Plate = UiKit.Box(root, "Plate", 0, TagMiddle, 100, TagHeight, UiKit.Hint);
+        tag.Label = UiKit.Title(root, font, "", 0, TagMiddle, 480, TagHeight, 26, UiKit.Ink, TextAlignmentOptions.Center);
         tag.Label.textWrappingMode = TextWrappingModes.NoWrap;
         root.gameObject.SetActive(false);
         return tag;
@@ -610,6 +739,7 @@ public sealed class RunHud : MonoBehaviour
                 fly.Left = T.FlyCopies;
                 fly.Power.gameObject.SetActive(false);
                 _bodies[fly.Slot].gameObject.SetActive(true);
+                BarBody.Hit(slot.x, 10f);
                 (fly.Slot == ShieldSlot ? _shieldItem : _slotItems[fly.Slot]).Punch(7f);
             }
         }
@@ -705,6 +835,8 @@ public sealed class RunHud : MonoBehaviour
     {
         ShowStatus();
         if (RunProgress.CardMask != _shown || _spoken != Localization.Language) ShowCards();
+        MoveBar();
+        MoveTip();
         MoveFlight();
         MoveHops();
         MoveBeats();
@@ -716,6 +848,7 @@ public sealed class RunHud : MonoBehaviour
         if (_map.gameObject.activeSelf == RunProgress.Choosing) _map.gameObject.SetActive(!RunProgress.Choosing);
         MoveBoss(boss, playing);
 
+        SayAfter();
         if (!_line.gameObject.activeSelf) return;
         _lineAge += Mathf.Min(Time.unscaledDeltaTime, .034f);
         if (Time.unscaledTime >= _lineUntil || !playing) { _line.gameObject.SetActive(false); return; }

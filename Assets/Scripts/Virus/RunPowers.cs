@@ -319,7 +319,7 @@ public sealed class RunPowers : MonoBehaviour
 
     private static SpriteRenderer Mark(string sprite, float scale)
     {
-        var mark = new GameObject(sprite).AddComponent<SpriteRenderer>();
+        var mark = Grain.On(new GameObject(sprite).AddComponent<SpriteRenderer>());
         mark.sprite = VirusArt.Get(sprite);
         mark.sortingLayerName = "Foreground";
         mark.sortingOrder = 9;

@@ -4,7 +4,10 @@ using UnityEngine;
 public static class ShadowArt
 {
     private static Sprite _shadow, _corners, _path;
-    public static Sprite Sprite => _shadow ? _shadow : _shadow = Draw("Photograph shadow", 128, ShadowPixel);
+    // Her head as a flat shadow, one unit wide. The shape below is only for a project without the drawing.
+    public static Sprite Sprite => _shadow ? _shadow : _shadow = VirusArt.Get("shadow_head") is { } drawn
+        ? UnityEngine.Sprite.Create(drawn.texture, drawn.rect, Vector2.one * .5f, drawn.rect.width, 0, SpriteMeshType.FullRect)
+        : Draw("Photograph shadow", 128, ShadowPixel);
     internal static Sprite Corners => _corners ? _corners : _corners = Draw("Copy corners", 64, CornerPixel);
     internal static Sprite Path => _path ? _path : _path = Draw("Return path", 32, PathPixel);
 
@@ -38,8 +41,8 @@ public static class ShadowArt
         return inside ? new Color32(7, 5, 23, 255) : default;
     }
 
-    private static readonly Color32 Ink = new(97, 17, 39, 255);
-    private static readonly Color32 Light = new(255, 246, 169, 255);
+    private static readonly Color32 Ink = new(17, 17, 17, 255);
+    private static readonly Color32 Light = new(255, 255, 255, 255);
 
     private static Color32 CornerPixel(int x, int y)
     {

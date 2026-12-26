@@ -23,7 +23,7 @@ D011–D013, D015, D016, D019, D031–D033 ve D035 de geçici duruyor. Liste ve 
 - **Dövüşteki pencereler:** duvar gibi duruyor, üç kesikte kırılıyor, coin veriyor.
 - **Hasar ve can:** bir geri yükleme noktası (30 can), kalkan, dosyadan ve karttan can.
 - **Bölüm uzunluğu:** oda sayıları 7, 9, 11, 12.
-- **Patronlar:** dört patron, üçer evre. Can 480 / 700 / 950 / 1400.
+- **Patronlar:** dört patron, üçer evre. Can 700 / 1050 / 1500 / 2100 (26 Aralık, Ada düşmanların çabuk ölmesini istemedi).
 - **Virüs olayları:** seç ve sil, kırpma, mavi oda, imleç sürüsü, Solitaire, %99'da takılan kurulum.
 
 ## 3. Oyuncuyla test et

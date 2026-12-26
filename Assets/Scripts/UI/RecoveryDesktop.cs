@@ -211,6 +211,23 @@ public sealed class RecoveryDesktop : MonoBehaviour
             var image = _desktop.Find(ShellParts[i]).GetComponent<Image>();
             image.sprite = rotten && _rotten[i] ? _rotten[i] : _clean[i];
             image.color = Color.white;
+            if (ShellParts[i] != "GadgetBar") continue;
+            // Clean: a darker blue, so the time can be white like every other word on the bar.
+            if (!rotten) image.color = new Color(1f, .7f, .73f);
+            foreach (var label in image.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.transform.parent != image.transform) continue;
+                label.fontSize = 30f;
+                label.rectTransform.anchoredPosition = new Vector2(label.rectTransform.anchoredPosition.x, -9f);
+                label.color = rotten ? (Color)Ink : Color.white;
+            }
+            if (image.GetComponentInChildren<LanguageButton>(true) is not { } language || !language.TryGetComponent<Image>(out var face)) continue;
+            face.sprite = UiKit.Sliced("taskbar button", Vector4.one * 10f, 1f);
+            face.type = Image.Type.Sliced;
+            face.color = new Color32(219, 219, 229, 255);
+            ((RectTransform)language.transform).sizeDelta = new Vector2(50f, 42f);
+            var word = language.GetComponentInChildren<TMP_Text>(true);
+            word.color = Color.white;
         }
     }
 
@@ -830,14 +847,16 @@ public sealed class RecoveryDesktop : MonoBehaviour
     private void Say(string text, bool own)
     {
         float room = _log.rect.width - 24f, wide = room - 48f;
-        var bubble = UiKit.Round(_log, "Line", 0, 0, 10, 10, 10, own ? new Color32(205, 226, 255, 255) : new Color32(240, 238, 224, 255));
+        // The way the old messengers wrote it: a name, a colon, the words.
+        var bubble = Rect(_log, "Line", 0, 0, 10, 10);
+        text = "<b><color=" + (own ? "#8A1230" : "#1F4FC4") + ">" + Localization.Get(own ? "chat.you" : "recovery.contact") + ":</color></b> " + text;
         var label = UiKit.Label(bubble, _font, text, 0, 0, wide, 40, 24, Ink, TextAlignmentOptions.Left);
         Vector2 size = label.GetPreferredValues(text, wide, 0f);
         size.x = Mathf.Min(size.x + 2f, wide);
         label.rectTransform.sizeDelta = size;
-        bubble.sizeDelta = size + new Vector2(24f, 14f);
+        bubble.sizeDelta = size + new Vector2(8f, 4f);
         float half = _log.rect.height * .5f, high = bubble.sizeDelta.y;
-        bubble.anchoredPosition = new Vector2((own ? 1f : -1f) * (_log.rect.width * .5f - 10f - bubble.sizeDelta.x * .5f), half - 8f - _logEnd - high * .5f);
+        bubble.anchoredPosition = new Vector2(-_log.rect.width * .5f + 12f + bubble.sizeDelta.x * .5f, half - 8f - _logEnd - high * .5f);
         _lines.Add(bubble);
         _logEnd += high + 6f;
         float over = _logEnd + 10f - _log.rect.height;
@@ -1053,8 +1072,7 @@ public sealed class RecoveryDesktop : MonoBehaviour
         if (pane.Body.gameObject.activeSelf != shown) pane.Body.gameObject.SetActive(shown);
         if (pane.Tab != null)
         {
-            pane.Tab.Face.GetComponent<Image>().color = pane.Open ? new Color32(18, 53, 127, 255) : new Color32(29, 79, 196, 255);
-            pane.Tab.Edge.GetComponent<Image>().color = pane.Open ? new Color32(11, 42, 115, 255) : new Color32(44, 98, 214, 255);
+            Press(pane.Tab, pane.Open);
         }
         float zoom = pane.Size.Step(pane.Zoom, 4.5f, .75f, dt);
         if (Juice.Motion <= 0f) zoom = pane.Size.Value = pane.Zoom;
@@ -1072,18 +1090,42 @@ public sealed class RecoveryDesktop : MonoBehaviour
 
     private Plate Tab(string name, Sprite icon, Action act)
     {
-        var tab = Box(_tasks, "Task " + name, 0, 0, TabWidth, 50, Color.clear);
+        var tab = Box(_tasks, "Task " + name, 0, 0, TabWidth, TabHeight, Color.clear);
         var plate = new Plate { Body = tab.rectTransform, Icon = icon, Width = 0f };
-        plate.Edge = UiKit.Round(tab.transform, "Edge", 0, 0, TabWidth, 50, 6, new Color32(11, 42, 115, 255));
-        plate.Face = UiKit.Round(tab.transform, "Face", 0, 0, TabWidth - 4, 46, 5, new Color32(18, 53, 127, 255));
-        if (icon) UiKit.Picture(plate.Face, "Icon", 0, 0, 36, 36, icon);
-        plate.Name = Text(plate.Face, 0, 0, TabWidth - 68, 43, name, 24, Color.white);
+        // The artist's own taskbar button. Its picture alone would leave white letters too little contrast.
+        var edge = Box(tab.transform, "Edge", 0, 0, TabWidth, TabHeight, TabUp);
+        edge.sprite = UiKit.Sliced("taskbar button", Vector4.one * 10f, 1f);
+        edge.type = Image.Type.Sliced;
+        plate.Edge = edge.rectTransform;
+        plate.Face = Rect(tab.transform, "Face", 0, 0, 0, 0);
+        if (icon) UiKit.Picture(plate.Face, "Icon", 0, 0, 32, 32, icon);
+        plate.Name = Text(plate.Face, 0, 0, TabWidth - 68, 40, name, TabLetters, Color.white);
+        plate.Name.enableAutoSizing = false;
+        plate.Name.fontSize = TabLetters;
         plate.Name.textWrappingMode = TextWrappingModes.NoWrap;
         plate.Name.overflowMode = TextOverflowModes.Ellipsis;
-        Clickable(tab).onClick.AddListener(() => act());
+        var button = Clickable(tab);
+        button.targetGraphic = edge;
+        var colors = button.colors;
+        colors.normalColor = colors.selectedColor = new Color(.93f, .93f, .93f);
+        colors.highlightedColor = Color.white;
+        button.colors = colors;
+        button.onClick.AddListener(() => act());
         Springy.Add(tab, .03f);
         _plates.Add(plate);
         return plate;
+    }
+
+    private const float TabHeight = 46f, TabLetters = 24f;
+    private static readonly Color32 TabUp = new(236, 236, 246, 255), TabDown = new(140, 150, 194, 255);
+
+    // Pressed in while its window is in front: the light comes from below, and what stands on it goes down with it.
+    private static void Press(Plate plate, bool down)
+    {
+        var edge = plate.Edge.GetComponent<Image>();
+        edge.color = down ? TabDown : TabUp;
+        plate.Edge.localScale = new Vector3(1f, down ? -1f : 1f, 1f);
+        plate.Face.anchoredPosition = new Vector2(0f, down ? -2f : 0f);
     }
 
     private RectTransform _way;
@@ -1097,9 +1139,9 @@ public sealed class RecoveryDesktop : MonoBehaviour
     {
         _way = Rect(_tasks, "Enter game", TabStart + TabWidth * .5f, 0, TabWidth, 54);
         Springy.Add(_way, 0f);
-        var way = UiKit.PlateButton(_way, _font, "Plate", 0, 0, TabWidth, 54, Localization.Get("recovery.play"));
+        var way = UiKit.PlateButton(_way, _font, "Plate", 0, 0, TabWidth, 50, Localization.Get("recovery.play"), .5f);
         var label = way.GetComponentInChildren<TMP_Text>();
-        label.fontSizeMax = 30f;
+        label.fontSizeMax = 26f;
         label.fontSizeMin = 22f;
         way.onClick.AddListener(ScenesManager.Instance.LoadSavedLevel);
         _way.gameObject.SetActive(_welcomed);
@@ -1173,8 +1215,7 @@ public sealed class RecoveryDesktop : MonoBehaviour
         if (!_storm || !_tally && !Localization.Has("task.closed")) return;
         if (!_tally)
         {
-            _tally = UiKit.Round(_tasks, "Closed", 0, 0, 10, 46, 5, Ink);
-            UiKit.Round(_tally, "Paper", 0, 0, 6, 42, 4, Paper);
+            _tally = Rect(_tasks, "Closed", 0, 0, 10, 46);
             _tallyText = Text(_tally, 0, 0, 10, 42, "", 24, Ink, TextAlignmentOptions.Center);
             _tallyText.textWrappingMode = TextWrappingModes.NoWrap;
             _tallied = -1;
@@ -1194,7 +1235,6 @@ public sealed class RecoveryDesktop : MonoBehaviour
             // Room for the largest number at once, so the row beside it does not shift with every window.
             float wide = Mathf.Ceil(_tallyText.GetPreferredValues(string.Format(Localization.Get("task.closed"), limit, limit)).x) + 28f;
             _tally.sizeDelta = new Vector2(wide, 46f);
-            ((RectTransform)_tally.GetChild(0)).sizeDelta = new Vector2(wide - 4f, 42f);
             _tallyText.rectTransform.sizeDelta = new Vector2(wide - 12f, 42f);
         }
         _tally.anchoredPosition = new Vector2(712f + Wide * 2f - _tally.sizeDelta.x * .5f, 0f);
@@ -1269,7 +1309,8 @@ public sealed class RecoveryDesktop : MonoBehaviour
         for (int i = 0; i < _plates.Count; i++)
         {
             var plate = _plates[i];
-            float width = plate == _group ? GroupWidth : even, goal = at + width * .5f;
+            // One alone is as long as its word.
+            float width = plate == _group ? GroupWidth : several == 1 ? Mathf.Min(even, plate.Name.GetPreferredValues(plate.Name.text).x + (plate.Icon ? 66f : 32f)) : even, goal = at + width * .5f;
             at += width + TabGap;
             if (!plate.Placed || Juice.Motion <= 0f)
             {
@@ -1281,25 +1322,24 @@ public sealed class RecoveryDesktop : MonoBehaviour
             if (Mathf.Abs(plate.Width - wide) > .25f)
             {
                 plate.Width = wide;
-                plate.Body.sizeDelta = plate.Edge.sizeDelta = new Vector2(wide, 50f);
-                plate.Face.sizeDelta = new Vector2(wide - 4f, 46f);
+                plate.Body.sizeDelta = plate.Edge.sizeDelta = new Vector2(wide, TabHeight);
                 // Too narrow for a word: only the picture is left.
-                bool named = wide > 104f || !plate.Icon;
+                bool named = wide > 130f || !plate.Icon;
                 if (plate.Name.gameObject.activeSelf != named) plate.Name.gameObject.SetActive(named);
-                if (plate.Icon) ((RectTransform)plate.Face.GetChild(0)).anchoredPosition = new Vector2(named ? 26f - wide * .5f : 0f, 0f);
-                plate.Name.rectTransform.sizeDelta = new Vector2(Mathf.Max(0f, wide - (plate.Icon ? 64f : 24f)), 43f);
-                plate.Name.rectTransform.anchoredPosition = new Vector2(plate.Icon ? 20f : 0f, 0f);
+                if (plate.Icon) ((RectTransform)plate.Face.GetChild(0)).anchoredPosition = new Vector2(named ? 25f - wide * .5f : 0f, 0f);
+                plate.Name.rectTransform.sizeDelta = new Vector2(Mathf.Max(0f, wide - (plate.Icon ? 58f : 24f)), 40f);
+                plate.Name.rectTransform.anchoredPosition = new Vector2(plate.Icon ? 19f : 0f, 0f);
             }
             plate.Body.anchoredPosition = new Vector2(x, 0f);
+            if (plate == _creditsTab) Press(plate, _credits.gameObject.activeSelf);
             if (!plate.Hers) continue;
-            // A new one asks for attention in orange, twice.
+            // A new one asks for attention: pressed in, twice.
             float age = Time.unscaledTime - plate.Born;
             bool lit = Juice.Motion > 0f && age < 1.2f && (int)(age / .3f) % 2 == 0;
             if (lit == plate.Lit && plate.Painted) continue;
             plate.Lit = lit;
             plate.Painted = true;
-            plate.Face.GetComponent<Image>().color = lit ? new Color32(190, 84, 10, 255) : new Color32(29, 79, 196, 255);
-            plate.Edge.GetComponent<Image>().color = lit ? new Color32(120, 48, 4, 255) : new Color32(44, 98, 214, 255);
+            Press(plate, lit);
         }
     }
 
@@ -2023,6 +2063,7 @@ public sealed class RecoveryDesktop : MonoBehaviour
     // ------------------------------------------------ the last desktop
 
     private bool _told;
+    private Plate _creditsTab;
 
     private void Ending()
     {
@@ -2037,60 +2078,24 @@ public sealed class RecoveryDesktop : MonoBehaviour
             clouds.Art = _wallpaper.sprite;
             clouds.Speed = _t.Ending.Clouds;
         }
-        var hole = Picture(_view, "Sky opening", 30, 60, 856, 922, ShadowArt.Sprite);
-        hole.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-        var tunnel = Rect(hole.transform, "Receding titles", -34, -4, 0, 0);
-
-        const float size = 269f;
-        var viewer = Rect(_view, "Photo viewer", -470, -109, 364, 380);
-        // The frame comes last: at first there is only the photo.
-        var chrome = Rect(viewer, "Frame", 0, 0, 364, 380);
-        Window(chrome, 364, 380, "IMG_0022", null, Surface);
-        var print = Print(viewer, 0, -26, size);
+        // The photo of the friend. Whoever stands behind him changes.
+        const int w = 440, h = 460;
+        const float size = 348f;
+        var viewer = Rect(_view, "Photo viewer", -340, 20, w, h);
+        Window(viewer, w, h, "IMG_0022", null, Surface);
+        var print = Print(viewer, 0, -28, size);
         var inside = Rect(print, "Inside", 0, 0, size, size);
         inside.gameObject.AddComponent<RectMask2D>();
         var shadow = UiKit.Picture(inside, "Behind you", 0, 0, size, size, VirusArt.Get("photo_shadow_2"));
-
-        string title = Localization.Get("final.title");
-        void Face(RectTransform window)
-        {
-            Window(window, 594, 316, title, _art.Messenger, Ice);
-            Box(window, "Message rim", 0, 23, 542, 106, Line);
-            Box(window, "Message", 0, 23, 536, 100, Color.white);
-            Text(window, 0, 23, 488, 86, Localization.Get("final.body"), 38, Ink);
-        }
-        var ghosts = new RectTransform[5];
-        for (int i = 0; i < ghosts.Length; i++)
-        {
-            Face(ghosts[i] = Rect(_view, "Copy", 0, 0, 594, 316));
-            ghosts[i].gameObject.SetActive(false);
-        }
-        var chat = Rect(_view, "Messenger", 622, -235, 594, 316);
-        Face(chat);
-        var restart = Button(chat, "Restart", 120, -89, 296, 78, Localization.Get("recovery.restart"));
-        restart.onClick.AddListener(RunProgress.NewRun);
-        var pane = Hold(chat, "ending", title, _art.Messenger, null);
-
-        RectTransform note = null;
-        if (Localization.Has("sirac.end"))
-        {
-            // One line of the friend, in the same small window her messages came in.
-            note = UiKit.Box(_view, "Friend", 640, 60, 560, 176, Color.white);
-            var back = note.GetComponent<Image>();
-            back.sprite = UiKit.Sliced("msn notification", new Vector4(150, 60, 130, 130), .5f);
-            back.type = Image.Type.Sliced;
-            UiKit.Picture(note, "Face", -198, 8, 104, 104, _art.Avatar);
-            UiKit.Title(note, _font, Localization.Get("recovery.contact"), 22, 46, 300, 34, 26, new Color32(15, 76, 191, 255), TextAlignmentOptions.Left);
-            UiKit.Fit(UiKit.Label(note, _font, Localization.Get("sirac.end"), 58, -8, 372, 76, 27, Ink, TextAlignmentOptions.TopLeft), 21f);
-        }
         EndDesktop.Attach(new EndDesktop.Cast
         {
-            View = _view, Hole = hole.rectTransform, Tunnel = tunnel, Viewer = viewer, Print = print, Shadow = shadow.rectTransform, Chrome = chrome,
-            Chat = chat, Note = note, Ghosts = ghosts, Button = restart.gameObject, PrintSize = size,
-            Open = () => Show(pane), Push = way => pane.Home += way
+            Root = (RectTransform)transform, View = _view, Viewer = viewer, Print = print, Inside = inside, Shadow = shadow.rectTransform, PrintSize = size,
+            Font = _font, Avatar = _art.Avatar, HidePointer = on => _stolen = on
         }, _t.Ending, _told);
         _told = true;
-        Tab(Localization.Get("recovery.credits"), null, () => _credits.gameObject.SetActive(!_credits.gameObject.activeSelf));
+        Plate credits = null;
+        credits = Tab(Localization.Get("recovery.credits"), VirusArt.Get("notepad icon"), () => _credits.gameObject.SetActive(!_credits.gameObject.activeSelf));
+        _creditsTab = credits;
     }
 
     private void Window(RectTransform window, int w, int h, string title, Sprite icon, Color face)

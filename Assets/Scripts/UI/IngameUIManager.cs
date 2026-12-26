@@ -35,14 +35,16 @@ public class IngameUIManager : MonoBehaviour
     public static IngameUIManager Instance;
     private RectTransform _barFrame;
     // The bar at the bottom. Its parts stand still: nothing in it grows with an upgrade.
-    internal const float BarHeight = 88f, WellHeight = 84f, NameY = 18f, StateY = -17f, NameSize = 24f, Gap = 8f;
+    internal const float BarHeight = 88f, WellHeight = 72f, NameY = 18f, StateY = -17f, NameSize = 24f, Gap = 8f;
     // Left ends and widths on the 1920 wide canvas. The coins hang on the right side of a wider one.
-    private const float Left = 8f, HealthWidth = 372f, BarX = 70f, BarWidth = 294f, BarY = -20f;
+    private const float Left = 8f, HealthWidth = 372f, BarX = 70f, BarWidth = 280f, BarY = -15f;
     internal const float CoinWidth = 228f;
     // Blocks of the drawing are 32 high, the green part is 24.
     private const float BlockScale = 32f / 24f;
-    private RectTransform _healthGroup, _healthWell;
+    private RectTransform _healthGroup, _healthWell, _coinGroup;
+    private float CoinX => _canvas.rect.width - CoinWidth * .5f - Gap;
     private TMP_Text _healthName;
+    internal Transform BarRoot => coinText.transform.parent.parent;
     internal Transform Canvas => coinText.canvas.rootCanvas.transform;
     // Regular cut. Titles go through UiKit.Title, which takes the bold one.
     internal TMP_FontAsset HudFont => UiKit.Body(enemyText.font);
@@ -84,12 +86,15 @@ public class IngameUIManager : MonoBehaviour
         var coins = (RectTransform)coinText.transform.parent;
         var bar = (RectTransform)coins.parent;
         bar.sizeDelta = new Vector2(bar.sizeDelta.x, BarHeight);
+        if (bar.TryGetComponent<Image>(out var old)) old.enabled = false;
+        BarBody.Attach(bar);
 
         _healthGroup = (RectTransform)_barFrame.parent;
         _healthGroup.anchoredPosition = new Vector2(Left, 0f);
         if (_healthGroup.Find("Start") is { } start) start.gameObject.SetActive(false);
         _healthGroup.sizeDelta = new Vector2(HealthWidth, WellHeight);
-        _healthWell = UiKit.Box(_healthGroup, "Well", 0, 0, HealthWidth, WellHeight, UiKit.Well);
+        // A dark screen let into the bar, round at its end like the button that used to be here.
+        _healthWell = UiKit.Part(_healthGroup, "Well", 0, 0, HealthWidth, WellHeight, "bar_health", true).rectTransform;
         _healthWell.SetAsFirstSibling();
         if (_healthGroup.Find("Icon") is RectTransform heart)
         {
@@ -106,10 +111,10 @@ public class IngameUIManager : MonoBehaviour
         name.anchorMin = name.anchorMax = name.pivot = new Vector2(0f, .5f);
         name.anchoredPosition = new Vector2(BarX, NameY);
         _barFrame.anchoredPosition = new Vector2(BarX, BarY);
-        _barFrame.sizeDelta = new Vector2(BarWidth, 28f);
+        _barFrame.sizeDelta = new Vector2(BarWidth, 26f);
         if (_barFrame.Find("Empty") is RectTransform empty)
         {
-            empty.sizeDelta = new Vector2(BarWidth - 4f, 24f);
+            empty.sizeDelta = new Vector2(BarWidth - 4f, 22f);
             // Dark like the bar of a boss, so white only ever means: this has just been lost.
             if (empty.TryGetComponent<Image>(out var back)) back.color = new Color32(42, 24, 66, 255);
         }
@@ -118,15 +123,18 @@ public class IngameUIManager : MonoBehaviour
         healthText.rectTransform.anchorMin = healthText.rectTransform.anchorMax = new Vector2(0f, .5f);
         healthText.rectTransform.anchoredPosition = new Vector2(BarX + BarWidth, NameY);
 
-        // The pink plate stays as the frame of the well.
+        // The place of the old clock.
+        if (coins.TryGetComponent<Image>(out var plate)) plate.enabled = false;
+        _coinGroup = coins;
         coins.sizeDelta = new Vector2(CoinWidth + Gap * 2f, BarHeight);
         if (coins.TryGetComponent<LayoutGroup>(out var layout)) layout.enabled = false;
         foreach (Transform child in coins) if (child != coinText.transform) child.gameObject.SetActive(false);
-        UiKit.Box(coins, "Well", 0, 0, CoinWidth, WellHeight, UiKit.Well).SetAsFirstSibling();
+        UiKit.Part(coins, "Well", 0, 0, CoinWidth, WellHeight, "bar_tray").transform.SetAsFirstSibling();
         UiKit.Picture(coins, "Coin", -80, 0, 52, 52, VirusArt.Get("shop_coin"));
         Number(coinText, 36f, 152f);
         coinText.rectTransform.anchorMin = coinText.rectTransform.anchorMax = new Vector2(.5f, .5f);
         coinText.rectTransform.anchoredPosition = new Vector2(106f, 0f);
+        _coinY = coins.anchoredPosition.y;
         Relabel();
     }
 
@@ -179,13 +187,33 @@ public class IngameUIManager : MonoBehaviour
     private int _coinRun;
     private float _coinAt;
 
+    // The river has run into the counter: one weight at the end.
+    internal void Poured() => StartCoroutine(Weight());
+
+    private IEnumerator Weight()
+    {
+        yield return new WaitForSecondsRealtime(.25f);
+        _coinItem.Punch(punch * 1.6f);
+        BarBody.Hit(CoinX, 12f);
+        Sfx.Play(Sound.Thud, .45f, .8f, 0f, true);
+    }
+
     public void CoinLanded(int amount)
     {
         if (amount <= 0) return;
         SetCoinAmount(_coin + amount);
         _coinRun = Time.unscaledTime - _coinAt < 1f ? Mathf.Min(_coinRun + 1, 5) : 0;
         _coinAt = Time.unscaledTime;
+        BarBody.Hit(CoinX, 4f);
         Sfx.Play(Sound.Tick, .2f, 1.6f * Mathf.Pow(1.1225f, _coinRun), 0f, true);
+    }
+
+    // It was the last health. The bar gives way and the zero stays for a moment before the restore point works.
+    private float _zeroUntil;
+    internal void Zero()
+    {
+        _zeroUntil = Time.unscaledTime + .4f;
+        BarBody.Hit(200f, 40f);
     }
 
     public void SetHealth(int health, int maxHealth)
@@ -197,7 +225,10 @@ public class IngameUIManager : MonoBehaviour
         healthText.text = health + " / " + maxHealth;
         healthBar.color = isLow ? lowHealthColor : _healthBarColor;
         bool first = _health < 0f;
-        _health = (float)health / maxHealth;
+        float now = (float)health / maxHealth;
+        // The blow lands where the green part ends. The last one breaks the whole bar in the middle.
+        if (!first && now < _health) { if (health > 0) BarBody.Hit(200f, 11f); else BarBody.Hit(_canvas.rect.width * .5f, 40f); }
+        _health = now;
         _hurtAt = Time.unscaledTime;
         if (!first) return;
         _bar.Value = _lost.Value = _health;
@@ -211,6 +242,18 @@ public class IngameUIManager : MonoBehaviour
         // Whoever ended the run, the bar never shows health beside the window of a loss.
         if (_shownHealth > 0 && GameManager.Instance && GameManager.Instance.CurrentState == GameState.GameOver) SetHealth(0, _maxHealth);
         float dt = Time.unscaledDeltaTime;
+        // Everything rides on the bar. The number keeps its height, it has to be read right now.
+        BarBody.Sag = _health < .25f && _shownHealth > 0 ? 3f : 0f;
+        float low = BarBody.At(200f);
+        _healthGroup.anchoredPosition = new Vector2(Left, -low);
+        healthText.rectTransform.anchoredPosition = new Vector2(BarX + BarWidth, NameY + low);
+        if (_coinGroup) _coinGroup.anchoredPosition = new Vector2(_coinGroup.anchoredPosition.x, _coinY - BarBody.At(CoinX));
+        if (_zeroUntil > 0f)
+        {
+            bool zero = Time.unscaledTime < _zeroUntil;
+            healthText.text = (zero ? 0 : _shownHealth) + " / " + _maxHealth;
+            if (!zero) { _zeroUntil = 0f; BarBody.Hit(200f, -9f); }
+        }
         // New health waits for the blocks that bring it.
         float goal = Time.unscaledTime < _riseAt ? Mathf.Min(_health, _bar.Value) : _health;
         ShowBar(healthBar, _bar.Step(goal, 5f, .6f, dt));
@@ -238,15 +281,18 @@ public class IngameUIManager : MonoBehaviour
     private readonly Block[] _blocks = new Block[16];
     private int _nextBlock;
     private float _riseAt;
-    private RectTransform _canvas;
+    private RectTransform _canvas, _blockRoot;
 
     private void MakeBlocks()
     {
         _canvas = (RectTransform)coinText.GetComponentInParent<CanvasScaler>(true).transform;
         var drawn = VirusArt.Get("hp_block");
+        // Behind the number, but in front of the bar. Its corner is the corner of the screen.
+        _blockRoot = UiKit.Box(_healthGroup, "Blocks", 0, 0, 0, 0, Color.clear);
+        _blockRoot.SetSiblingIndex(healthText.transform.parent == _healthGroup ? healthText.transform.GetSiblingIndex() : 1);
         for (int i = 0; i < _blocks.Length; i++)
         {
-            var body = UiKit.Box(_canvas, "Health block", 0, 0, drawn ? 26 : 16, drawn ? 26 : 30, drawn ? Color.white : _healthBarColor);
+            var body = UiKit.Box(_blockRoot, "Health block", 0, 0, drawn ? 26 : 16, drawn ? 26 : 30, drawn ? Color.white : _healthBarColor);
             body.anchorMin = body.anchorMax = Vector2.zero;
             var face = body.GetComponent<Image>();
             face.sprite = drawn ? drawn : healthBar.sprite;
@@ -295,6 +341,7 @@ public class IngameUIManager : MonoBehaviour
 
     private void MoveBlocks(float dt)
     {
+        _blockRoot.position = _canvas.TransformPoint(_canvas.rect.min);
         for (int i = 0; i < _blocks.Length; i++)
         {
             ref var block = ref _blocks[i];
@@ -328,7 +375,7 @@ public class IngameUIManager : MonoBehaviour
         }
     }
 
-    private float _lastBeat;
+    private float _lastBeat, _coinY;
     private int _shownHealth, _maxHealth;
 
     private static void ShowBar(Image bar, float share)

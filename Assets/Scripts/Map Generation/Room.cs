@@ -268,10 +268,13 @@ public class Room : MonoBehaviour
 
     internal bool ClaimOrbit() => !_orbitClaimed && (_orbitClaimed = true);
 
-    internal void Reinforce(EnemyKind kind, Vector2 at)
+    // How many of its enemies take more than their health.
+    internal int Tough, ToughHeads;
+
+    internal BaseEnemyManager Reinforce(EnemyKind kind, Vector2 at, bool plain = false)
     {
         _spawnedEnemyCount++;
         DungeonController.Instance.AddEnemy();
-        EnemySpawner.Instance.Spawn(kind, at, this);
+        return EnemySpawner.Instance.Spawn(kind, at, this, plain);
     }
 }

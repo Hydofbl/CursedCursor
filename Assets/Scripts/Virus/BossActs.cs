@@ -6,7 +6,7 @@ using UnityEngine;
 internal static class BossActs
 {
     private static readonly List<GameObject> _props = new();
-    private static Sprite _window, _brick;
+    private static Sprite _window;
 
     // Part of a drawing. The numbers are pixels of the 1024 pixel original, from its lower left corner.
     private static Sprite Cut(string name, float x, float y, float w, float h)
@@ -20,7 +20,7 @@ internal static class BossActs
 
     private static SpriteRenderer Prop(Sprite sprite, Vector2 at, int order)
     {
-        var view = new GameObject("Boss prop").AddComponent<SpriteRenderer>();
+        var view = Grain.On(new GameObject("Boss prop").AddComponent<SpriteRenderer>());
         view.sprite = sprite;
         view.sortingLayerName = "MidgroundUp";
         view.sortingOrder = order;
@@ -187,7 +187,7 @@ internal static class BossActs
     }
 
     // Where a dash will go: red bars as wide as the body run along the way, and its empty outline waits at the end.
-    internal static IEnumerator Road(Vector2 from, Vector2 to, float wide, float seconds, Sprite picture, float size, float face)
+    internal static IEnumerator Road(Vector2 from, Vector2 to, float wide, float seconds, Sprite picture, float size, float face, bool mirrored = false)
     {
         const float step = .52f, bar = .27f, ink = .037f;
         Vector2 way = to - from;
@@ -210,7 +210,7 @@ internal static class BossActs
                 view.color = n == 0 ? Color.black : (Color)Fx.Danger;
             }
         }
-        Outline(root, picture, to, size, face, ink);
+        Outline(root, picture, to, size, face, ink, mirrored);
         for (float t = 0f; t < seconds && root && Alive; t += Time.deltaTime)
         {
             // Rolls out from the body, then the bars walk in steps.
@@ -228,15 +228,16 @@ internal static class BossActs
     }
 
     // Copies in red and black around the drawing, and a mask that takes the drawing itself out.
-    private static void Outline(Transform root, Sprite picture, Vector2 at, float size, float face, float ink)
+    private static void Outline(Transform root, Sprite picture, Vector2 at, float size, float face, float ink, bool mirrored)
     {
         if (!picture || !EnemyVisual.Solid) return;
         var turn = Quaternion.Euler(0f, 0f, face);
+        var scale = new Vector3(mirrored ? -size : size, size, size);
         int layer = SortingLayer.NameToID("MidgroundUp");
         var hole = new GameObject("Hole").AddComponent<SpriteMask>();
         hole.transform.SetParent(root, false);
         hole.transform.SetPositionAndRotation(at, turn);
-        hole.transform.localScale = Vector3.one * size;
+        hole.transform.localScale = scale;
         hole.sprite = picture;
         hole.alphaCutoff = .3f;
         hole.isCustomRangeActive = true;
@@ -249,7 +250,7 @@ internal static class BossActs
             float angle = i * Mathf.PI * .25f, reach = black ? .06f + ink : .06f;
             var copy = Prop(picture, at + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * reach, black ? -9 : -8);
             copy.transform.rotation = turn;
-            copy.transform.localScale = Vector3.one * size;
+            copy.transform.localScale = scale;
             copy.transform.SetParent(root, true);
             copy.sharedMaterial = EnemyVisual.Solid;
             copy.color = black ? Color.black : (Color)Fx.Danger;
@@ -275,19 +276,5 @@ internal static class BossActs
             yield return null;
         }
         if (view) Object.Destroy(view.gameObject);
-    }
-
-    // Level 3: one brick with its ink line.
-    internal static Transform Brick(Transform parent, int order)
-    {
-        if (!_brick) _brick = Cut("boss_firewall_L2_wall", 197, 332, 86, 45);
-        var line = Prop(_brick, Vector2.zero, order);
-        line.color = Color.black;
-        line.transform.SetParent(parent, false);
-        line.transform.localScale = Vector3.one * (1.45f / parent.lossyScale.x);
-        var face = Prop(_brick, Vector2.zero, order + 1);
-        face.transform.SetParent(line.transform, false);
-        face.transform.localScale = new Vector3(.86f, .74f, 1f);
-        return line.transform;
     }
 }

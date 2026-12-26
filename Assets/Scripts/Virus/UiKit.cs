@@ -45,7 +45,8 @@ internal static class UiKit
     {
         string key = name + scale.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/" + border.w.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (Cut.TryGetValue(key, out var made) && made) return made;
-        var source = VirusArt.Get(name);
+        // The recolouring of the purple one left a green edge. This copy is clean.
+        var source = VirusArt.Get(name == "ds_mini frame" ? "frame_purple" : name);
         if (!source) return null;
         return Cut[key] = Sprite.Create(source.texture, source.rect, new Vector2(.5f, .5f), 100f / scale, 0, SpriteMeshType.FullRect, border);
     }
@@ -79,6 +80,44 @@ internal static class UiKit
         return chrome;
     }
 
+    // A part of the bar at the bottom, in the look of this level. The drawings are twice as large as they are shown.
+    internal static Image Part(Transform parent, string name, float x, float y, float w, float h, string part, bool round = false)
+    {
+        // What can stand crooked has a clear edge around it, so its line is smooth.
+        float clear = part is "bar_up" or "bar_down" or "bar_health" ? 4f : 0f;
+        var image = Box(parent, name, x, y, w + clear, h + clear, Color.white).GetComponent<Image>();
+        Dress(image, part, round);
+        return image;
+    }
+
+    internal static void Dress(Image image, string part, bool round = false)
+    {
+        image.sprite = Sliced(BarBody.Name(part), round ? new Vector4(32, 32, 84, 32) : new Vector4(32, 32, 32, 32), .5f);
+        image.type = Image.Type.Sliced;
+        if (!image.sprite) image.color = Well;
+    }
+
+    // Hansette holding on to an edge from behind. Her body goes behind the thing, her fingers in front of it.
+    // The edge runs through both pictures at the same height: .309 of the size below their middle.
+    internal const float HoldEdge = .309f;
+    internal static (RectTransform Body, RectTransform Hands) Holder(Transform back, Transform front, float size)
+    {
+        var picture = VirusArt.Get("hans_hold");
+        var body = Picture(back, "Hansette", 0, 0, size, size, picture).rectTransform;
+        var hands = Box(front, "Fingers", 0, 0, size, size, Color.clear);
+        if (!picture) return (body, hands);
+        const float wide = .25f, high = .2656f;
+        float w = picture.texture.width, h = picture.texture.height;
+        for (int i = 0; i < 2; i++)
+        {
+            string key = "hans_hold/" + i;
+            if (!Cut.TryGetValue(key, out var hand) || !hand)
+                hand = Cut[key] = Sprite.Create(picture.texture, new Rect(i * (1f - wide) * w, 0f, wide * w, high * h), Vector2.one * .5f);
+            Picture(hands, "Hand", (i == 0 ? -.375f : .375f) * size, (high - 1f) * .5f * size, wide * size, high * size, hand);
+        }
+        return (body, hands);
+    }
+
     internal static RectTransform Round(Transform parent, string name, float x, float y, float w, float h, float radius, Color color)
     {
         var rect = Box(parent, name, x, y, w, h, color);
@@ -87,6 +126,15 @@ internal static class UiKit
         image.type = Image.Type.Sliced;
         image.pixelsPerUnitMultiplier = 32f / Mathf.Max(1f, radius);
         return rect;
+    }
+
+    // The same corner for windows that stand in the room. radius: units.
+    internal static Sprite Corner(float radius)
+    {
+        string key = "corner/" + radius.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (Cut.TryGetValue(key, out var made) && made) return made;
+        var whole = Corner();
+        return Cut[key] = Sprite.Create(whole.texture, whole.rect, Vector2.one * .5f, 32f / Mathf.Max(.01f, radius), 0, SpriteMeshType.FullRect, whole.border);
     }
 
     private static Sprite Corner()
@@ -113,19 +161,19 @@ internal static class UiKit
     internal static Color LevelTitle => VirusTuning.LevelIndex == 1 ? Dark : Color.white;
 
     // The painted green plate: the one main action of a screen.
-    internal static Button PlateButton(Transform parent, TMP_FontAsset font, string name, float x, float y, float w, float h, string caption)
+    internal static Button PlateButton(Transform parent, TMP_FontAsset font, string name, float x, float y, float w, float h, string caption, float scale = 1f)
     {
         var border = new Vector4(48, 52, 48, 44);
         var plate = Box(parent, name, x, y, w, h, Color.white).GetComponent<Image>();
-        plate.sprite = Sliced("play_plate", border, 1f);
+        plate.sprite = Sliced("play_plate", border, scale);
         if (!plate.sprite) plate.color = new Color32(30, 122, 30, 255);
         plate.type = Image.Type.Sliced;
         plate.raycastTarget = true;
         var button = plate.gameObject.AddComponent<Button>();
         button.targetGraphic = plate;
         button.transition = Selectable.Transition.SpriteSwap;
-        var lit = Sliced("play_plate_hover", border, 1f);
-        button.spriteState = new SpriteState { highlightedSprite = lit, selectedSprite = lit, pressedSprite = Sliced("play_plate_pressed", border, 1f) };
+        var lit = Sliced("play_plate_hover", border, scale);
+        button.spriteState = new SpriteState { highlightedSprite = lit, selectedSprite = lit, pressedSprite = Sliced("play_plate_pressed", border, scale) };
         var label = Title(plate.transform, font, caption, 0, 2, w - 40, h - 14, 38, Color.white, TextAlignmentOptions.Center);
         Fit(label, 28);
         Juice.Add(plate.transform, 0f, .008f);
