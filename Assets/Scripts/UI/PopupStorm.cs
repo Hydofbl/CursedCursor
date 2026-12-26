@@ -39,6 +39,7 @@ public sealed class PopupStorm : MonoBehaviour
         [Tooltip("The sticky window: seconds it hangs on the pointer")] public float Sticks = 1.5f;
         [Tooltip("The shutdown window: seconds on its clock, and how long the screen is black")] public float Shutdown = 60f, Black = 1.1f;
         [Tooltip("The windows that crawl over the whole desktop. They come instead of the stack")] public WindowWorm.Tuning Worm = new();
+        [Tooltip("The end of the war: her windows hop like won cards, the desktop crashes and comes back")] public WindowCascade.Tuning Cascade = new();
     }
 
     private sealed class Popup
@@ -835,42 +836,32 @@ public sealed class PopupStorm : MonoBehaviour
     {
         _say?.Invoke("say.clear", null);
         if (Juice.Motion <= 0f) return;
-        var art = VirusArt.Get("trail_" + _level);
-        Vector2 room = _rect.rect.size * .5f;
-        for (int i = 0; i < 7 && art; i++)
-            _cards.Add(new Card { Art = art, Wait = .4f + i * .22f, At = new Vector2(Mathf.Lerp(-room.x * .5f, room.x * .6f, i / 6f), room.y - 160f), Speed = new Vector2((i % 2 == 0 ? -1f : 1f) * (360f + i * 45f), 60f) });
+        if (VirusArt.Get("trail_" + _level) is not { } art) return;
+        if (_cascade) _cascade.Kill();
+        _cascade = WindowCascade.Come(_rect, (RectTransform)GetComponentInParent<RecoveryDesktop>().transform, _font, _t.Cascade, art, _level == 4);
     }
 
-    private sealed class Card { public Sprite Art; public Vector2 At, Speed, Left; public float Wait; }
-    private readonly List<Card> _cards = new();
-    private readonly List<(Image Body, float Until)> _prints = new();
+    private WindowCascade _cascade;
+    internal bool Hangs => _cascade && _cascade.Hangs;
 
-    private void Cards(float dt)
+    // Starts it at once, for tests and pictures.
+    public static void FinishNow()
     {
-        float now = _now;
-        for (int i = _prints.Count - 1; i >= 0; i--)
-            if (now > _prints[i].Until) { Destroy(_prints[i].Body.gameObject); _prints.RemoveAt(i); }
-        for (int i = _cards.Count - 1; i >= 0; i--)
-        {
-            var card = _cards[i];
-            if ((card.Wait -= dt) > 0f) continue;
-            card.Speed.y -= 2100f * dt;
-            card.At += card.Speed * dt;
-            float floor = 140f - _rect.rect.height * .5f;
-            if (card.At.y < floor) { card.At.y = floor; card.Speed.y = Mathf.Abs(card.Speed.y) * .78f; }
-            if ((card.At - card.Left).sqrMagnitude > 46f * 46f)
-            {
-                card.Left = card.At;
-                _prints.Add((UiKit.Picture(transform, "Card", card.At.x, card.At.y, 238, 123, card.Art), now + 1.3f));
-            }
-            if (Mathf.Abs(card.At.x) > _rect.rect.width * .5f + 200f) _cards.RemoveAt(i);
-        }
+        var storm = FindFirstObjectByType<PopupStorm>();
+        if (!storm) return;
+        foreach (var popup in storm._open) Destroy(popup.Body.gameObject);
+        storm._open.Clear();
+        storm._due.Clear();
+        _calm = _paid = storm._begun = true;
+        storm.Changed?.Invoke();
+        storm.Finish();
     }
 
     // Everything goes with the player into the photo. What was open waits here, and three of them come along into the fight.
     internal void Give(List<Transform> things)
     {
         if (_worm) _worm.Kill();
+        if (_cascade) _cascade.Kill();
         _stayed.Clear();
         WindowTally.Left.Clear();
         foreach (var popup in _open)
@@ -1074,7 +1065,6 @@ public sealed class PopupStorm : MonoBehaviour
         if (Portal.Open) return;
         float dt = Mathf.Min(Time.unscaledDeltaTime, .034f);
         float now = _now += dt;
-        Cards(dt);
         if (_black)
         {
             _black.SetAsLastSibling();

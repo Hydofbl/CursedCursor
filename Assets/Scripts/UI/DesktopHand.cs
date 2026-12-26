@@ -315,7 +315,7 @@ public sealed class DesktopHand : MonoBehaviour
 
     // ------------------------------------------------ she drags one window over the whole desktop
 
-    internal bool Busy => _holding || _stamping || _pressing || _riding || Showing || !isActiveAndEnabled;
+    internal bool Busy => _hangs || _holding || _stamping || _pressing || _riding || Showing || !isActiveAndEnabled;
 
     internal void Ride(WindowWorm worm)
     {
@@ -1052,6 +1052,14 @@ public sealed class DesktopHand : MonoBehaviour
             Shape("arrow");
             StartCoroutine(Play());
         }
+        // The whole desktop hangs, and she with it.
+        if (_desk.Storm.Hangs != _hangs)
+        {
+            _hangs = !_hangs;
+            if (_hangs) { Drop(); Clean(); Showing = false; }
+            else StartCoroutine(Play());
+        }
+        if (_hangs) return;
         if (_holding && Near()) Drop();
         float dt = Mathf.Min(Time.unscaledDeltaTime, .034f);
         Watch(dt);
@@ -1071,5 +1079,5 @@ public sealed class DesktopHand : MonoBehaviour
         _tip.anchoredPosition = new Vector2(_at.x + 34f + _tip.rect.width > room ? -20f - _tip.rect.width : 34f, _stamping ? 60f : -56f);
     }
 
-    private bool _gone;
+    private bool _gone, _hangs;
 }

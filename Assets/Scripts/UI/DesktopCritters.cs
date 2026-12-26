@@ -37,7 +37,7 @@ public sealed class DesktopCritters : MonoBehaviour
 
     private void Update()
     {
-        if (Portal.Open || Juice.Motion <= 0f || Time.unscaledTime < _next) return;
+        if (Portal.Open || Juice.Motion <= 0f || _storm.Hangs || Time.unscaledTime < _next) return;
         _next = Time.unscaledTime + Step;
         if (_quiet())
         {

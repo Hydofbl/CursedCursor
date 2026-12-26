@@ -665,7 +665,7 @@ public sealed class RecoveryDesktop : MonoBehaviour
                 float wait = _t.AnswerFor;
                 while (_reply == 0)
                 {
-                    if (_chat.Open && (wait -= Mathf.Min(Time.unscaledDeltaTime, .05f)) <= 0f)
+                    if (_chat.Open && !_storm.Hangs && (wait -= Mathf.Min(Time.unscaledDeltaTime, .05f)) <= 0f)
                     {
                         // Somebody else answers in the player's name. If she cannot get there, the answer still comes.
                         if (Juice.Motion <= 0f || wait < -6f) _reply = 1;
@@ -678,11 +678,11 @@ public sealed class RecoveryDesktop : MonoBehaviour
             else
             {
                 yield return Pause(_t.Breath);
-                while (!_chat.Open) yield return null;
+                while (!_chat.Open || _storm.Hangs) yield return null;
                 _typing.SetActive(true);
                 yield return Pause(_t.Typing);
                 _typing.SetActive(false);
-                while (!_chat.Open) yield return null;
+                while (!_chat.Open || _storm.Hangs) yield return null;
             }
             _step++;
             Say(Localization.Get(Spoken(_step)), _step == 3);
@@ -2026,6 +2026,8 @@ public sealed class RecoveryDesktop : MonoBehaviour
     // The player's own pointer: a plain arrow as large as the sword it will become.
     private void LateUpdate()
     {
+        // Her message hangs like everything else, and is still there afterwards.
+        if (_storm && _storm.Hangs) _toastUntil += Time.unscaledDeltaTime;
         if (!_pointer || Portal.Open) { if (_pointer) _pointer.enabled = false; return; }
         bool shown = _pointer.sprite && !_intro && !_stolen;
         FakePointer();

@@ -10,6 +10,14 @@ Yalnızca Ada'nın oturumları buraya yazılır (`/wrap-up`). En yeni en üstte,
 - Sıradaki:
 -->
 
+## 2026-12-26 — Masaüstü temizlenme sahnesi: 404 mavi ekran (Claude ile)
+- Yapıldı: son ödül penceresi kapanınca oynayan Solitaire sahnesi yeniden kuruldu (`WindowCascade.cs`). Pencereler 238 yerine 400 birim, yazılı ve düğmeli. Sıra: yağar, donar, 404 mavi ekranı gelir, aynı görüntü geri döner, her zincir kuyruğundan silinir.
+- Donarken Hansette'nin imleci, balonu, sohbet ve salyangoz da durur. Oyuncunun imleci durmaz.
+- Onay: sekiz kreatif görüş oyladı, sonra sahneyi onayladı. Hikâye mavi ekranın 5 saniyeye uzamasını istedi, uygulandı.
+- Test: EditMode 9/9. Dört bölüm, Türkçe ve İngilizce kare kare çekildi. Tıklayarak ya da tuşla geçme elle denenmedi.
+- Takıldı / karar bekleyen: yok (öncekiler sürüyor).
+- Sıradaki: Ada oynar, süreleri söyler.
+
 ## 2026-12-26 — İkinci oyun testi turu, UI ve itch.io boyu (Claude ile)
 - Yapıldı: 3. patron, final, virüs kurulumu ve pencere solucanı yenilendi; düşmanlar dayanıklı oldu, hasar tepkisi güçlendi. Hansette'nin imleci kendi başına davranıyor. Ekip adı Team Panpoko, finalde panpoko.com bağlantısı var.
 - Süzme: sonradan eklenen kalkan, koni, ok ve emme kapatıldı; barın vidaları, yırtıkları ve boş yuvaları silindi. Noise bütün çizimlerde eşitlendi.

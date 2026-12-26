@@ -2152,3 +2152,23 @@ MonoBehaviour:
   - Key: chat.you
     Turkish: Sen
     English: You
+  - Key: crash.closed
+    Turkish: "Bu pencere kapat\u0131ld\u0131."
+    English: This window was closed.
+  - Key: crash.ok
+    Turkish: Tamam
+    English: OK
+  - Key: crash.404.a
+    Turkish: "Bir sorun alg\u0131land\u0131 ve masa\xFCst\xFCn kapat\u0131ld\u0131."
+    English: A problem has been detected and your desktop has been shut down.
+  - Key: crash.404.b
+    Turkish: 'HATA 404: MASAUSTU_BULUNAMADI'
+    English: 'ERROR 404: DESKTOP_NOT_FOUND'
+  - Key: crash.404.c
+    Turkish: "Arad\u0131\u011F\u0131n masa\xFCst\xFC ta\u015F\u0131nm\u0131\u015F
+      ya da silinmi\u015F olabilir. Ben ta\u015F\u0131mad\u0131m."
+    English: The desktop you are looking for may have been moved or deleted. I didn't
+      move it.
+  - Key: crash.404.d
+    Turkish: "Devam etmek i\xE7in bir tu\u015Fa bas."
+    English: Press any key to continue.

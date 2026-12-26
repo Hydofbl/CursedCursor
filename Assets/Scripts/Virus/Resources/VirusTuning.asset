@@ -330,6 +330,27 @@ MonoBehaviour:
       Dissolve: 0.2
       RealLeast: 4
       RealMost: 6
+    Cascade:
+      Width: 400
+      Spacing: 78
+      Count: 7
+      Every: 0.22
+      Gravity: 2100
+      Bounce: 0.78
+      Slow: 360
+      Fast: 630
+      Rain: 3.2
+      Freeze: 2.3
+      Blue: 5
+      Redraw: 0.6
+      Strips: 8
+      Rest: 0.5
+      Leave: 2.4
+      Fold: 0.12
+      LastWaits: 0.25
+      Hung: 0.4
+      TailGap: 0.12
+      DeafTime: 0.8
   Cards:
     First: 0.06
     Step: 0.09

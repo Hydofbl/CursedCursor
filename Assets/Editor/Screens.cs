@@ -38,6 +38,20 @@ public static class Screens
         VirusDirector.Plate(show, "ds_mini frame", UiKit.FrameBorder, .4f, "Foreground", 4, Vector2.zero, new Vector2(2.6f, 2f));
         Fx.Shards(middle + new Vector2(.6f, -2.8f), Fx.Paper, 8, Vector2.zero, 2f);
     }
+    // A new field keeps its first default in the memory of the editor. This writes the values of the script into the settings file.
+    public static string CascadeDefaults()
+    {
+        var t = VirusTuning.I.Popups.Cascade = new WindowCascade.Tuning();
+        EditorUtility.SetDirty(VirusTuning.I);
+        AssetDatabase.SaveAssetIfDirty(VirusTuning.I);
+        return "freeze " + t.Freeze + ", blue " + t.Blue;
+    }
+    // The two uppermost things on the desktop.
+    public static string Top()
+    {
+        var root = Object.FindFirstObjectByType<RecoveryDesktop>().transform;
+        return root.GetChild(root.childCount - 2).name + " < " + root.GetChild(root.childCount - 1).name;
+    }
     public static void Pause() => GameManager.Instance.PauseGame();
     public static void Resume() => GameManager.Instance.ResumeGame();
     public static void Cards() => RunProgress.OfferCards(() => { });

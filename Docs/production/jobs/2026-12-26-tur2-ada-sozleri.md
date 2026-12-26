@@ -40,3 +40,6 @@ Uygulama: yeni fikir eklemek durdu. Commit'li sürüm (`438c3ca`) ölçüdür; y
 
 ## Ek istek 12 (26 Aralık, final görev çubuğunun ekran görüntüsüyle: "Başlat" + "Emeği geçenler")
 > ekran ayarlarini itch.io da oynayacak sekilde al / sunun gibi kisimlarda ui ux yerleri beni rahatsiz ediyor / saat 3.20 de acilacak / kalan islerini bitir sonra wrap up al
+
+## Ek istek 13 (26 Aralık akşam, masaüstü temizlenince oynayan "Solitaire" sahnesinin ekran görüntüsüyle)
+> "bu ekran animasyonundakiler de biraz daha buyuk ekranlar olsun ve animasyon bikacsaniye durup 404 hatasi blue ekran verip sonra duzelip ondan sonra kuyrugundan kaybolmaya baslasin geldigi gibi kaybolmasin bunu da yap wrap up layalim"

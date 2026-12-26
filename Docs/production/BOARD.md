@@ -5,7 +5,7 @@
 
 ### Ada
 - Üzerinde: —
-- Biten: ikinci tur (26 Aralık), Ada'nın oynamasını bekliyor: [istekler](jobs/2026-12-26-tur2.md), [süzme ve itch.io boyu](jobs/2026-12-26-suzme.md). Önceki sanat turu da bitti. [Oyun testi kartı](jobs/2026-12-25-oyun-testi.md) ve [abart kartı](jobs/2026-12-26-abart.md) Ada'nın oynamasını bekliyor.
+- Biten: ikinci tur (26 Aralık), Ada'nın oynamasını bekliyor: [istekler](jobs/2026-12-26-tur2.md), [süzme ve itch.io boyu](jobs/2026-12-26-suzme.md). Önceki sanat turu da bitti. Masaüstü temizlenme sahnesi (404 mavi ekran) yenilendi. [Oyun testi kartı](jobs/2026-12-25-oyun-testi.md) ve [abart kartı](jobs/2026-12-26-abart.md) Ada'nın oynamasını bekliyor.
 - Not: teknik işler [Hidayet listesinden](jobs/2026-12-26-devir-hidayet.md), tasarım işleri [Oğuzhan listesinden](jobs/2026-12-26-devir-oguzhan.md) devralınabilir.
 - Takılan: 64-bit Windows derlemesi. Unity 6000.3.27f2 kurulumu eksik ([sorun 10](../qa/KNOWN_ISSUES.md)).
 - Ada'yı bekleyen kararlar: D011–D013, D015, D016, D019, D031–D035 onayı · D014 kalıcı coin ve yükseltme · D017 kayıt ve yarım koşu · D018 YZ notu · D023 gerçek markalar ve sesler ([DECISIONS](DECISIONS.md)). Kalan açıklar: D020–D030.

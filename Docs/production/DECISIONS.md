@@ -52,3 +52,4 @@
 | D048 | Kabul | Tutarlılık kuralı: aynı bölümdeki her çizim aynı noise ve solukluğu taşır; 4. bölümde yalnız piksel kafalar pikseldir. | Ekip oyu, Ada'nın yetkisiyle | 2026-12-26 |
 | D049 | Kabul | Ekranlar itch.io boyunda, 1280×720'de denetlenir. itch.io gömme boyu 1280×720. | Ada | 2026-12-26 |
 | D050 | Açık | 4. patronun "Kopyala / Yapıştır" numarası kalsın mı? Oyun tasarımı incelemesi geri alınmasını önerdi, diğerleri görüş bildirmedi; şimdilik oyunda. | Ada | 2026-12-26 |
+| D051 | Kabul | Masaüstü temizlenince: büyük pencereler Solitaire gibi seker, donar, "HATA 404" mavi ekranı gelir, aynı görüntü geri döner, izler kuyruktan silinir. İlk izleyişte tıklama atlatmaz. Süreler geçici ayardır (`VirusTuning` → Popups → Cascade). | Ada | 2026-12-26 |
